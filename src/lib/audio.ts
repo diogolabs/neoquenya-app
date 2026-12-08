@@ -1,5 +1,8 @@
 let cachedVoices: SpeechSynthesisVoice[] = [];
 let voicesListenerAttached = false;
+// Mantém referência ativa para evitar coleta de lixo prematura no Chrome/Android
+let activeUtterance: SpeechSynthesisUtterance | null = null;
+let pendingTimer: ReturnType<typeof setTimeout> | null = null;
 
 export function isAudioSupported(): boolean {
   return typeof window !== "undefined" && "speechSynthesis" in window;
@@ -26,6 +29,7 @@ function ensureVoicesLoaded(): SpeechSynthesisVoice[] {
  */
 export function toQuenyaSpeechText(text: string): string {
   return text
+    .replace(/[«»!?,."']/g, "")
     .replace(/-/g, "")
     .replace(/qu/gi, "ku")
     .replace(/c/gi, "k")
@@ -34,24 +38,16 @@ export function toQuenyaSpeechText(text: string): string {
     .trim();
 }
 
-function pickPureVowelVoice(
+function pickInstalledVoice(
   voices: SpeechSynthesisVoice[]
 ): SpeechSynthesisVoice | null {
-  const preferredLangs = [
-    "it-it",
-    "fi-fi",
-    "es-es",
-    "pt-br",
-    "it",
-    "fi",
-    "es",
-    "pt",
-  ];
+  if (voices.length === 0) return null;
+  const preferredLangs = ["pt-br", "it-it", "es-es", "fi-fi", "pt", "it", "es"];
   for (const lang of preferredLangs) {
     const match = voices.find((v) => v.lang.toLowerCase().startsWith(lang));
     if (match) return match;
   }
-  return voices[0] ?? null;
+  return voices.find((v) => v.default) ?? voices[0];
 }
 
 function speakWithTts(text: string, slow: boolean): void {
@@ -60,29 +56,51 @@ function speakWithTts(text: string, slow: boolean): void {
   if (!clean) return;
 
   const synth = window.speechSynthesis;
-  try {
+  if (pendingTimer) {
+    clearTimeout(pendingTimer);
+    pendingTimer = null;
+  }
+
+  const runSpeak = () => {
+    try {
+      if (synth.paused) {
+        synth.resume();
+      }
+      const utterance = new SpeechSynthesisUtterance(clean);
+      utterance.rate = slow ? 0.68 : 0.92;
+      utterance.pitch = 1.0;
+      utterance.volume = 1.0;
+
+      const voices = ensureVoicesLoaded();
+      const chosen = pickInstalledVoice(voices);
+      if (chosen) {
+        utterance.voice = chosen;
+        utterance.lang = chosen.lang;
+      } else {
+        // Fallback garantido em aparelhos sem lista de vozes carregada
+        utterance.lang = navigator.language || "pt-BR";
+      }
+
+      activeUtterance = utterance;
+      utterance.onend = () => {
+        if (activeUtterance === utterance) activeUtterance = null;
+      };
+      utterance.onerror = () => {
+        if (activeUtterance === utterance) activeUtterance = null;
+      };
+
+      synth.speak(utterance);
+    } catch {
+      // Falha silenciosa se o navegador bloquear síntese
+    }
+  };
+
+  // No Chrome/Android, chamar cancel() e speak() no mesmo tick pode descartar o áudio
+  if (synth.speaking || synth.pending) {
     synth.cancel();
-    if (synth.paused) {
-      synth.resume();
-    }
-
-    const utterance = new SpeechSynthesisUtterance(clean);
-    utterance.rate = slow ? 0.65 : 0.9;
-    utterance.pitch = 1.0;
-    utterance.volume = 1.0;
-
-    const voices = ensureVoicesLoaded();
-    const chosen = pickPureVowelVoice(voices);
-    if (chosen) {
-      utterance.voice = chosen;
-      utterance.lang = chosen.lang;
-    } else {
-      utterance.lang = "it-IT";
-    }
-
-    synth.speak(utterance);
-  } catch {
-    // Falha silenciosa se o navegador bloquear síntese
+    pendingTimer = setTimeout(runSpeak, 60);
+  } else {
+    runSpeak();
   }
 }
 

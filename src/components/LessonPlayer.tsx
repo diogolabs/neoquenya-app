@@ -25,6 +25,16 @@ import { notifyDataChanged } from "@/lib/cloudSync";
 
 const PROGRESS_KEY = "neoquenya:progress:v1";
 
+function extractPromptQuenya(prompt: string): string | null {
+  const p = prompt.toLowerCase();
+  // Evita ler termos em português entre «...» (ex.: "Traduza para o Quenya: «árvore»")
+  if (p.includes("para o quenya") || p.includes("significa «mulher»")) {
+    return null;
+  }
+  const match = prompt.match(/«([^»]+)»/);
+  return match ? match[1] : null;
+}
+
 function shouldSpeakChoiceOption(prompt: string, option: string): boolean {
   const p = prompt.toLowerCase();
   if (p.includes("significado") || p.includes("o que significa")) {
@@ -365,9 +375,21 @@ export default function LessonPlayer({
           </span>
         </div>
 
-        <h2 className="text-xl font-bold text-emerald-950">
-          {exercise.prompt}
-        </h2>
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="text-xl font-bold text-emerald-950">
+            {exercise.prompt}
+          </h2>
+          {extractPromptQuenya(exercise.prompt) && (
+            <button
+              type="button"
+              onClick={() => speakQuenya(extractPromptQuenya(exercise.prompt)!)}
+              aria-label="Ouvir palavra do enunciado"
+              className="shrink-0 rounded-xl border border-emerald-200 bg-emerald-50 p-2 text-emerald-800 hover:bg-emerald-100 transition"
+            >
+              <Volume2 className="h-4 w-4" />
+            </button>
+          )}
+        </div>
 
         {/* Múltipla escolha */}
         {exercise.type === "multiple-choice" && (
@@ -385,6 +407,9 @@ export default function LessonPlayer({
                     setSelectedChoice(idx);
                     if (shouldSpeakChoiceOption(exercise.prompt, opt)) {
                       speakQuenya(opt);
+                    } else {
+                      const pq = extractPromptQuenya(exercise.prompt);
+                      if (pq) speakQuenya(pq);
                     }
                   }}
                   className={`w-full rounded-xl border p-4 text-left text-sm font-medium transition ${
