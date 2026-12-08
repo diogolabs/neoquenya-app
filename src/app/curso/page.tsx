@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { CourseProgressMap, Unit } from "@/lib/curriculum";
+import AuthGate from "@/components/AuthGate";
 import { LESSONS, UNITS } from "@/data/lessons";
 import {
   getDueReviewExercises,
@@ -72,6 +73,7 @@ export default function CursoPage() {
   };
 
   return (
+    <AuthGate title="Curso de Neo-Quenya">
     <div className="space-y-8">
       {/* Cabeçalho do Curso */}
       <section className="rounded-2xl border border-emerald-900/10 bg-white p-5 sm:p-6 shadow-sm flex flex-col gap-4">
@@ -344,5 +346,6 @@ export default function CursoPage() {
         </div>
       )}
     </div>
+    </AuthGate>
   );
 }

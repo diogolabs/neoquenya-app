@@ -3,24 +3,30 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, Brain, GraduationCap, Trophy } from "lucide-react";
-
-const NAV_ITEMS = [
-  { href: "/", label: "Dicionário", icon: BookOpen },
-  { href: "/curso", label: "Curso", icon: GraduationCap },
-  { href: "/revisao", label: "Revisão", icon: Brain },
-  { href: "/ranking", label: "Ranking", icon: Trophy },
-];
+import { useAuth } from "@/components/AuthProvider";
 
 export default function MobileBottomNav() {
   const pathname = usePathname();
+  const { user } = useAuth();
+
+  if (!user) {
+    return null;
+  }
+
+  const items = [
+    { href: "/", label: "Dicionário", icon: BookOpen },
+    { href: "/curso", label: "Curso", icon: GraduationCap },
+    { href: "/revisao", label: "Revisão", icon: Brain },
+    { href: "/ranking", label: "Ranking", icon: Trophy },
+  ];
 
   return (
     <nav
       aria-label="Navegação principal mobile"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-emerald-900/10 bg-white/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-amber-400/20 bg-[#10261e]/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
     >
       <div className="grid grid-cols-4 h-16">
-        {NAV_ITEMS.map((item) => {
+        {items.map((item) => {
           const Icon = item.icon;
           const active =
             item.href === "/"
@@ -33,13 +39,13 @@ export default function MobileBottomNav() {
               href={item.href}
               className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition ${
                 active
-                  ? "text-emerald-700"
-                  : "text-slate-500 active:text-emerald-700"
+                  ? "text-amber-300"
+                  : "text-stone-300 active:text-amber-200"
               }`}
             >
               <span
                 className={`flex h-8 w-12 items-center justify-center rounded-full transition ${
-                  active ? "bg-emerald-100 text-emerald-800" : ""
+                  active ? "bg-amber-400/20 text-amber-200" : ""
                 }`}
               >
                 <Icon className="h-5 w-5" />

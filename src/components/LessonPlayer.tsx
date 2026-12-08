@@ -1,17 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
-  BookOpen,
   CheckCircle2,
-  ExternalLink,
   RotateCcw,
-  Sparkles,
   Trophy,
   Volume2,
-  X,
   XCircle,
 } from "lucide-react";
 import { speakQuenya } from "@/lib/audio";
@@ -22,12 +18,6 @@ import {
   MatchingExercise,
 } from "@/lib/curriculum";
 import {
-  formatSpeechPt,
-  getEldamoUrl,
-  LexiconEntry,
-  normalizeForSearch,
-} from "@/lib/lexicon";
-import {
   recordExerciseResult,
   recordPracticeSession,
 } from "@/lib/gamification";
@@ -35,27 +25,21 @@ import { notifyDataChanged } from "@/lib/cloudSync";
 
 const PROGRESS_KEY = "neoquenya:progress:v1";
 
-function findBestLexiconMatch(
-  entries: LexiconEntry[],
-  wordQuery: string
-): LexiconEntry | null {
-  const norm = normalizeForSearch(wordQuery);
-  const candidates = entries.filter(
-    (e) => normalizeForSearch(e.word) === norm
-  );
-  if (candidates.length === 0) {
-    return (
-      entries.find((e) => normalizeForSearch(e.word).startsWith(norm)) ?? null
-    );
+function shouldSpeakChoiceOption(prompt: string, option: string): boolean {
+  const p = prompt.toLowerCase();
+  if (p.includes("significado") || p.includes("o que significa")) {
+    return false;
   }
-  candidates.sort((a, b) => {
-    const depA = a.deprecated ? 1 : 0;
-    const depB = b.deprecated ? 1 : 0;
-    if (depA !== depB) return depA - depB;
-    if (a.lang !== b.lang) return a.lang === "q" ? -1 : 1;
-    return 0;
-  });
-  return candidates[0];
+  if (
+    p.includes("em quenya") ||
+    p.includes("plural de") ||
+    p.includes("presente contínuo") ||
+    p.includes("sufixo curto") ||
+    p.includes("significa «")
+  ) {
+    return option.split(/\s+/).length <= 4;
+  }
+  return false;
 }
 
 export default function LessonPlayer({
@@ -67,12 +51,6 @@ export default function LessonPlayer({
   mode?: "lesson" | "review";
   onExit?: () => void;
 }) {
-  const [lexicon, setLexicon] = useState<LexiconEntry[]>([]);
-  const [dictEntry, setDictEntry] = useState<LexiconEntry | null>(null);
-  const [dictQueryNotFound, setDictQueryNotFound] = useState<string | null>(
-    null
-  );
-
   const [index, setIndex] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [combo, setCombo] = useState(0);
@@ -98,21 +76,6 @@ export default function LessonPlayer({
 
   const exercise = lesson.exercises[index];
 
-  useEffect(() => {
-    let active = true;
-    fetch("/data/lexicon.json")
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data: LexiconEntry[]) => {
-        if (active) setLexicon(data);
-      })
-      .catch(() => {
-        // Falha silenciosa se offline sem cache
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
   // Embaralha a coluna direita do pareamento de forma determinística por exercício
   const shuffledRightPairs = useMemo(() => {
     if (exercise?.type !== "matching") return [];
@@ -128,17 +91,6 @@ export default function LessonPlayer({
     setMatchedLefts(new Set());
     setMatchErrorPair(null);
     setChecked(null);
-  };
-
-  const openDictionaryWord = (word: string) => {
-    const found = findBestLexiconMatch(lexicon, word);
-    if (found) {
-      setDictQueryNotFound(null);
-      setDictEntry(found);
-    } else {
-      setDictEntry(null);
-      setDictQueryNotFound(word);
-    }
   };
 
   const canCheck = useMemo(() => {
@@ -403,28 +355,14 @@ export default function LessonPlayer({
 
       {/* Card do exercício */}
       <section className="rounded-2xl border border-emerald-900/10 bg-white p-5 sm:p-7 shadow-sm space-y-5">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 border border-emerald-200">
             {lesson.title}
           </span>
-          {exercise.lookupWords && exercise.lookupWords.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] text-slate-400 flex items-center gap-1">
-                <BookOpen className="h-3.5 w-3.5" />
-                Dicionário:
-              </span>
-              {exercise.lookupWords.map((w) => (
-                <button
-                  key={w}
-                  type="button"
-                  onClick={() => openDictionaryWord(w)}
-                  className="rounded-lg border border-emerald-200 bg-emerald-50/60 px-2 py-0.5 text-xs font-medium text-emerald-800 hover:bg-emerald-100 transition"
-                >
-                  {w}
-                </button>
-              ))}
-            </div>
-          )}
+          <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
+            <Volume2 className="h-3.5 w-3.5 text-emerald-700" />
+            <span>Toque em palavras Quenya para ouvir</span>
+          </span>
         </div>
 
         <h2 className="text-xl font-bold text-emerald-950">
@@ -443,7 +381,12 @@ export default function LessonPlayer({
                   key={opt}
                   type="button"
                   disabled={Boolean(checked)}
-                  onClick={() => setSelectedChoice(idx)}
+                  onClick={() => {
+                    setSelectedChoice(idx);
+                    if (shouldSpeakChoiceOption(exercise.prompt, opt)) {
+                      speakQuenya(opt);
+                    }
+                  }}
                   className={`w-full rounded-xl border p-4 text-left text-sm font-medium transition ${
                     isRight
                       ? "border-emerald-500 bg-emerald-50 text-emerald-900"
@@ -499,9 +442,10 @@ export default function LessonPlayer({
                     key={`${token}-${idx}`}
                     type="button"
                     disabled={used || Boolean(checked)}
-                    onClick={() =>
-                      setBankSelection((prev) => [...prev, idx])
-                    }
+                    onClick={() => {
+                      speakQuenya(token);
+                      setBankSelection((prev) => [...prev, idx]);
+                    }}
                     className={`rounded-xl border px-3.5 py-2 text-sm font-semibold transition ${
                       used
                         ? "border-slate-200 bg-slate-100 text-transparent select-none"
@@ -529,7 +473,10 @@ export default function LessonPlayer({
                     key={pair.quenya}
                     type="button"
                     disabled={isMatched || Boolean(checked)}
-                    onClick={() => setSelectedLeft(pair.quenya)}
+                    onClick={() => {
+                      speakQuenya(pair.quenya);
+                      setSelectedLeft(pair.quenya);
+                    }}
                     className={`w-full rounded-xl border px-3 py-3 text-sm font-semibold transition ${
                       isMatched
                         ? "border-emerald-200 bg-emerald-50 text-emerald-700 opacity-70"
@@ -621,7 +568,10 @@ export default function LessonPlayer({
                     key={opt}
                     type="button"
                     disabled={Boolean(checked)}
-                    onClick={() => setSelectedChoice(idx)}
+                    onClick={() => {
+                      speakQuenya(opt);
+                      setSelectedChoice(idx);
+                    }}
                     className={`rounded-xl border p-3.5 text-center text-sm font-semibold transition ${
                       isRight
                         ? "border-emerald-500 bg-emerald-50 text-emerald-900"
@@ -777,108 +727,6 @@ export default function LessonPlayer({
           </div>
         )}
       </section>
-
-      {/* Modal rápido do Dicionário */}
-      {(dictEntry || dictQueryNotFound) && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-0 sm:p-4 backdrop-blur-sm"
-          onClick={() => {
-            setDictEntry(null);
-            setDictQueryNotFound(null);
-          }}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl bg-white p-6 shadow-2xl space-y-4"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h3 className="text-xl font-bold text-emerald-950">
-                  {dictEntry ? dictEntry.word : dictQueryNotFound}
-                </h3>
-                {dictEntry && (
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    <span
-                      className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${
-                        dictEntry.lang === "q"
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-indigo-100 text-indigo-800"
-                      }`}
-                    >
-                      {dictEntry.lang === "q"
-                        ? "Q. Atestada"
-                        : "ᴺQ. Neo-Quenya"}
-                    </span>
-                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
-                      {formatSpeechPt(dictEntry.speech)}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setDictEntry(null);
-                  setDictQueryNotFound(null);
-                }}
-                aria-label="Fechar consulta"
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            {dictEntry ? (
-              <div className="space-y-3 text-sm">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    Significado (Eldamo)
-                  </p>
-                  <p className="mt-0.5 font-medium text-slate-900">
-                    “{dictEntry.gloss}”
-                  </p>
-                </div>
-                {dictEntry.stem && (
-                  <p className="text-xs text-slate-600">
-                    Radical: <strong>{dictEntry.stem}</strong>
-                  </p>
-                )}
-                {dictEntry.notes && (
-                  <p className="text-xs leading-relaxed text-slate-600">
-                    {dictEntry.notes}
-                  </p>
-                )}
-                <div className="pt-2 flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() => speakQuenya(dictEntry.word)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-                  >
-                    <Volume2 className="h-3.5 w-3.5 text-emerald-700" />
-                    <span>Ouvir</span>
-                  </button>
-                  <a
-                    href={getEldamoUrl(dictEntry)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
-                  >
-                    <Sparkles className="h-3.5 w-3.5" />
-                    <span>Ver no Eldamo</span>
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                </div>
-              </div>
-            ) : (
-              <p className="text-sm text-slate-600">
-                Verbete não encontrado no cache local. Tente buscar diretamente
-                na aba Dicionário.
-              </p>
-            )}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import AuthGate from "@/components/AuthGate";
 import LessonPlayer from "@/components/LessonPlayer";
 import { getLessonById, LESSONS } from "@/data/lessons";
 
@@ -20,5 +21,9 @@ export default async function LessonPage({
     notFound();
   }
 
-  return <LessonPlayer lesson={lesson} />;
+  return (
+    <AuthGate title="Lição de Neo-Quenya">
+      <LessonPlayer lesson={lesson} />
+    </AuthGate>
+  );
 }

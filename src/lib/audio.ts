@@ -1,5 +1,24 @@
+let cachedVoices: SpeechSynthesisVoice[] = [];
+let voicesListenerAttached = false;
+
 export function isAudioSupported(): boolean {
   return typeof window !== "undefined" && "speechSynthesis" in window;
+}
+
+function ensureVoicesLoaded(): SpeechSynthesisVoice[] {
+  if (!isAudioSupported()) return [];
+  const synth = window.speechSynthesis;
+  const current = synth.getVoices();
+  if (current.length > 0) {
+    cachedVoices = current;
+  }
+  if (!voicesListenerAttached && "addEventListener" in synth) {
+    voicesListenerAttached = true;
+    synth.addEventListener("voiceschanged", () => {
+      cachedVoices = synth.getVoices();
+    });
+  }
+  return cachedVoices.length > 0 ? cachedVoices : synth.getVoices();
 }
 
 /**
@@ -15,8 +34,19 @@ export function toQuenyaSpeechText(text: string): string {
     .trim();
 }
 
-function pickPureVowelVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
-  const preferredLangs = ["fi-fi", "it-it", "es-es", "pt-br", "fi", "it", "es", "pt"];
+function pickPureVowelVoice(
+  voices: SpeechSynthesisVoice[]
+): SpeechSynthesisVoice | null {
+  const preferredLangs = [
+    "it-it",
+    "fi-fi",
+    "es-es",
+    "pt-br",
+    "it",
+    "fi",
+    "es",
+    "pt",
+  ];
   for (const lang of preferredLangs) {
     const match = voices.find((v) => v.lang.toLowerCase().startsWith(lang));
     if (match) return match;
@@ -26,23 +56,34 @@ function pickPureVowelVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoic
 
 function speakWithTts(text: string, slow: boolean): void {
   if (!isAudioSupported()) return;
+  const clean = toQuenyaSpeechText(text);
+  if (!clean) return;
+
   const synth = window.speechSynthesis;
-  synth.cancel();
+  try {
+    synth.cancel();
+    if (synth.paused) {
+      synth.resume();
+    }
 
-  const utterance = new SpeechSynthesisUtterance(toQuenyaSpeechText(text));
-  utterance.rate = slow ? 0.65 : 0.92;
-  utterance.pitch = 1.0;
+    const utterance = new SpeechSynthesisUtterance(clean);
+    utterance.rate = slow ? 0.65 : 0.9;
+    utterance.pitch = 1.0;
+    utterance.volume = 1.0;
 
-  const voices = synth.getVoices();
-  const chosen = pickPureVowelVoice(voices);
-  if (chosen) {
-    utterance.voice = chosen;
-    utterance.lang = chosen.lang;
-  } else {
-    utterance.lang = "fi-FI";
+    const voices = ensureVoicesLoaded();
+    const chosen = pickPureVowelVoice(voices);
+    if (chosen) {
+      utterance.voice = chosen;
+      utterance.lang = chosen.lang;
+    } else {
+      utterance.lang = "it-IT";
+    }
+
+    synth.speak(utterance);
+  } catch {
+    // Falha silenciosa se o navegador bloquear síntese
   }
-
-  synth.speak(utterance);
 }
 
 /**

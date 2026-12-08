@@ -9,6 +9,7 @@ import {
   Shield,
   Trophy,
 } from "lucide-react";
+import AuthGate from "@/components/AuthGate";
 import { useAuth } from "@/components/AuthProvider";
 import { CourseProgressMap } from "@/lib/curriculum";
 import {
@@ -98,6 +99,7 @@ export default function RankingPage() {
   const unlockedCount = achievements.filter((a) => a.unlocked).length;
 
   return (
+    <AuthGate title="Ranking e Conquistas">
     <div className="space-y-8">
       {/* Liga Atual */}
       <section className="rounded-2xl border border-emerald-900/10 bg-white p-5 sm:p-6 shadow-sm space-y-4">
@@ -280,5 +282,6 @@ export default function RankingPage() {
         </div>
       </section>
     </div>
+    </AuthGate>
   );
 }

@@ -10,6 +10,7 @@ import {
   Target,
   Zap,
 } from "lucide-react";
+import AuthGate from "@/components/AuthGate";
 import LessonPlayer from "@/components/LessonPlayer";
 import { LESSONS } from "@/data/lessons";
 import { Exercise, Lesson } from "@/lib/curriculum";
@@ -70,14 +71,16 @@ export default function RevisaoPage() {
 
   if (activeSession) {
     return (
-      <LessonPlayer
-        lesson={activeSession}
-        mode="review"
-        onExit={() => {
-          setActiveSession(null);
-          refreshData();
-        }}
-      />
+      <AuthGate title="Revisão e Prática">
+        <LessonPlayer
+          lesson={activeSession}
+          mode="review"
+          onExit={() => {
+            setActiveSession(null);
+            refreshData();
+          }}
+        />
+      </AuthGate>
     );
   }
 
@@ -87,6 +90,7 @@ export default function RevisaoPage() {
   );
 
   return (
+    <AuthGate title="Revisão e Prática">
     <div className="space-y-6">
       {/* Resumo de Ofensiva e Meta Diária */}
       <section className="rounded-2xl border border-emerald-900/10 bg-white p-5 sm:p-6 shadow-sm space-y-5">
@@ -220,5 +224,6 @@ export default function RevisaoPage() {
         </article>
       </div>
     </div>
+    </AuthGate>
   );
 }
