@@ -1,12 +1,21 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { BookOpen, Brain, GraduationCap, Info } from "lucide-react";
+import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Neo-Quenya — Dicionário e Curso Interativo",
   description:
     "Aprenda Neo-Quenya no estilo Duolingo com dicionário e busca de palavras integrados baseados no Eldamo.",
+  manifest: "/manifest.json",
+  icons: {
+    icon: "/icon.svg",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#047857",
 };
 
 export default function RootLayout({
@@ -29,7 +38,7 @@ export default function RootLayout({
               <span>
                 Neo-Quenya{" "}
                 <span className="text-xs font-medium uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                  v0.4
+                  v1.0 Beta
                 </span>
               </span>
             </Link>
@@ -90,6 +99,7 @@ export default function RootLayout({
             </span>
           </div>
         </footer>
+        <ServiceWorkerRegister />
       </body>
     </html>
   );

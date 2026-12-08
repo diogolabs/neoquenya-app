@@ -1,0 +1,18 @@
+{
+  "name": "Neo-Quenya — Curso e Dicionário",
+  "short_name": "Neo-Quenya",
+  "description": "Aplicativo interativo em português para aprender Neo-Quenya com dicionário Eldamo integrado.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7faf8",
+  "theme_color": "#047857",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

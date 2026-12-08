@@ -6,7 +6,7 @@ Projeto estruturado com **Next.js (App Router) + TypeScript + Tailwind CSS**, pr
 
 ---
 
-## Status Atual: Sprint 4 (Gamificação, Revisão Espaçada e Prática Rápida)
+## Status Atual: v1.0 Beta (Todas as 5 Sprints Concluídas)
 
 ### Sprint 1 — Dicionário e Busca Integrada
 - Pipeline ETL (`scripts/build_lexicon.py`) que extrai verbetes de Quenya (`Q.`) e Neo-Quenya (`ᴺQ.`) do `eldamo-data.xml`.
@@ -25,6 +25,10 @@ Projeto estruturado com **Next.js (App Router) + TypeScript + Tailwind CSS**, pr
 ### Sprint 4 — Gamificação e Revisão Espaçada (SRS)
 - Sistema de **XP Total**, **Ofensiva (Streak diário)** e **Meta Diária** persistidos localmente (`localStorage`).
 - Rota `/revisao` com **Revisão Inteligente (SRS)** priorizando exercícios errados com agendamento espaçado (1d, 3d, 7d, 14d) e **Prática Rápida** mista.
+
+### Sprint 5 — PWA Offline-First, Testes e Beta v1.0
+- Manifest (`public/manifest.json`), ícone (`public/icon.svg`) e Service Worker (`public/sw.js`) para cache offline das rotas e do léxico.
+- Testes automatizados com `npm test` (`tests/core.test.mjs`).
 
 ---
 
