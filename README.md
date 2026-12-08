@@ -6,7 +6,7 @@ Projeto estruturado com **Next.js (App Router) + TypeScript + Tailwind CSS**, pr
 
 ---
 
-## Status Atual: Sprint 3 (Trilha de Unidades + Gramática Básica)
+## Status Atual: Sprint 4 (Gamificação, Revisão Espaçada e Prática Rápida)
 
 ### Sprint 1 — Dicionário e Busca Integrada
 - Pipeline ETL (`scripts/build_lexicon.py`) que extrai verbetes de Quenya (`Q.`) e Neo-Quenya (`ᴺQ.`) do `eldamo-data.xml`.
@@ -21,6 +21,10 @@ Projeto estruturado com **Next.js (App Router) + TypeScript + Tailwind CSS**, pr
 - Trilha visual vertical com desbloqueio progressivo (e opção de modo livre) em `/curso`.
 - 4 unidades e 6 lições completas cobrindo saudações, artigo definido (`i`), plurais (`-r`, `-i`), casos básicos (genitivo `-o`, alativo `-nna`), verbos no presente e sufixos pronominais (`-n`, `-l`).
 - Modal de **Notas Gramaticais** com regras e exemplos por unidade.
+
+### Sprint 4 — Gamificação e Revisão Espaçada (SRS)
+- Sistema de **XP Total**, **Ofensiva (Streak diário)** e **Meta Diária** persistidos localmente (`localStorage`).
+- Rota `/revisao` com **Revisão Inteligente (SRS)** priorizando exercícios errados com agendamento espaçado (1d, 3d, 7d, 14d) e **Prática Rápida** mista.
 
 ---
 

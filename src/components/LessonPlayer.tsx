@@ -25,6 +25,10 @@ import {
   LexiconEntry,
   normalizeForSearch,
 } from "@/lib/lexicon";
+import {
+  recordExerciseResult,
+  recordPracticeSession,
+} from "@/lib/gamification";
 
 const PROGRESS_KEY = "neoquenya:progress:v1";
 
@@ -51,7 +55,15 @@ function findBestLexiconMatch(
   return candidates[0];
 }
 
-export default function LessonPlayer({ lesson }: { lesson: Lesson }) {
+export default function LessonPlayer({
+  lesson,
+  mode = "lesson",
+  onExit,
+}: {
+  lesson: Lesson;
+  mode?: "lesson" | "review";
+  onExit?: () => void;
+}) {
   const [lexicon, setLexicon] = useState<LexiconEntry[]>([]);
   const [dictEntry, setDictEntry] = useState<LexiconEntry | null>(null);
   const [dictQueryNotFound, setDictQueryNotFound] = useState<string | null>(
@@ -175,6 +187,7 @@ export default function LessonPlayer({ lesson }: { lesson: Lesson }) {
     if (isCorrect) {
       setCorrectCount((c) => c + 1);
     }
+    recordExerciseResult(lesson.id, exercise.id, isCorrect);
     setChecked({ isCorrect, expectedText });
   };
 
@@ -193,6 +206,7 @@ export default function LessonPlayer({ lesson }: { lesson: Lesson }) {
       // Se completou todos os pares, já marca como verificado e correto
       if (next.size === ex.pairs.length) {
         setCorrectCount((c) => c + 1);
+        recordExerciseResult(lesson.id, ex.id, true);
         setChecked({
           isCorrect: true,
           expectedText: ex.pairs
@@ -215,19 +229,22 @@ export default function LessonPlayer({ lesson }: { lesson: Lesson }) {
       const accuracy = Math.round(
         (correctCount / lesson.exercises.length) * 100
       );
-      try {
-        const raw = localStorage.getItem(PROGRESS_KEY);
-        const progress: CourseProgressMap = raw ? JSON.parse(raw) : {};
-        const prev = progress[lesson.id];
-        progress[lesson.id] = {
-          completed: true,
-          bestAccuracy: Math.max(prev?.bestAccuracy ?? 0, accuracy),
-          xpEarned: lesson.xpReward,
-          completedAt: new Date().toISOString(),
-        };
-        localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
-      } catch {
-        // Ignora erro de escrita no localStorage
+      recordPracticeSession(lesson.xpReward);
+      if (mode === "lesson") {
+        try {
+          const raw = localStorage.getItem(PROGRESS_KEY);
+          const progress: CourseProgressMap = raw ? JSON.parse(raw) : {};
+          const prev = progress[lesson.id];
+          progress[lesson.id] = {
+            completed: true,
+            bestAccuracy: Math.max(prev?.bestAccuracy ?? 0, accuracy),
+            xpEarned: lesson.xpReward,
+            completedAt: new Date().toISOString(),
+          };
+          localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+        } catch {
+          // Ignora erro de escrita no localStorage
+        }
       }
       setFinished(true);
     }
@@ -283,12 +300,22 @@ export default function LessonPlayer({ lesson }: { lesson: Lesson }) {
             <RotateCcw className="h-4 w-4" />
             <span>Refazer lição</span>
           </button>
-          <Link
-            href="/curso"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800"
-          >
-            <span>Voltar ao Curso</span>
-          </Link>
+          {onExit ? (
+            <button
+              type="button"
+              onClick={onExit}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800"
+            >
+              <span>Voltar à Revisão</span>
+            </button>
+          ) : (
+            <Link
+              href="/curso"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800"
+            >
+              <span>Voltar ao Curso</span>
+            </Link>
+          )}
         </div>
       </div>
     );
@@ -302,13 +329,24 @@ export default function LessonPlayer({ lesson }: { lesson: Lesson }) {
     <div className="mx-auto max-w-2xl space-y-6">
       {/* Barra superior da lição */}
       <div className="flex items-center gap-3">
-        <Link
-          href="/curso"
-          aria-label="Sair da lição"
-          className="rounded-xl p-2 text-slate-500 hover:bg-slate-200/70 hover:text-slate-800"
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </Link>
+        {onExit ? (
+          <button
+            type="button"
+            onClick={onExit}
+            aria-label="Sair da sessão"
+            className="rounded-xl p-2 text-slate-500 hover:bg-slate-200/70 hover:text-slate-800"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </button>
+        ) : (
+          <Link
+            href="/curso"
+            aria-label="Sair da lição"
+            className="rounded-xl p-2 text-slate-500 hover:bg-slate-200/70 hover:text-slate-800"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Link>
+        )}
         <div className="h-3 flex-1 overflow-hidden rounded-full bg-slate-200">
           <div
             className="h-full rounded-full bg-emerald-600 transition-all duration-300"
