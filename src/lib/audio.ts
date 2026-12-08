@@ -42,7 +42,7 @@ function pickInstalledVoice(
   voices: SpeechSynthesisVoice[]
 ): SpeechSynthesisVoice | null {
   if (voices.length === 0) return null;
-  const preferredLangs = ["pt-br", "it-it", "es-es", "fi-fi", "pt", "it", "es"];
+  const preferredLangs = ["fi-fi", "fi", "it-it", "it", "es-es", "es", "pt-br", "pt"];
   for (const lang of preferredLangs) {
     const match = voices.find((v) => v.lang.toLowerCase().startsWith(lang));
     if (match) return match;
@@ -77,8 +77,8 @@ function speakWithTts(text: string, slow: boolean): void {
         utterance.voice = chosen;
         utterance.lang = chosen.lang;
       } else {
-        // Fallback garantido em aparelhos sem lista de vozes carregada
-        utterance.lang = navigator.language || "pt-BR";
+        // Tenta finlandês diretamente (vogais e consoantes muito próximas ao Quenya)
+        utterance.lang = "fi-FI";
       }
 
       activeUtterance = utterance;
