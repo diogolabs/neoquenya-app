@@ -311,3 +311,47 @@ export function computeAchievements(params: {
     },
   ];
 }
+
+export interface LevelInfo {
+  level: number;
+  title: string;
+  minXp: number;
+  nextLevelXp: number | null;
+  progressPct: number;
+}
+
+const LEVELS: { level: number; title: string; minXp: number }[] = [
+  { level: 1, title: "Aprendiz de Valfenda", minXp: 0 },
+  { level: 2, title: "Viajante das Estrelas", minXp: 50 },
+  { level: 3, title: "Escriba Noldorin", minXp: 120 },
+  { level: 4, title: "Guardião do Léxico", minXp: 220 },
+  { level: 5, title: "Sábio de Tirion", minXp: 350 },
+  { level: 6, title: "Mestre de Valinor", minXp: 520 },
+];
+
+export function getLevelInfo(totalXp: number): LevelInfo {
+  let idx = 0;
+  for (let i = LEVELS.length - 1; i >= 0; i--) {
+    if (totalXp >= LEVELS[i].minXp) {
+      idx = i;
+      break;
+    }
+  }
+  const current = LEVELS[idx];
+  const next = LEVELS[idx + 1] ?? null;
+
+  let progressPct = 100;
+  if (next) {
+    const span = next.minXp - current.minXp;
+    const gained = totalXp - current.minXp;
+    progressPct = Math.min(100, Math.max(0, Math.round((gained / span) * 100)));
+  }
+
+  return {
+    level: current.level,
+    title: current.title,
+    minXp: current.minXp,
+    nextLevelXp: next ? next.minXp : null,
+    progressPct,
+  };
+}

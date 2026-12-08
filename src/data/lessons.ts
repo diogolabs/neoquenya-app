@@ -1,4 +1,5 @@
 import { Lesson, Unit } from "@/lib/curriculum";
+import { BLOCK_1_REVIEW_EXERCISES } from "@/data/reviewBank";
 
 export const UNITS: Unit[] = [
   {
@@ -624,6 +625,19 @@ export const LESSONS: Lesson[] = [
         explanation: "«Céna» é o presente contínuo de «cen-» (está vendo).",
       },
     ],
+  },
+  {
+    id: "revisao-bloco-1",
+    unit: 4,
+    order: 5,
+    isBlockReview: true,
+    title: "Revisão do Bloco 1 (5 Lições)",
+    description:
+      "Desafio obrigatório com questões inéditas das 5 primeiras lições para liberar o próximo bloco.",
+    grammarTip:
+      "Esta revisão mistura saudações, artigo definido, plurais, genitivo/alativo e verbos no presente.",
+    xpReward: 40,
+    exercises: BLOCK_1_REVIEW_EXERCISES,
   },
   {
     id: "licao-6-pronomes-frases",

@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
+  BookMarked,
   Brain,
   CheckCircle2,
   Flame,
+  Lock,
   Play,
   Sparkles,
   Target,
@@ -13,10 +15,15 @@ import {
 import AuthGate from "@/components/AuthGate";
 import LessonPlayer from "@/components/LessonPlayer";
 import { LESSONS } from "@/data/lessons";
+import {
+  buildReviewPracticeExercises,
+  VOCABULARY_PACKS,
+  VocabularyPack,
+} from "@/data/reviewBank";
 import { Exercise, Lesson } from "@/lib/curriculum";
 import {
-  buildQuickPracticeExercises,
   getDueReviewExercises,
+  getLevelInfo,
   getUserStats,
   UserStats,
 } from "@/lib/gamification";
@@ -41,6 +48,8 @@ export default function RevisaoPage() {
     refreshData();
   }, [refreshData]);
 
+  const levelInfo = getLevelInfo(stats.totalXp);
+
   const startSrsReview = () => {
     if (dueExercises.length === 0) return;
     setActiveSession({
@@ -56,16 +65,30 @@ export default function RevisaoPage() {
   };
 
   const startQuickPractice = () => {
-    const picked = buildQuickPracticeExercises(LESSONS, 6);
+    const picked = buildReviewPracticeExercises(levelInfo.level, 6);
     setActiveSession({
       id: "quick-practice",
       unit: 0,
       order: 0,
-      title: "Prática Rápida",
-      description: "Treino misto para fixar vocabulário e manter sua ofensiva.",
+      title: "Prática Rápida (Banco Inédito)",
+      description: "Treino misto com questões distintas das lições principais.",
       grammarTip: "",
       xpReward: 15,
       exercises: picked,
+    });
+  };
+
+  const startVocabPack = (pack: VocabularyPack) => {
+    if (levelInfo.level < pack.minLevel) return;
+    setActiveSession({
+      id: pack.id,
+      unit: 0,
+      order: 0,
+      title: pack.title,
+      description: pack.description,
+      grammarTip: "",
+      xpReward: pack.xpReward,
+      exercises: pack.exercises,
     });
   };
 
@@ -91,139 +114,236 @@ export default function RevisaoPage() {
 
   return (
     <AuthGate title="Revisão e Prática">
-    <div className="space-y-6">
-      {/* Resumo de Ofensiva e Meta Diária */}
-      <section className="rounded-2xl border border-emerald-900/10 bg-white p-5 sm:p-6 shadow-sm space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 text-emerald-800">
-              <Brain className="h-5 w-5" />
-              <span className="text-xs font-bold uppercase tracking-wider">
-                Revisão Espaçada &amp; Treino
-              </span>
-            </div>
-            <h1 className="mt-1 text-2xl font-bold text-emerald-950">
-              Prática e Ofensiva Diária
-            </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Reforce os exercícios em que você teve dúvida e mantenha seu ritmo
-              de estudo em Neo-Quenya.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="rounded-xl border border-orange-200 bg-orange-50 px-4 py-2.5 text-center">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-orange-700 flex items-center justify-center gap-1">
-                <Flame className="h-3.5 w-3.5" />
-                <span>Ofensiva</span>
-              </p>
-              <p className="text-lg font-bold text-orange-900">
-                {stats.streak} {stats.streak === 1 ? "dia" : "dias"}
+      <div className="space-y-6">
+        {/* Resumo de Nível, Ofensiva e Meta Diária */}
+        <section className="rounded-2xl border border-emerald-900/10 bg-white p-5 sm:p-6 shadow-sm space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2 text-emerald-800">
+                <Brain className="h-5 w-5" />
+                <span className="text-xs font-bold uppercase tracking-wider">
+                  Nível {levelInfo.level} — {levelInfo.title}
+                </span>
+              </div>
+              <h1 className="mt-1 text-2xl font-bold text-emerald-950">
+                Revisão e Vocabulário
+              </h1>
+              <p className="mt-1 text-sm text-slate-600">
+                Pratique com questões inéditas de revisão e desbloqueie novos
+                pacotes de vocabulário conforme sobe de nível.
               </p>
             </div>
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-center">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 flex items-center justify-center gap-1">
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>XP Total</span>
-              </p>
-              <p className="text-lg font-bold text-emerald-900">
-                {stats.totalXp}
-              </p>
+
+            <div className="flex items-center gap-2.5 shrink-0">
+              <div className="rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-center">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-700">
+                  Nível
+                </p>
+                <p className="text-base font-bold text-indigo-900">
+                  Nv. {levelInfo.level}
+                </p>
+              </div>
+              <div className="rounded-xl border border-orange-200 bg-orange-50 px-3.5 py-2 text-center">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-orange-700 flex items-center justify-center gap-1">
+                  <Flame className="h-3.5 w-3.5" />
+                  <span>Ofensiva</span>
+                </p>
+                <p className="text-base font-bold text-orange-900">
+                  {stats.streak}d
+                </p>
+              </div>
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-center">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 flex items-center justify-center gap-1">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>XP</span>
+                </p>
+                <p className="text-base font-bold text-emerald-900">
+                  {stats.totalXp}
+                </p>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Barra de Meta Diária */}
-        <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-4 space-y-2">
-          <div className="flex items-center justify-between text-xs font-semibold">
-            <span className="flex items-center gap-1.5 text-slate-700">
-              <Target className="h-4 w-4 text-emerald-700" />
-              <span>Meta diária</span>
-            </span>
-            <span className="text-emerald-800">
-              {stats.dailyXp} / {stats.dailyGoal} XP ({goalPct}%)
-            </span>
-          </div>
-          <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
-            <div
-              className="h-full rounded-full bg-emerald-600 transition-all duration-300"
-              style={{ width: `${goalPct}%` }}
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Cards de Revisão e Prática Rápida */}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col justify-between gap-5">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-800 border border-indigo-200">
-                Revisão Inteligente (SRS)
-              </span>
-              <span className="text-xs font-bold text-slate-600">
-                {dueExercises.length} pendente
-                {dueExercises.length === 1 ? "" : "s"}
-              </span>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {/* Barra de Meta Diária */}
+            <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 space-y-2">
+              <div className="flex items-center justify-between text-xs font-semibold">
+                <span className="flex items-center gap-1.5 text-slate-700">
+                  <Target className="h-4 w-4 text-emerald-700" />
+                  <span>Meta diária</span>
+                </span>
+                <span className="text-emerald-800">
+                  {stats.dailyXp} / {stats.dailyGoal} XP ({goalPct}%)
+                </span>
+              </div>
+              <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                <div
+                  className="h-full rounded-full bg-emerald-600 transition-all duration-300"
+                  style={{ width: `${goalPct}%` }}
+                />
+              </div>
             </div>
 
-            <h2 className="text-lg font-bold text-emerald-950">
-              Revisar pontos difíceis
-            </h2>
-            <p className="text-sm text-slate-600">
-              Exercícios que você errou anteriormente voltam aqui com
-              prioridade para fixação espaçada.
-            </p>
+            {/* Barra de Próximo Nível */}
+            <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3.5 space-y-2">
+              <div className="flex items-center justify-between text-xs font-semibold">
+                <span className="text-indigo-900">Progresso de Nível</span>
+                <span className="text-indigo-700">
+                  {levelInfo.nextLevelXp
+                    ? `${stats.totalXp} / ${levelInfo.nextLevelXp} XP`
+                    : "Nível máximo!"}
+                </span>
+              </div>
+              <div className="h-2 w-full overflow-hidden rounded-full bg-indigo-100">
+                <div
+                  className="h-full rounded-full bg-indigo-600 transition-all duration-300"
+                  style={{ width: `${levelInfo.progressPct}%` }}
+                />
+              </div>
+            </div>
           </div>
+        </section>
 
-          {dueExercises.length > 0 ? (
+        {/* Cards de Revisão e Prática Rápida */}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col justify-between gap-5">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-800 border border-indigo-200">
+                  Revisão Inteligente (SRS)
+                </span>
+                <span className="text-xs font-bold text-slate-600">
+                  {dueExercises.length} pendente
+                  {dueExercises.length === 1 ? "" : "s"}
+                </span>
+              </div>
+
+              <h2 className="text-lg font-bold text-emerald-950">
+                Revisar pontos difíceis
+              </h2>
+              <p className="text-sm text-slate-600">
+                Exercícios que você errou anteriormente voltam aqui com
+                prioridade para fixação espaçada.
+              </p>
+            </div>
+
+            {dueExercises.length > 0 ? (
+              <button
+                type="button"
+                onClick={startSrsReview}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700 transition"
+              >
+                <Play className="h-4 w-4" />
+                <span>Iniciar revisão (+20 XP)</span>
+              </button>
+            ) : (
+              <div className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
+                <CheckCircle2 className="h-4 w-4" />
+                <span>Tudo em dia! Nenhum erro pendente.</span>
+              </div>
+            )}
+          </article>
+
+          <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col justify-between gap-5">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 border border-amber-200">
+                  Prática Rápida
+                </span>
+                <span className="text-xs font-bold text-slate-600">
+                  6 questões inéditas
+                </span>
+              </div>
+
+              <h2 className="text-lg font-bold text-emerald-950">
+                Treino misto diário
+              </h2>
+              <p className="text-sm text-slate-600">
+                Seleção aleatória do banco de revisão (diferente das lições)
+                filtrada pelo seu nível atual.
+              </p>
+            </div>
+
             <button
               type="button"
-              onClick={startSrsReview}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700 transition"
+              onClick={startQuickPractice}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-800 transition"
             >
-              <Play className="h-4 w-4" />
-              <span>Iniciar revisão (+20 XP)</span>
+              <Zap className="h-4 w-4" />
+              <span>Começar prática rápida (+15 XP)</span>
             </button>
-          ) : (
-            <div className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
-              <CheckCircle2 className="h-4 w-4" />
-              <span>Tudo em dia! Nenhum erro pendente.</span>
-            </div>
-          )}
-        </article>
+          </article>
+        </div>
 
-        <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col justify-between gap-5">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 border border-amber-200">
-                Prática Rápida
-              </span>
-              <span className="text-xs font-bold text-slate-600">
-                6 exercícios
-              </span>
+        {/* Vocabulário Desbloqueado por Nível */}
+        <section className="rounded-2xl border border-emerald-900/10 bg-white p-5 sm:p-6 shadow-sm space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-emerald-950">
+              <BookMarked className="h-5 w-5 text-emerald-700" />
+              <h2 className="text-lg font-bold">Vocabulário por Nível</h2>
             </div>
-
-            <h2 className="text-lg font-bold text-emerald-950">
-              Treino misto diário
-            </h2>
-            <p className="text-sm text-slate-600">
-              Uma seleção rápida de exercícios variados de todas as unidades
-              para aquecer a memória e garantir sua ofensiva.
-            </p>
+            <span className="text-xs font-semibold text-slate-500">
+              Seu nível: {levelInfo.level}
+            </span>
           </div>
 
-          <button
-            type="button"
-            onClick={startQuickPractice}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-800 transition"
-          >
-            <Zap className="h-4 w-4" />
-            <span>Começar prática rápida (+15 XP)</span>
-          </button>
-        </article>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {VOCABULARY_PACKS.map((pack) => {
+              const unlocked = levelInfo.level >= pack.minLevel;
+              return (
+                <div
+                  key={pack.id}
+                  className={`rounded-xl border p-4 flex flex-col justify-between gap-3 ${
+                    unlocked
+                      ? "border-emerald-200 bg-emerald-50/30"
+                      : "border-slate-200 bg-slate-50/70 opacity-75"
+                  }`}
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                          unlocked
+                            ? "bg-emerald-100 text-emerald-800"
+                            : "bg-slate-200 text-slate-600"
+                        }`}
+                      >
+                        Nível {pack.minLevel} · +{pack.xpReward} XP
+                      </span>
+                      {!unlocked && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
+                          <Lock className="h-3 w-3" />
+                          <span>Requer Nv. {pack.minLevel}</span>
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="text-base font-bold text-emerald-950">
+                      {pack.title}
+                    </h3>
+                    <p className="text-xs text-slate-600">{pack.description}</p>
+                  </div>
+
+                  {unlocked ? (
+                    <button
+                      type="button"
+                      onClick={() => startVocabPack(pack)}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#10261e] px-4 py-2.5 text-xs font-semibold text-amber-200 hover:bg-[#17362b] transition"
+                    >
+                      <Play className="h-3.5 w-3.5" />
+                      <span>Praticar vocabulário</span>
+                    </button>
+                  ) : (
+                    <div className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 px-4 py-2.5 text-xs font-semibold text-slate-400">
+                      <Lock className="h-3.5 w-3.5" />
+                      <span>Bloqueado (Nível {pack.minLevel})</span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
       </div>
-    </div>
     </AuthGate>
   );
 }

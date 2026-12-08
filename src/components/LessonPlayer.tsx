@@ -84,6 +84,12 @@ export default function LessonPlayer({
   const [correctCount, setCorrectCount] = useState(0);
   const [combo, setCombo] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [completionSummary, setCompletionSummary] = useState<{
+    accuracy: number;
+    earnedXp: number;
+    perfectBonus: number;
+    isRepeat: boolean;
+  } | null>(null);
 
   // Estado da resposta por tipo de exercício
   const [selectedChoice, setSelectedChoice] = useState<number | null>(null);
@@ -264,14 +270,21 @@ export default function LessonPlayer({
       const accuracy = Math.round(
         (correctCount / lesson.exercises.length) * 100
       );
-      const perfectBonus = accuracy === 100 ? 5 : 0;
-      const earnedXp = lesson.xpReward + perfectBonus;
-      recordPracticeSession(earnedXp);
+
+      let isRepeat = false;
       if (mode === "lesson") {
         try {
           const raw = localStorage.getItem(PROGRESS_KEY);
           const progress: CourseProgressMap = raw ? JSON.parse(raw) : {};
           const prev = progress[lesson.id];
+          isRepeat = Boolean(prev?.completed);
+
+          const perfectBonus = !isRepeat && accuracy === 100 ? 5 : 0;
+          const earnedXp = isRepeat
+            ? Math.max(1, Math.floor(lesson.xpReward * 0.1))
+            : lesson.xpReward + perfectBonus;
+
+          recordPracticeSession(earnedXp);
           progress[lesson.id] = {
             completed: true,
             bestAccuracy: Math.max(prev?.bestAccuracy ?? 0, accuracy),
@@ -279,10 +292,30 @@ export default function LessonPlayer({
             completedAt: new Date().toISOString(),
           };
           localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+          setCompletionSummary({ accuracy, earnedXp, perfectBonus, isRepeat });
         } catch {
-          // Ignora erro de escrita no localStorage
+          const perfectBonus = accuracy === 100 ? 5 : 0;
+          const earnedXp = lesson.xpReward + perfectBonus;
+          recordPracticeSession(earnedXp);
+          setCompletionSummary({
+            accuracy,
+            earnedXp,
+            perfectBonus,
+            isRepeat: false,
+          });
         }
+      } else {
+        const perfectBonus = accuracy === 100 ? 5 : 0;
+        const earnedXp = lesson.xpReward + perfectBonus;
+        recordPracticeSession(earnedXp);
+        setCompletionSummary({
+          accuracy,
+          earnedXp,
+          perfectBonus,
+          isRepeat: false,
+        });
       }
+
       setFinished(true);
       notifyDataChanged();
     }
@@ -294,13 +327,12 @@ export default function LessonPlayer({
     setCorrectCount(0);
     setCombo(0);
     setFinished(false);
+    setCompletionSummary(null);
     resetExerciseState();
   };
 
-  if (finished) {
-    const accuracy = Math.round((correctCount / lesson.exercises.length) * 100);
-    const perfectBonus = accuracy === 100 ? 5 : 0;
-    const earnedXp = lesson.xpReward + perfectBonus;
+  if (finished && completionSummary) {
+    const { accuracy, earnedXp, perfectBonus, isRepeat } = completionSummary;
     return (
       <div className="mx-auto max-w-xl rounded-2xl border border-emerald-900/10 bg-white p-8 text-center shadow-sm space-y-6">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 text-amber-600">
@@ -325,6 +357,11 @@ export default function LessonPlayer({
             {perfectBonus > 0 && (
               <p className="mt-0.5 text-[11px] font-semibold text-amber-700">
                 Inclui +{perfectBonus} XP Bônus Perfeito!
+              </p>
+            )}
+            {isRepeat && (
+              <p className="mt-0.5 text-[11px] font-medium text-slate-600">
+                Repetição (10% do XP original)
               </p>
             )}
           </div>

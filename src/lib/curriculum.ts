@@ -96,6 +96,8 @@ export interface Lesson {
   description: string;
   grammarTip: string;
   xpReward: number;
+  isBlockReview?: boolean;
+  minLevel?: number;
   exercises: Exercise[];
 }
 

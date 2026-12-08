@@ -20,6 +20,7 @@ import AuthGate from "@/components/AuthGate";
 import { LESSONS, UNITS } from "@/data/lessons";
 import {
   getDueReviewExercises,
+  getLevelInfo,
   getUserStats,
   UserStats,
 } from "@/lib/gamification";
@@ -58,6 +59,7 @@ export default function CursoPage() {
       0
     )
   );
+  const levelInfo = getLevelInfo(totalXp);
   const goalPct = Math.min(
     100,
     Math.round((stats.dailyXp / Math.max(1, stats.dailyGoal)) * 100)
@@ -95,6 +97,14 @@ export default function CursoPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <div className="rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-center">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-700">
+                Nível
+              </p>
+              <p className="text-base font-bold text-indigo-900">
+                Nv. {levelInfo.level}
+              </p>
+            </div>
             <div className="rounded-xl border border-orange-200 bg-orange-50 px-3.5 py-2 text-center">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-orange-700 flex items-center justify-center gap-1">
                 <Flame className="h-3.5 w-3.5" />
@@ -217,7 +227,11 @@ export default function CursoPage() {
                         {done ? (
                           <CheckCircle2 className="h-4 w-4" />
                         ) : unlocked ? (
-                          lesson.order
+                          lesson.isBlockReview ? (
+                            "★"
+                          ) : (
+                            lesson.order
+                          )
                         ) : (
                           <Lock className="h-3.5 w-3.5" />
                         )}
@@ -228,6 +242,8 @@ export default function CursoPage() {
                         className={`rounded-2xl border p-4 sm:p-5 transition flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ${
                           done
                             ? "border-emerald-200 bg-emerald-50/30"
+                            : lesson.isBlockReview && unlocked
+                            ? "border-amber-400 bg-amber-50/50 shadow-sm"
                             : unlocked
                             ? "border-emerald-500/40 bg-white shadow-sm"
                             : "border-slate-200 bg-slate-50/70 opacity-75"
@@ -235,8 +251,16 @@ export default function CursoPage() {
                       >
                         <div className="space-y-1.5">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
-                              Lição {lesson.order} · +{lesson.xpReward} XP
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                                lesson.isBlockReview
+                                  ? "bg-amber-200/70 text-amber-950"
+                                  : "bg-slate-100 text-slate-700"
+                              }`}
+                            >
+                              {lesson.isBlockReview
+                                ? `Revisão Obrigatória · +${lesson.xpReward} XP`
+                                : `Lição ${lesson.order} · +${lesson.xpReward} XP`}
                             </span>
                             {done && (
                               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
