@@ -58,7 +58,7 @@ export default function RootLayout({
                 <span className="font-elvish tracking-wide">
                   Neo-Quenya{" "}
                   <span className="font-sans text-[11px] font-semibold uppercase tracking-wider text-amber-200 bg-amber-400/15 px-2 py-0.5 rounded-full border border-amber-300/30">
-                    v1.5
+                    v1.6
                   </span>
                 </span>
               </Link>

@@ -1,4 +1,4 @@
-const CACHE_NAME = "neoquenya-v1.5";
+const CACHE_NAME = "neoquenya-v1.6";
 const PRECACHE_URLS = [
   "/manifest.json",
   "/icon.svg",

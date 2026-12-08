@@ -27,8 +27,13 @@ const PROGRESS_KEY = "neoquenya:progress:v1";
 
 function extractPromptQuenya(prompt: string): string | null {
   const p = prompt.toLowerCase();
-  // Evita ler termos em português entre «...» (ex.: "Traduza para o Quenya: «árvore»")
-  if (p.includes("para o quenya") || p.includes("significa «mulher»")) {
+  const isQuenyaQuote =
+    p.includes("significado de «") ||
+    p.includes("o que significa «") ||
+    p.includes("plural de «") ||
+    p.includes("presente contínuo de «") ||
+    p.includes("genitiva de «");
+  if (!isQuenyaQuote) {
     return null;
   }
   const match = prompt.match(/«([^»]+)»/);
@@ -37,19 +42,32 @@ function extractPromptQuenya(prompt: string): string | null {
 
 function shouldSpeakChoiceOption(prompt: string, option: string): boolean {
   const p = prompt.toLowerCase();
-  if (p.includes("significado") || p.includes("o que significa")) {
+  if (
+    p.includes("significado") ||
+    p.includes("o que significa") ||
+    p.includes("qual afirmação")
+  ) {
     return false;
   }
   if (
-    p.includes("em quenya") ||
+    p.includes("como se diz") ||
+    p.includes("qual palavra significa") ||
     p.includes("plural de") ||
     p.includes("presente contínuo") ||
-    p.includes("sufixo curto") ||
-    p.includes("significa «")
+    p.includes("sufixo curto")
   ) {
     return option.split(/\s+/).length <= 4;
   }
   return false;
+}
+
+function shuffleArray<T>(items: T[]): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
 }
 
 export default function LessonPlayer({
@@ -62,6 +80,7 @@ export default function LessonPlayer({
   onExit?: () => void;
 }) {
   const [index, setIndex] = useState(0);
+  const [sessionSeed, setSessionSeed] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [combo, setCombo] = useState(0);
   const [finished, setFinished] = useState(false);
@@ -86,12 +105,39 @@ export default function LessonPlayer({
 
   const exercise = lesson.exercises[index];
 
-  // Embaralha a coluna direita do pareamento de forma determinística por exercício
+  // Embaralha opções, banco de palavras e colunas de pareamento a cada questão/tentativa
+  const shuffledOptions = useMemo(() => {
+    if (
+      exercise?.type !== "multiple-choice" &&
+      exercise?.type !== "fill-blank" &&
+      !(exercise?.type === "listening" && exercise.mode === "choice")
+    ) {
+      return [];
+    }
+    const opts = exercise.options ?? [];
+    return shuffleArray(
+      opts.map((text, originalIndex) => ({ text, originalIndex }))
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exercise, sessionSeed]);
+
+  const shuffledBank = useMemo(() => {
+    if (exercise?.type !== "word-bank") return [];
+    return shuffleArray(exercise.bank);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exercise, sessionSeed]);
+
+  const shuffledLeftPairs = useMemo(() => {
+    if (exercise?.type !== "matching") return [];
+    return shuffleArray(exercise.pairs);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exercise, sessionSeed]);
+
   const shuffledRightPairs = useMemo(() => {
     if (exercise?.type !== "matching") return [];
-    const items = [...exercise.pairs];
-    return items.sort((a, b) => a.pt.localeCompare(b.pt));
-  }, [exercise]);
+    return shuffleArray(exercise.pairs);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exercise, sessionSeed]);
 
   const resetExerciseState = () => {
     setSelectedChoice(null);
@@ -154,7 +200,7 @@ export default function LessonPlayer({
         expectedText = (exercise.acceptedAnswers ?? [exercise.audioText])[0];
       }
     } else if (exercise.type === "word-bank") {
-      const userTokens = bankSelection.map((i) => exercise.bank[i]);
+      const userTokens = bankSelection.map((i) => shuffledBank[i]);
       isCorrect =
         userTokens.length === exercise.answerTokens.length &&
         userTokens.every((tok, idx) => tok === exercise.answerTokens[idx]);
@@ -244,6 +290,7 @@ export default function LessonPlayer({
 
   const handleRestart = () => {
     setIndex(0);
+    setSessionSeed((s) => s + 1);
     setCorrectCount(0);
     setCombo(0);
     setFinished(false);
@@ -394,22 +441,20 @@ export default function LessonPlayer({
         {/* Múltipla escolha */}
         {exercise.type === "multiple-choice" && (
           <div className="grid gap-2.5">
-            {exercise.options.map((opt, idx) => {
-              const isSelected = selectedChoice === idx;
-              const isRight = checked && idx === exercise.correctIndex;
+            {shuffledOptions.map((opt, displayIdx) => {
+              const isSelected = selectedChoice === opt.originalIndex;
+              const isRight =
+                checked && opt.originalIndex === exercise.correctIndex;
               const isWrong = checked && isSelected && !isRight;
               return (
                 <button
-                  key={opt}
+                  key={`${opt.originalIndex}-${opt.text}`}
                   type="button"
                   disabled={Boolean(checked)}
                   onClick={() => {
-                    setSelectedChoice(idx);
-                    if (shouldSpeakChoiceOption(exercise.prompt, opt)) {
-                      speakQuenya(opt);
-                    } else {
-                      const pq = extractPromptQuenya(exercise.prompt);
-                      if (pq) speakQuenya(pq);
+                    setSelectedChoice(opt.originalIndex);
+                    if (shouldSpeakChoiceOption(exercise.prompt, opt.text)) {
+                      speakQuenya(opt.text);
                     }
                   }}
                   className={`w-full rounded-xl border p-4 text-left text-sm font-medium transition ${
@@ -423,9 +468,9 @@ export default function LessonPlayer({
                   }`}
                 >
                   <span className="mr-3 inline-flex h-6 w-6 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
-                    {idx + 1}
+                    {displayIdx + 1}
                   </span>
-                  {opt}
+                  {opt.text}
                 </button>
               );
             })}
@@ -453,14 +498,14 @@ export default function LessonPlayer({
                     }
                     className="rounded-xl border border-emerald-300 bg-white px-3.5 py-2 text-sm font-semibold text-emerald-950 shadow-sm hover:bg-rose-50"
                   >
-                    {exercise.bank[bankIdx]}
+                    {shuffledBank[bankIdx]}
                   </button>
                 ))
               )}
             </div>
 
             <div className="flex flex-wrap gap-2">
-              {exercise.bank.map((token, idx) => {
+              {shuffledBank.map((token, idx) => {
                 const used = bankSelection.includes(idx);
                 return (
                   <button
@@ -489,7 +534,7 @@ export default function LessonPlayer({
         {exercise.type === "matching" && (
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2.5">
-              {exercise.pairs.map((pair) => {
+              {shuffledLeftPairs.map((pair) => {
                 const isMatched = matchedLefts.has(pair.quenya);
                 const isSel = selectedLeft === pair.quenya;
                 const isErr = matchErrorPair?.[0] === pair.quenya;
@@ -584,18 +629,19 @@ export default function LessonPlayer({
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
-              {exercise.options.map((opt, idx) => {
-                const isSelected = selectedChoice === idx;
-                const isRight = checked && idx === exercise.correctIndex;
+              {shuffledOptions.map((opt) => {
+                const isSelected = selectedChoice === opt.originalIndex;
+                const isRight =
+                  checked && opt.originalIndex === exercise.correctIndex;
                 const isWrong = checked && isSelected && !isRight;
                 return (
                   <button
-                    key={opt}
+                    key={`${opt.originalIndex}-${opt.text}`}
                     type="button"
                     disabled={Boolean(checked)}
                     onClick={() => {
-                      speakQuenya(opt);
-                      setSelectedChoice(idx);
+                      speakQuenya(opt.text);
+                      setSelectedChoice(opt.originalIndex);
                     }}
                     className={`rounded-xl border p-3.5 text-center text-sm font-semibold transition ${
                       isRight
@@ -607,7 +653,7 @@ export default function LessonPlayer({
                         : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
                     }`}
                   >
-                    {opt}
+                    {opt.text}
                   </button>
                 );
               })}
@@ -647,16 +693,17 @@ export default function LessonPlayer({
 
             {exercise.mode === "choice" && exercise.options ? (
               <div className="grid gap-2.5">
-                {exercise.options.map((opt, idx) => {
-                  const isSelected = selectedChoice === idx;
-                  const isRight = checked && idx === exercise.correctIndex;
+                {shuffledOptions.map((opt, displayIdx) => {
+                  const isSelected = selectedChoice === opt.originalIndex;
+                  const isRight =
+                    checked && opt.originalIndex === exercise.correctIndex;
                   const isWrong = checked && isSelected && !isRight;
                   return (
                     <button
-                      key={opt}
+                      key={`${opt.originalIndex}-${opt.text}`}
                       type="button"
                       disabled={Boolean(checked)}
-                      onClick={() => setSelectedChoice(idx)}
+                      onClick={() => setSelectedChoice(opt.originalIndex)}
                       className={`w-full rounded-xl border p-4 text-left text-sm font-medium transition ${
                         isRight
                           ? "border-emerald-500 bg-emerald-50 text-emerald-900"
@@ -668,9 +715,9 @@ export default function LessonPlayer({
                       }`}
                     >
                       <span className="mr-3 inline-flex h-6 w-6 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
-                        {idx + 1}
+                        {displayIdx + 1}
                       </span>
-                      {opt}
+                      {opt.text}
                     </button>
                   );
                 })}
