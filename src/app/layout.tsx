@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { BookOpen, Brain, GraduationCap, Info } from "lucide-react";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
+import { AuthProvider } from "@/components/AuthProvider";
+import AuthButton from "@/components/AuthButton";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -26,6 +28,7 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
       <body className="min-h-screen flex flex-col antialiased">
+        <AuthProvider>
         <header className="sticky top-0 z-30 border-b border-emerald-900/10 bg-white/90 backdrop-blur">
           <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
             <Link
@@ -72,6 +75,7 @@ export default function RootLayout({
                 <Info className="h-4 w-4" />
                 <span className="hidden md:inline">Créditos</span>
               </Link>
+              <AuthButton />
             </nav>
           </div>
         </header>
@@ -100,6 +104,7 @@ export default function RootLayout({
           </div>
         </footer>
         <ServiceWorkerRegister />
+        </AuthProvider>
       </body>
     </html>
   );

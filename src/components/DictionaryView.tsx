@@ -19,6 +19,7 @@ import {
   searchAndRankLexicon,
   SpeechFilter,
 } from "@/lib/lexicon";
+import { notifyDataChanged } from "@/lib/cloudSync";
 
 const PAGE_SIZE = 48;
 const FAVORITES_KEY = "neoquenya:favorites:v1";
@@ -111,6 +112,7 @@ export default function DictionaryView() {
       }
       try {
         localStorage.setItem(FAVORITES_KEY, JSON.stringify([...next]));
+        notifyDataChanged();
       } catch {
         // Ignora erro de escrita
       }

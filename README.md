@@ -59,6 +59,18 @@ npm run build:lexicon
 
 ---
 
+## Sincronização na Nuvem (Firebase Gratuito)
+
+O aplicativo funciona normalmente **sem login** (salvando no `localStorage`). Para ativar o **login com Google** e sincronização gratuita entre dispositivos usando o plano **Spark (gratuito)** do Firebase:
+
+1. Crie um projeto no [Firebase Console](https://console.firebase.google.com/).
+2. Em **Authentication → Sign-in method**, ative o provedor **Google**.
+3. Em **Authentication → Settings → Authorized domains**, adicione o seu domínio da Vercel (e seu domínio próprio, quando configurar).
+4. Crie um banco **Cloud Firestore** em modo produção e publique as regras de [firestore.rules](firestore.rules).
+5. Copie as 6 chaves do app Web para `.env.local` (ou nas **Environment Variables** da Vercel), conforme `.env.example`.
+
+---
+
 ## Licenças e Créditos
 
 - **Dados lexicais:** [Eldamo](https://eldamo.org/) por Paul Strack — licença **CC BY 4.0**.

@@ -29,6 +29,7 @@ import {
   recordExerciseResult,
   recordPracticeSession,
 } from "@/lib/gamification";
+import { notifyDataChanged } from "@/lib/cloudSync";
 
 const PROGRESS_KEY = "neoquenya:progress:v1";
 
@@ -247,6 +248,7 @@ export default function LessonPlayer({
         }
       }
       setFinished(true);
+      notifyDataChanged();
     }
   };
 
