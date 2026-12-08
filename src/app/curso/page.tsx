@@ -3,20 +3,26 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  BookOpen,
   BookOpenCheck,
   CheckCircle2,
   Flame,
   GraduationCap,
+  Lock,
   Play,
   Sparkles,
+  Unlock,
+  X,
 } from "lucide-react";
-import { CourseProgressMap } from "@/lib/curriculum";
-import { LESSONS } from "@/data/lessons";
+import { CourseProgressMap, Unit } from "@/lib/curriculum";
+import { LESSONS, UNITS } from "@/data/lessons";
 
 const PROGRESS_KEY = "neoquenya:progress:v1";
 
 export default function CursoPage() {
   const [progress, setProgress] = useState<CourseProgressMap>({});
+  const [freeMode, setFreeMode] = useState(false);
+  const [activeUnitNotes, setActiveUnitNotes] = useState<Unit | null>(null);
 
   useEffect(() => {
     try {
@@ -33,97 +39,271 @@ export default function CursoPage() {
     (sum, item) => sum + (item.completed ? item.xpEarned : 0),
     0
   );
-  const completedCount = Object.values(progress).filter(
-    (item) => item.completed
+  const completedCount = LESSONS.filter(
+    (l) => progress[l.id]?.completed
   ).length;
 
+  const isLessonUnlocked = (globalIndex: number): boolean => {
+    if (freeMode || globalIndex === 0) return true;
+    const prevLesson = LESSONS[globalIndex - 1];
+    return Boolean(progress[prevLesson.id]?.completed);
+  };
+
   return (
-    <div className="space-y-6">
-      <section className="rounded-2xl border border-emerald-900/10 bg-white p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-emerald-800">
-            <GraduationCap className="h-5 w-5" />
-            <span className="text-xs font-bold uppercase tracking-wider">
-              Unidade 1 — Primeiros Passos
-            </span>
+    <div className="space-y-8">
+      {/* Cabeçalho do Curso */}
+      <section className="rounded-2xl border border-emerald-900/10 bg-white p-5 sm:p-6 shadow-sm flex flex-col gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 text-emerald-800">
+              <GraduationCap className="h-5 w-5" />
+              <span className="text-xs font-bold uppercase tracking-wider">
+                Trilha de Aprendizado
+              </span>
+            </div>
+            <h1 className="mt-1 text-2xl font-bold text-emerald-950">
+              Curso de Neo-Quenya
+            </h1>
+            <p className="mt-1 text-sm text-slate-600">
+              Avance unidade por unidade, consulte as notas gramaticais e
+              desbloqueie novas lições.
+            </p>
           </div>
-          <h1 className="mt-1 text-2xl font-bold text-emerald-950">
-            Curso Interativo de Neo-Quenya
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Pratique com exercícios de múltipla escolha, montagem de frases,
-            pareamento e tradução — com consulta direta ao dicionário.
-          </p>
+
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-center">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-700 flex items-center justify-center gap-1">
+                <Flame className="h-3.5 w-3.5" />
+                <span>XP Total</span>
+              </p>
+              <p className="text-lg font-bold text-amber-900">{totalXp}</p>
+            </div>
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-center">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 flex items-center justify-center gap-1">
+                <BookOpenCheck className="h-3.5 w-3.5" />
+                <span>Lições</span>
+              </p>
+              <p className="text-lg font-bold text-emerald-900">
+                {completedCount}/{LESSONS.length}
+              </p>
+            </div>
+          </div>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-700 flex items-center justify-center gap-1">
-              <Flame className="h-3.5 w-3.5" />
-              <span>XP Total</span>
-            </p>
-            <p className="text-lg font-bold text-amber-900">{totalXp}</p>
-          </div>
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 flex items-center justify-center gap-1">
-              <BookOpenCheck className="h-3.5 w-3.5" />
-              <span>Lições</span>
-            </p>
-            <p className="text-lg font-bold text-emerald-900">
-              {completedCount}/{LESSONS.length}
-            </p>
-          </div>
+        <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
+          <span className="text-slate-500">
+            Progresso salvo automaticamente neste dispositivo.
+          </span>
+          <button
+            type="button"
+            onClick={() => setFreeMode((v) => !v)}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-medium transition ${
+              freeMode
+                ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
+            }`}
+          >
+            {freeMode ? (
+              <Unlock className="h-3.5 w-3.5" />
+            ) : (
+              <Lock className="h-3.5 w-3.5" />
+            )}
+            <span>
+              {freeMode
+                ? "Modo livre ativo (todas desbloqueadas)"
+                : "Modo livre (desbloquear todas)"}
+            </span>
+          </button>
         </div>
       </section>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        {LESSONS.map((lesson) => {
-          const item = progress[lesson.id];
-          const done = Boolean(item?.completed);
+      {/* Trilha de Unidades */}
+      <div className="space-y-8">
+        {UNITS.map((unit) => {
+          const unitLessons = LESSONS.filter((l) => l.unit === unit.id);
           return (
-            <article
-              key={lesson.id}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col justify-between gap-4"
+            <section
+              key={unit.id}
+              className="rounded-2xl border border-emerald-900/10 bg-white p-5 sm:p-6 shadow-sm space-y-5"
             >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 border border-emerald-200">
-                    Lição {lesson.order} · +{lesson.xpReward} XP
-                  </span>
-                  {done && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      <span>{item.bestAccuracy}%</span>
-                    </span>
-                  )}
-                </div>
-
+              {/* Cabeçalho da Unidade */}
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
                 <div>
                   <h2 className="text-lg font-bold text-emerald-950">
-                    {lesson.title}
+                    {unit.title}
                   </h2>
-                  <p className="mt-1 text-sm text-slate-600">
-                    {lesson.description}
-                  </p>
+                  <p className="text-sm text-slate-600">{unit.subtitle}</p>
                 </div>
 
-                <div className="rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs text-slate-600 flex items-start gap-2">
-                  <Sparkles className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" />
-                  <span>{lesson.grammarTip}</span>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveUnitNotes(unit)}
+                  className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 transition"
+                >
+                  <BookOpen className="h-4 w-4" />
+                  <span>Notas Gramaticais</span>
+                </button>
               </div>
 
-              <Link
-                href={`/curso/${lesson.id}`}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 transition"
-              >
-                <Play className="h-4 w-4" />
-                <span>{done ? "Praticar novamente" : "Iniciar lição"}</span>
-              </Link>
-            </article>
+              {/* Nós da Trilha */}
+              <div className="relative pl-6 sm:pl-8 space-y-4">
+                {/* Linha vertical da trilha */}
+                <div
+                  aria-hidden="true"
+                  className="absolute left-[11px] sm:left-[15px] top-3 bottom-3 w-0.5 bg-emerald-100"
+                />
+
+                {unitLessons.map((lesson) => {
+                  const globalIdx = LESSONS.findIndex(
+                    (l) => l.id === lesson.id
+                  );
+                  const item = progress[lesson.id];
+                  const done = Boolean(item?.completed);
+                  const unlocked = isLessonUnlocked(globalIdx);
+
+                  return (
+                    <div key={lesson.id} className="relative">
+                      {/* Marcador circular na linha */}
+                      <span
+                        className={`absolute -left-6 sm:-left-8 top-5 flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-full border-2 text-xs font-bold ${
+                          done
+                            ? "border-emerald-600 bg-emerald-600 text-white"
+                            : unlocked
+                            ? "border-emerald-600 bg-white text-emerald-800"
+                            : "border-slate-300 bg-slate-100 text-slate-400"
+                        }`}
+                      >
+                        {done ? (
+                          <CheckCircle2 className="h-4 w-4" />
+                        ) : unlocked ? (
+                          lesson.order
+                        ) : (
+                          <Lock className="h-3.5 w-3.5" />
+                        )}
+                      </span>
+
+                      {/* Card da Lição */}
+                      <div
+                        className={`rounded-2xl border p-4 sm:p-5 transition flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ${
+                          done
+                            ? "border-emerald-200 bg-emerald-50/30"
+                            : unlocked
+                            ? "border-emerald-500/40 bg-white shadow-sm"
+                            : "border-slate-200 bg-slate-50/70 opacity-75"
+                        }`}
+                      >
+                        <div className="space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+                              Lição {lesson.order} · +{lesson.xpReward} XP
+                            </span>
+                            {done && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                                <CheckCircle2 className="h-3 w-3" />
+                                <span>Concluída ({item.bestAccuracy}%)</span>
+                              </span>
+                            )}
+                            {!done && unlocked && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
+                                <Sparkles className="h-3 w-3" />
+                                <span>Disponível</span>
+                              </span>
+                            )}
+                          </div>
+
+                          <h3 className="text-base font-bold text-emerald-950">
+                            {lesson.title}
+                          </h3>
+                          <p className="text-xs sm:text-sm text-slate-600">
+                            {lesson.description}
+                          </p>
+                        </div>
+
+                        {unlocked ? (
+                          <Link
+                            href={`/curso/${lesson.id}`}
+                            className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
+                              done
+                                ? "border border-emerald-700 bg-white text-emerald-800 hover:bg-emerald-50"
+                                : "bg-emerald-700 text-white hover:bg-emerald-800"
+                            }`}
+                          >
+                            <Play className="h-4 w-4" />
+                            <span>{done ? "Praticar" : "Iniciar"}</span>
+                          </Link>
+                        ) : (
+                          <span className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 px-4 py-2.5 text-xs font-semibold text-slate-400">
+                            <Lock className="h-3.5 w-3.5" />
+                            <span>Bloqueada</span>
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
           );
         })}
       </div>
+
+      {/* Modal de Notas Gramaticais da Unidade */}
+      {activeUnitNotes && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-0 sm:p-4 backdrop-blur-sm"
+          onClick={() => setActiveUnitNotes(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] w-full sm:max-w-lg overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-white p-6 shadow-2xl space-y-5"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                  Notas Gramaticais
+                </p>
+                <h3 className="text-xl font-bold text-emerald-950">
+                  {activeUnitNotes.title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveUnitNotes(null)}
+                aria-label="Fechar notas gramaticais"
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              {activeUnitNotes.grammarNotes.map((note) => (
+                <div
+                  key={note.heading}
+                  className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2"
+                >
+                  <h4 className="font-bold text-sm text-emerald-900">
+                    {note.heading}
+                  </h4>
+                  <p className="text-xs sm:text-sm leading-relaxed text-slate-700">
+                    {note.body}
+                  </p>
+                  <ul className="space-y-1 pt-1">
+                    {note.examples.map((ex) => (
+                      <li
+                        key={ex}
+                        className="rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-emerald-950 border border-slate-200/70"
+                      >
+                        {ex}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

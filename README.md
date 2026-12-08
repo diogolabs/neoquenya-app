@@ -6,7 +6,7 @@ Projeto estruturado com **Next.js (App Router) + TypeScript + Tailwind CSS**, pr
 
 ---
 
-## Status Atual: Sprint 2 (Dicionário + Motor de Lições Interativas)
+## Status Atual: Sprint 3 (Trilha de Unidades + Gramática Básica)
 
 ### Sprint 1 — Dicionário e Busca Integrada
 - Pipeline ETL (`scripts/build_lexicon.py`) que extrai verbetes de Quenya (`Q.`) e Neo-Quenya (`ᴺQ.`) do `eldamo-data.xml`.
@@ -14,9 +14,13 @@ Projeto estruturado com **Next.js (App Router) + TypeScript + Tailwind CSS**, pr
 - Página de Créditos e Licenças (CC BY 4.0 — Paul Strack / Eldamo).
 
 ### Sprint 2 — Motor de Lições Interativas
-- Rota `/curso` e `/curso/[lessonId]` com lições iniciais em português (*Saudações e Natureza* e *Substantivos e o Artigo Definido*).
-- 4 tipos de exercício: múltipla escolha, montagem de frase com banco de palavras, pareamento e tradução digitada (tolerante a acentos).
+- Rota `/curso` e `/curso/[lessonId]` com 4 tipos de exercício: múltipla escolha, montagem de frase com banco de palavras, pareamento e tradução digitada (tolerante a acentos).
 - Consulta rápida ao dicionário integrada dentro de cada exercício e progresso salvo em `localStorage`.
+
+### Sprint 3 — Trilha de Aprendizado e Unidades 1 a 4
+- Trilha visual vertical com desbloqueio progressivo (e opção de modo livre) em `/curso`.
+- 4 unidades e 6 lições completas cobrindo saudações, artigo definido (`i`), plurais (`-r`, `-i`), casos básicos (genitivo `-o`, alativo `-nna`), verbos no presente e sufixos pronominais (`-n`, `-l`).
+- Modal de **Notas Gramaticais** com regras e exemplos por unidade.
 
 ---
 

@@ -52,6 +52,19 @@ export type Exercise =
   | MatchingExercise
   | TypingExercise;
 
+export interface GrammarNote {
+  heading: string;
+  body: string;
+  examples: string[];
+}
+
+export interface Unit {
+  id: number;
+  title: string;
+  subtitle: string;
+  grammarNotes: GrammarNote[];
+}
+
 export interface Lesson {
   id: string;
   unit: number;
