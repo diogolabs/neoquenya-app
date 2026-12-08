@@ -5,6 +5,7 @@ import {
   BookMarked,
   Brain,
   CheckCircle2,
+  Compass,
   Flame,
   Lock,
   Play,
@@ -14,19 +15,23 @@ import {
 } from "lucide-react";
 import AuthGate from "@/components/AuthGate";
 import LessonPlayer from "@/components/LessonPlayer";
-import { LESSONS } from "@/data/lessons";
+import { areAllBlocksCompleted, LESSONS } from "@/data/lessons";
 import {
+  buildJourneyExercises,
   buildReviewPracticeExercises,
+  getJourneyExerciseCount,
   VOCABULARY_PACKS,
   VocabularyPack,
 } from "@/data/reviewBank";
-import { Exercise, Lesson } from "@/lib/curriculum";
+import { CourseProgressMap, Exercise, Lesson } from "@/lib/curriculum";
 import {
   getDueReviewExercises,
   getLevelInfo,
   getUserStats,
   UserStats,
 } from "@/lib/gamification";
+
+const PROGRESS_KEY = "neoquenya:progress:v1";
 
 export default function RevisaoPage() {
   const [stats, setStats] = useState<UserStats>({
@@ -36,12 +41,19 @@ export default function RevisaoPage() {
     dailyGoal: 30,
     totalXp: 0,
   });
+  const [progress, setProgress] = useState<CourseProgressMap>({});
   const [dueExercises, setDueExercises] = useState<Exercise[]>([]);
   const [activeSession, setActiveSession] = useState<Lesson | null>(null);
 
   const refreshData = useCallback(() => {
     setStats(getUserStats());
     setDueExercises(getDueReviewExercises(LESSONS, 8));
+    try {
+      const raw = localStorage.getItem(PROGRESS_KEY);
+      setProgress(raw ? JSON.parse(raw) : {});
+    } catch {
+      setProgress({});
+    }
   }, []);
 
   useEffect(() => {
@@ -49,6 +61,13 @@ export default function RevisaoPage() {
   }, [refreshData]);
 
   const levelInfo = getLevelInfo(stats.totalXp);
+  const allBlocksDone = areAllBlocksCompleted(progress);
+  const unlockedLessons = LESSONS.filter((lesson, idx) => {
+    if (idx === 0) return true;
+    const prev = LESSONS[idx - 1];
+    return Boolean(progress[prev.id]?.completed);
+  });
+  const journeyTargetCount = getJourneyExerciseCount(levelInfo.level);
 
   const startSrsReview = () => {
     if (dueExercises.length === 0) return;
@@ -75,6 +94,21 @@ export default function RevisaoPage() {
       grammarTip: "",
       xpReward: 15,
       exercises: picked,
+    });
+  };
+
+  const startJourneyMode = () => {
+    const exercises = buildJourneyExercises(unlockedLessons, levelInfo.level);
+    setActiveSession({
+      id: "modo-jornada",
+      unit: 0,
+      order: 0,
+      title: "Modo Jornada (Revisão Progressiva)",
+      description:
+        "Exercícios mistos de todas as lições e vocabulários desbloqueados.",
+      grammarTip: "",
+      xpReward: allBlocksDone ? 30 : 0,
+      exercises,
     });
   };
 
@@ -129,8 +163,8 @@ export default function RevisaoPage() {
                 Revisão e Vocabulário
               </h1>
               <p className="mt-1 text-sm text-slate-600">
-                Pratique com questões inéditas de revisão e desbloqueie novos
-                pacotes de vocabulário conforme sobe de nível.
+                Pratique com questões inéditas de revisão, avance no Modo
+                Jornada e desbloqueie novos vocabulários por nível.
               </p>
             </div>
 
@@ -202,6 +236,48 @@ export default function RevisaoPage() {
               </div>
             </div>
           </div>
+        </section>
+
+        {/* Modo Jornada (Revisão Progressiva) */}
+        <section className="rounded-2xl border-2 border-amber-400/50 bg-gradient-to-br from-[#10261e] to-[#1a3a2e] p-5 sm:p-6 text-stone-100 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 px-3 py-1 text-xs font-bold text-amber-200 border border-amber-300/30">
+                <Compass className="h-3.5 w-3.5" />
+                <span>Modo Jornada · {journeyTargetCount} exercícios</span>
+              </span>
+              <span
+                className={`rounded-full px-3 py-1 text-xs font-bold ${
+                  allBlocksDone
+                    ? "bg-emerald-400/20 text-emerald-200 border border-emerald-300/30"
+                    : "bg-white/10 text-stone-300 border border-white/15"
+                }`}
+              >
+                {allBlocksDone
+                  ? "+30 XP liberado!"
+                  : "0 XP (libera +30 XP ao concluir todos os blocos)"}
+              </span>
+            </div>
+
+            <h2 className="text-xl font-bold text-amber-100">
+              Revisão Progressiva da Jornada
+            </h2>
+            <p className="text-xs sm:text-sm text-stone-300 max-w-2xl">
+              Mistura exercícios de todas as{" "}
+              <strong>{unlockedLessons.length}</strong> lições que você já
+              desbloqueou e dos vocabulários do seu nível. A quantidade cresce a
+              cada nível (+2 por nível).
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={startJourneyMode}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-3.5 text-sm font-bold text-[#10261e] hover:bg-amber-300 transition shadow-sm"
+          >
+            <Play className="h-4 w-4" />
+            <span>Iniciar Modo Jornada</span>
+          </button>
         </section>
 
         {/* Cards de Revisão e Prática Rápida */}

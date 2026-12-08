@@ -1,5 +1,8 @@
-import { Lesson, Unit } from "@/lib/curriculum";
-import { BLOCK_1_REVIEW_EXERCISES } from "@/data/reviewBank";
+import { CourseProgressMap, Lesson, Unit } from "@/lib/curriculum";
+import {
+  BLOCK_1_REVIEW_EXERCISES,
+  BLOCK_2_REVIEW_EXERCISES,
+} from "@/data/reviewBank";
 
 export const UNITS: Unit[] = [
   {
@@ -98,6 +101,56 @@ export const UNITS: Unit[] = [
           "cénan i elen — (eu) estou vendo a estrela",
           "túlan i coanna — (eu) estou vindo para a casa",
           "líndal — você está cantando",
+        ],
+      },
+    ],
+  },
+  {
+    id: 5,
+    title: "Unidade 5 — Adjetivos e Casos Espaciais",
+    subtitle: "Concordância plural de adjetivos, locativo (-ssë) e ablativo (-llo)",
+    grammarNotes: [
+      {
+        heading: "Plural dos adjetivos (-a → -ë, -ë → -i)",
+        body: "Adjetivos costumam vir antes do substantivo e concordam em número: os terminados em -a mudam para -ë, e os terminados em -ë mudam para -i.",
+        examples: [
+          "vanima elen (bela estrela) → vanimë eleni (belas estrelas)",
+          "alta alda (grande árvore) → altë aldar (grandes árvores)",
+          "carnë lassë (folha vermelha) → carni lassi (folhas vermelhas)",
+        ],
+      },
+      {
+        heading: "Locativo (-ssë) e Ablativo (-llo)",
+        body: "O locativo (-ssë) indica «em / dentro de» e o ablativo (-llo) indica origem: «de / a partir de».",
+        examples: [
+          "coassë — na casa",
+          "coallo — da casa (saindo de)",
+          "ciryassë — no navio",
+        ],
+      },
+    ],
+  },
+  {
+    id: 6,
+    title: "Unidade 6 — Passado e Futuro",
+    subtitle: "Tempos verbais passado e futuro (-uva)",
+    grammarNotes: [
+      {
+        heading: "Passado simples",
+        body: "Muitos verbos primários formam o passado alongando a vogal radical + -ë (ou com -në em raízes em -n/-l/-r).",
+        examples: [
+          "cen- (ver) → cénë (viu) / cénen (eu vi)",
+          "tul- (vir) → túlë (veio) / túlen (eu vim)",
+          "linda- (cantar) → lindanë (cantou)",
+        ],
+      },
+      {
+        heading: "Futuro (-uva)",
+        body: "O futuro é muito regular em Quenya: adiciona-se -uva ao radical verbal (substituindo -a final, se houver).",
+        examples: [
+          "cen- → cenuva (verá) / cenuvan (eu verei)",
+          "tul- → tuluva (virá) / tuluval (você virá)",
+          "linda- → linduva (cantará)",
         ],
       },
     ],
@@ -740,8 +793,310 @@ export const LESSONS: Lesson[] = [
       },
     ],
   },
+  {
+    id: "licao-7-adjetivos",
+    unit: 5,
+    order: 7,
+    title: "Adjetivos e Concordância",
+    description:
+      "Descreva substantivos no singular e no plural usando adjetivos clássicos.",
+    grammarTip:
+      "Adjetivos em -a mudam para -ë no plural (vanima → vanimë); adjetivos em -ë mudam para -i (carnë → carni).",
+    xpReward: 35,
+    exercises: [
+      {
+        id: "l7-ex1",
+        type: "matching",
+        prompt: "Conecte os adjetivos em Quenya ao significado:",
+        pairs: [
+          { quenya: "vanima", pt: "belo / formoso" },
+          { quenya: "alta", pt: "grande / alto" },
+          { quenya: "carnë", pt: "vermelho" },
+          { quenya: "vanya", pt: "lindo / justo" },
+        ],
+        explanation: "Adjetivos comuns que antecedem o substantivo em Quenya.",
+      },
+      {
+        id: "l7-ex2",
+        type: "multiple-choice",
+        prompt: "Como se diz «bela estrela» em Quenya?",
+        options: ["vanima elen", "vanimë elen", "alta elen", "carnë elen"],
+        correctIndex: 0,
+        explanation: "No singular, «vanima» permanece com -a: «vanima elen».",
+      },
+      {
+        id: "l7-ex3",
+        type: "fill-blank",
+        prompt: "Complete com o plural correto («folhas vermelhas»):",
+        sentenceBefore: "",
+        sentenceAfter: "lassi",
+        options: ["carni", "carnë", "carnar", "carno"],
+        correctIndex: 0,
+        explanation: "«Carnë» termina em -ë, então no plural fica «carni».",
+      },
+      {
+        id: "l7-ex4",
+        type: "word-bank",
+        prompt: "Monte a frase: «as grandes árvores»",
+        bank: ["i", "altë", "aldar", "alta", "alda"],
+        answerTokens: ["i", "altë", "aldar"],
+        explanation: "«I altë aldar» — tanto o adjetivo quanto o substantivo ficam no plural.",
+      },
+      {
+        id: "l7-ex5",
+        type: "listening",
+        prompt: "Ouça a expressão e escolha o significado:",
+        audioText: "vanimë eleni",
+        mode: "choice",
+        options: ["bela estrela", "belas estrelas", "grandes árvores", "folhas vermelhas"],
+        correctIndex: 1,
+        explanation: "«Vanimë eleni» significa «belas estrelas».",
+      },
+      {
+        id: "l7-ex6",
+        type: "typing",
+        prompt: "Traduza para o Quenya: «o grande livro»",
+        acceptedAnswers: ["i alta parma"],
+        placeholder: "Ex.: i ...",
+        explanation: "«I alta parma» = «o grande livro».",
+      },
+    ],
+  },
+  {
+    id: "licao-8-casos-espaciais",
+    unit: 5,
+    order: 8,
+    title: "Casos Espaciais: Locativo e Ablativo",
+    description:
+      "Indique onde algo está (-ssë) e de onde algo vem (-llo).",
+    grammarTip:
+      "Locativo (-ssë) = «em / dentro de» (coassë = na casa). Ablativo (-llo) = «de / a partir de» (coallo = da casa).",
+    xpReward: 35,
+    exercises: [
+      {
+        id: "l8-ex1",
+        type: "multiple-choice",
+        prompt: "O que significa «ciryassë»?",
+        options: ["para o navio", "no navio", "do navio", "os navios"],
+        correctIndex: 1,
+        explanation: "O sufixo -ssë marca o caso locativo: «no navio».",
+      },
+      {
+        id: "l8-ex2",
+        type: "multiple-choice",
+        prompt: "Como se diz «da casa (saindo da casa)» em Quenya?",
+        options: ["coanna", "coassë", "coallo", "coao"],
+        correctIndex: 2,
+        explanation: "O caso ablativo (-llo) expressa origem/saída: «coallo».",
+      },
+      {
+        id: "l8-ex3",
+        type: "matching",
+        prompt: "Relacione os casos espaciais:",
+        pairs: [
+          { quenya: "coassë", pt: "na casa" },
+          { quenya: "coallo", pt: "da casa (origem)" },
+          { quenya: "coanna", pt: "para a casa" },
+          { quenya: "ciryassë", pt: "no navio" },
+        ],
+        explanation: "Compare os 3 casos de lugar: -ssë (em), -nna (para), -llo (de).",
+      },
+      {
+        id: "l8-ex4",
+        type: "fill-blank",
+        prompt: "Complete («na árvore»):",
+        sentenceBefore: "i",
+        sentenceAfter: "",
+        options: ["aldassë", "aldanna", "aldallo", "aldar"],
+        correctIndex: 0,
+        explanation: "«Alda» + «-ssë» = «aldassë» («na árvore»).",
+      },
+      {
+        id: "l8-ex5",
+        type: "listening",
+        prompt: "Ouça e digite em Quenya («na casa»):",
+        audioText: "coassë",
+        mode: "typing",
+        acceptedAnswers: ["coassë", "coasse"],
+        placeholder: "Digite em Quenya...",
+        explanation: "«Coassë» significa «na casa».",
+      },
+      {
+        id: "l8-ex6",
+        type: "word-bank",
+        prompt: "Monte a frase: «Eu estou vindo da casa»",
+        bank: ["túlan", "i", "coallo", "coassë", "cénan"],
+        answerTokens: ["túlan", "i", "coallo"],
+        explanation: "«Túlan» (estou vindo) + «i coallo» (da casa).",
+      },
+    ],
+  },
+  {
+    id: "licao-9-passado",
+    unit: 6,
+    order: 9,
+    title: "Verbos no Passado",
+    description:
+      "Conte ações que já aconteceram usando o passado em Quenya.",
+    grammarTip:
+      "Verbos como cen- e tul- formam o passado alongando a vogal + -ë (cénë = viu, túlë = veio). Com sufixo -n: cénen (eu vi).",
+    xpReward: 40,
+    exercises: [
+      {
+        id: "l9-ex1",
+        type: "matching",
+        prompt: "Conecte os verbos no passado aos seus significados:",
+        pairs: [
+          { quenya: "cénë", pt: "viu" },
+          { quenya: "túlë", pt: "veio" },
+          { quenya: "mátë", pt: "comeu" },
+          { quenya: "lindanë", pt: "cantou" },
+        ],
+        explanation: "Formas do passado em Quenya.",
+      },
+      {
+        id: "l9-ex2",
+        type: "multiple-choice",
+        prompt: "Como se diz «eu vi» em Quenya?",
+        options: ["cénan", "cénen", "cénel", "cenuvan"],
+        correctIndex: 1,
+        explanation: "Passado «cénë» + «-n» (eu) = «cénen».",
+      },
+      {
+        id: "l9-ex3",
+        type: "word-bank",
+        prompt: "Monte a frase: «O homem veio para a casa»",
+        bank: ["i", "nér", "túlë", "i", "coanna", "túla"],
+        answerTokens: ["i", "nér", "túlë", "i", "coanna"],
+        explanation: "«I nér túlë i coanna» = «O homem veio para a casa».",
+      },
+      {
+        id: "l9-ex4",
+        type: "fill-blank",
+        prompt: "Complete no passado («Você cantou»):",
+        sentenceBefore: "",
+        sentenceAfter: "",
+        options: ["lindanel", "líndal", "lindanen", "linduva"],
+        correctIndex: 0,
+        explanation: "«Lindanë» (cantou) + «-l» (você) = «lindanel».",
+      },
+      {
+        id: "l9-ex5",
+        type: "listening",
+        prompt: "Ouça a frase no passado e escolha a tradução:",
+        audioText: "cénen i cirya",
+        mode: "choice",
+        options: [
+          "eu vejo o navio",
+          "eu vi o navio",
+          "eu verei o navio",
+          "você viu o navio",
+        ],
+        correctIndex: 1,
+        explanation: "«Cénen i cirya» significa «eu vi o navio».",
+      },
+      {
+        id: "l9-ex6",
+        type: "typing",
+        prompt: "Traduza para o Quenya: «eu vim»",
+        acceptedAnswers: ["túlen", "tulen"],
+        placeholder: "Ex.: tulen",
+        explanation: "«Túlë» (veio) + «-n» (eu) = «túlen».",
+      },
+    ],
+  },
+  {
+    id: "licao-10-futuro",
+    unit: 6,
+    order: 10,
+    title: "Verbos no Futuro (-uva)",
+    description:
+      "Fale sobre o futuro com o sufixo regular -uva.",
+    grammarTip:
+      "Para formar o futuro, adicione -uva ao radical (substituindo -a final, como linda- → linduva). Com «eu»: -n (cenuvan = eu verei).",
+    xpReward: 40,
+    exercises: [
+      {
+        id: "l10-ex1",
+        type: "multiple-choice",
+        prompt: "Qual é o futuro de «tul-» (virá)?",
+        options: ["túla", "túlë", "tuluva", "tulë"],
+        correctIndex: 2,
+        explanation: "Radical «tul-» + «-uva» = «tuluva» («virá»).",
+      },
+      {
+        id: "l10-ex2",
+        type: "matching",
+        prompt: "Conecte as formas no futuro:",
+        pairs: [
+          { quenya: "cenuvan", pt: "eu verei" },
+          { quenya: "tuluval", pt: "você virá" },
+          { quenya: "matuva", pt: "comerá" },
+          { quenya: "linduvan", pt: "eu cantarei" },
+        ],
+        explanation: "O futuro em -uva é altamente regular em Quenya.",
+      },
+      {
+        id: "l10-ex3",
+        type: "fill-blank",
+        prompt: "Complete no futuro («Eu verei o livro»):",
+        sentenceBefore: "",
+        sentenceAfter: "i parma",
+        options: ["cenuvan", "cénan", "cénen", "cenuval"],
+        correctIndex: 0,
+        explanation: "«Cenuvan» significa «eu verei».",
+      },
+      {
+        id: "l10-ex4",
+        type: "word-bank",
+        prompt: "Monte em Quenya: «Você virá para o navio»",
+        bank: ["tuluval", "i", "ciryanna", "tuluva", "ciryassë"],
+        answerTokens: ["tuluval", "i", "ciryanna"],
+        explanation: "«Tuluval» (você virá) + «i ciryanna» (para o navio).",
+      },
+      {
+        id: "l10-ex5",
+        type: "listening",
+        prompt: "Ouça e digite em Quenya («eu verei»):",
+        audioText: "cenuvan",
+        mode: "typing",
+        acceptedAnswers: ["cenuvan"],
+        placeholder: "Digite em Quenya...",
+        explanation: "«Cenuvan» = «eu verei».",
+      },
+      {
+        id: "l10-ex6",
+        type: "typing",
+        prompt: "Traduza para o Quenya: «eu cantarei»",
+        acceptedAnswers: ["linduvan"],
+        placeholder: "Digite em Quenya...",
+        explanation: "«Linda-» perde o -a e ganha -uva + -n → «linduvan».",
+      },
+    ],
+  },
+  {
+    id: "revisao-bloco-2",
+    unit: 6,
+    order: 10,
+    isBlockReview: true,
+    title: "Revisão do Bloco 2 (Lições 6 a 10)",
+    description:
+      "Desafio obrigatório final do Bloco 2 com questões inéditas de pronomes, adjetivos, casos espaciais, passado e futuro.",
+    grammarTip:
+      "Conclua esta revisão para completar todos os blocos atuais e liberar o bônus de XP do Modo Jornada!",
+    xpReward: 50,
+    exercises: BLOCK_2_REVIEW_EXERCISES,
+  },
 ];
 
 export function getLessonById(id: string): Lesson | undefined {
   return LESSONS.find((l) => l.id === id);
+}
+
+export function areAllBlocksCompleted(progress: CourseProgressMap): boolean {
+  const blockReviews = LESSONS.filter((l) => l.isBlockReview);
+  return (
+    blockReviews.length > 0 &&
+    blockReviews.every((rev) => Boolean(progress[rev.id]?.completed))
+  );
 }

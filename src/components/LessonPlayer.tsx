@@ -305,8 +305,9 @@ export default function LessonPlayer({
           });
         }
       } else {
-        const perfectBonus = accuracy === 100 ? 5 : 0;
-        const earnedXp = lesson.xpReward + perfectBonus;
+        const isZeroXp = lesson.xpReward === 0;
+        const perfectBonus = !isZeroXp && accuracy === 100 ? 5 : 0;
+        const earnedXp = isZeroXp ? 0 : lesson.xpReward + perfectBonus;
         recordPracticeSession(earnedXp);
         setCompletionSummary({
           accuracy,
@@ -352,8 +353,13 @@ export default function LessonPlayer({
               XP ganho
             </p>
             <p className="mt-1 text-2xl font-bold text-emerald-900">
-              +{earnedXp} XP
+              {earnedXp === 0 ? "0 XP" : `+${earnedXp} XP`}
             </p>
+            {earnedXp === 0 && (
+              <p className="mt-0.5 text-[11px] font-medium text-slate-600">
+                Modo Treino (conclua todos os blocos para liberar XP)
+              </p>
+            )}
             {perfectBonus > 0 && (
               <p className="mt-0.5 text-[11px] font-semibold text-amber-700">
                 Inclui +{perfectBonus} XP Bônus Perfeito!

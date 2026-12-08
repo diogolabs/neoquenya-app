@@ -1,4 +1,4 @@
-import { Exercise } from "@/lib/curriculum";
+import { Exercise, Lesson } from "@/lib/curriculum";
 
 export interface VocabularyPack {
   id: string;
@@ -294,10 +294,113 @@ export function buildReviewPracticeExercises(
 ): Exercise[] {
   const unlockedPool = [
     ...BLOCK_1_REVIEW_EXERCISES,
+    ...BLOCK_2_REVIEW_EXERCISES,
     ...VOCABULARY_PACKS.filter((p) => p.minLevel <= userLevel).flatMap(
       (p) => p.exercises
     ),
   ];
   const shuffled = [...unlockedPool].sort(() => Math.random() - 0.5);
   return shuffled.slice(0, count);
+}
+
+/**
+ * Banco inédito para a Revisão Obrigatória do Bloco 2 (após a Lição 10).
+ */
+export const BLOCK_2_REVIEW_EXERCISES: Exercise[] = [
+  {
+    id: "rb2-ex1",
+    type: "multiple-choice",
+    prompt: "Qual é a forma plural de «vanima» (belo) concordando com «eleni»?",
+    options: ["vanimar", "vanimë", "vanimi", "vanimo"],
+    correctIndex: 1,
+    explanation:
+      "Adjetivos terminados em -a mudam para -ë no plural: «vanimë eleni» (estrelas belas).",
+  },
+  {
+    id: "rb2-ex2",
+    type: "fill-blank",
+    prompt: "Complete com o locativo («na casa»):",
+    sentenceBefore: "i",
+    sentenceAfter: "",
+    options: ["coassë", "coanna", "coallo", "coao"],
+    correctIndex: 0,
+    explanation: "O caso locativo (-ssë) indica lugar onde algo está: «coassë».",
+  },
+  {
+    id: "rb2-ex3",
+    type: "matching",
+    prompt: "Conecte cada forma verbal ao tempo correto:",
+    pairs: [
+      { quenya: "cénë", pt: "viu (passado)" },
+      { quenya: "cenuva", pt: "verá (futuro)" },
+      { quenya: "túlë", pt: "veio (passado)" },
+      { quenya: "tuluva", pt: "viera / virá (futuro)" },
+    ],
+    explanation:
+      "Futuro sempre usa -uva; passado em verbos como cen-/tul- alonga a vogal + -ë.",
+  },
+  {
+    id: "rb2-ex4",
+    type: "word-bank",
+    prompt: "Monte em Quenya: «Eu verei a estrela»",
+    bank: ["cenuvan", "i", "elen", "cénen", "cénan"],
+    answerTokens: ["cenuvan", "i", "elen"],
+    explanation: "«Cenuva» (verá) + «-n» (eu) = «cenuvan» («eu verei»).",
+  },
+  {
+    id: "rb2-ex5",
+    type: "listening",
+    prompt: "Ouça e escolha o significado da palavra no ablativo:",
+    audioText: "ciryallo",
+    mode: "choice",
+    options: ["para o navio", "do navio (origem)", "no navio", "os navios"],
+    correctIndex: 1,
+    explanation:
+      "O caso ablativo (-llo) indica origem ou afastamento: «ciryallo» = «do/a partir do navio».",
+  },
+  {
+    id: "rb2-ex6",
+    type: "typing",
+    prompt: "Traduza para o Quenya: «Eu vi a árvore»",
+    acceptedAnswers: ["cénen i alda", "cenen i alda"],
+    placeholder: "Ex.: cenen i ...",
+    explanation: "Passado «cénë» + sufixo «-n» (eu) = «cénen».",
+  },
+  {
+    id: "rb2-ex7",
+    type: "multiple-choice",
+    prompt: "Como se diz «grandes árvores» em Quenya (alta + aldar)?",
+    options: ["altë aldar", "alta aldar", "altar aldar", "alti aldar"],
+    correctIndex: 0,
+    explanation: "«Alta» (grande/alto) muda para «altë» no plural.",
+  },
+  {
+    id: "rb2-ex8",
+    type: "listening",
+    prompt: "Ouça e digite em Quenya («eu cantarei»):",
+    audioText: "linduvan",
+    mode: "typing",
+    acceptedAnswers: ["linduvan"],
+    placeholder: "Digite em Quenya...",
+    explanation: "«Linda-» no futuro («linduva») + «-n» (eu) = «linduvan».",
+  },
+];
+
+export function getJourneyExerciseCount(userLevel: number): number {
+  return 10 + Math.max(0, userLevel - 1) * 2;
+}
+
+export function buildJourneyExercises(
+  unlockedLessons: Lesson[],
+  userLevel: number
+): Exercise[] {
+  const targetCount = getJourneyExerciseCount(userLevel);
+  const pool: Exercise[] = [
+    ...unlockedLessons.flatMap((l) => l.exercises),
+    ...VOCABULARY_PACKS.filter((p) => p.minLevel <= userLevel).flatMap(
+      (p) => p.exercises
+    ),
+  ];
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, Math.min(targetCount, shuffled.length));
 }
