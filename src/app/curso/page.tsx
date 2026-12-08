@@ -13,7 +13,6 @@ import {
   Play,
   Sparkles,
   Target,
-  Unlock,
   X,
 } from "lucide-react";
 import { CourseProgressMap, Unit } from "@/lib/curriculum";
@@ -36,7 +35,6 @@ export default function CursoPage() {
     totalXp: 0,
   });
   const [dueCount, setDueCount] = useState(0);
-  const [freeMode, setFreeMode] = useState(false);
   const [activeUnitNotes, setActiveUnitNotes] = useState<Unit | null>(null);
 
   useEffect(() => {
@@ -68,7 +66,7 @@ export default function CursoPage() {
   ).length;
 
   const isLessonUnlocked = (globalIndex: number): boolean => {
-    if (freeMode || globalIndex === 0) return true;
+    if (globalIndex === 0) return true;
     const prevLesson = LESSONS[globalIndex - 1];
     return Boolean(progress[prevLesson.id]?.completed);
   };
@@ -156,31 +154,6 @@ export default function CursoPage() {
           </Link>
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
-          <span className="text-slate-500">
-            Progresso salvo automaticamente neste dispositivo.
-          </span>
-          <button
-            type="button"
-            onClick={() => setFreeMode((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-medium transition ${
-              freeMode
-                ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
-            }`}
-          >
-            {freeMode ? (
-              <Unlock className="h-3.5 w-3.5" />
-            ) : (
-              <Lock className="h-3.5 w-3.5" />
-            )}
-            <span>
-              {freeMode
-                ? "Modo livre ativo (todas desbloqueadas)"
-                : "Modo livre (desbloquear todas)"}
-            </span>
-          </button>
-        </div>
       </section>
 
       {/* Trilha de Unidades */}
