@@ -585,7 +585,7 @@ export default function LessonPlayer({
                 type="button"
                 disabled={!canCheck}
                 onClick={handleCheck}
-                className="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+                className="w-full sm:w-auto rounded-xl bg-emerald-700 px-6 py-3.5 sm:py-3 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
               >
                 Verificar
               </button>
@@ -621,7 +621,7 @@ export default function LessonPlayer({
               <button
                 type="button"
                 onClick={handleContinue}
-                className={`rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition ${
+                className={`w-full sm:w-auto rounded-xl px-5 py-3.5 sm:py-2.5 text-sm font-semibold text-white transition ${
                   checked.isCorrect
                     ? "bg-emerald-700 hover:bg-emerald-800"
                     : "bg-rose-600 hover:bg-rose-700"

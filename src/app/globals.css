@@ -11,6 +11,12 @@
   --accent-soft: #ccfbf1;
 }
 
+html,
+body {
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   background-color: var(--bg-page);
   color: var(--text-main);

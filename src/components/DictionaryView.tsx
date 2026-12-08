@@ -192,7 +192,7 @@ export default function DictionaryView() {
         {/* Filtros */}
         <div className="mt-4 flex flex-wrap items-center gap-2.5">
           {/* Tipo: Todas / Q. / NQ. */}
-          <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs font-medium">
+          <div className="grid grid-cols-3 sm:inline-flex w-full sm:w-auto rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs font-medium">
             {(
               [
                 { id: "all", label: "Todas" },
@@ -204,7 +204,7 @@ export default function DictionaryView() {
                 key={tab.id}
                 type="button"
                 onClick={() => setLangFilter(tab.id)}
-                className={`rounded-lg px-3 py-1.5 transition ${
+                className={`rounded-lg px-2 sm:px-3 py-2 sm:py-1.5 text-center transition ${
                   langFilter === tab.id
                     ? "bg-emerald-700 text-white shadow-sm"
                     : "text-slate-600 hover:text-slate-900"
@@ -220,7 +220,7 @@ export default function DictionaryView() {
             value={speechFilter}
             onChange={(e) => setSpeechFilter(e.target.value as SpeechFilter)}
             aria-label="Filtrar por classe gramatical"
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-emerald-600 focus:outline-none"
+            className="w-full sm:w-auto rounded-xl border border-slate-200 bg-white px-3 py-2.5 sm:py-2 text-xs font-medium text-slate-700 focus:border-emerald-600 focus:outline-none"
           >
             {SPEECH_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
