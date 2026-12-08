@@ -4,7 +4,9 @@ export type ExerciseType =
   | "multiple-choice"
   | "word-bank"
   | "matching"
-  | "typing";
+  | "typing"
+  | "listening"
+  | "fill-blank";
 
 export interface BaseExercise {
   id: string;
@@ -46,11 +48,32 @@ export interface TypingExercise extends BaseExercise {
   placeholder?: string;
 }
 
+export interface ListeningExercise extends BaseExercise {
+  type: "listening";
+  audioText: string;
+  audioFile?: string;
+  mode: "choice" | "typing";
+  options?: string[];
+  correctIndex?: number;
+  acceptedAnswers?: string[];
+  placeholder?: string;
+}
+
+export interface FillBlankExercise extends BaseExercise {
+  type: "fill-blank";
+  sentenceBefore: string;
+  sentenceAfter: string;
+  options: string[];
+  correctIndex: number;
+}
+
 export type Exercise =
   | MultipleChoiceExercise
   | WordBankExercise
   | MatchingExercise
-  | TypingExercise;
+  | TypingExercise
+  | ListeningExercise
+  | FillBlankExercise;
 
 export interface GrammarNote {
   heading: string;

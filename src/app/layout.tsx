@@ -45,7 +45,7 @@ export default function RootLayout({
               <span>
                 Neo-Quenya{" "}
                 <span className="text-xs font-medium uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                  v1.2
+                  v1.3
                 </span>
               </span>
             </Link>

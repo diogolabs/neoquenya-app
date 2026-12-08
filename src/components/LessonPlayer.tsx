@@ -10,9 +10,11 @@ import {
   RotateCcw,
   Sparkles,
   Trophy,
+  Volume2,
   X,
   XCircle,
 } from "lucide-react";
+import { speakQuenya } from "@/lib/audio";
 import {
   CourseProgressMap,
   isAnswerMatch,
@@ -144,11 +146,16 @@ export default function LessonPlayer({
     if (!exercise) return false;
     switch (exercise.type) {
       case "multiple-choice":
+      case "fill-blank":
         return selectedChoice !== null;
       case "word-bank":
         return bankSelection.length > 0;
       case "typing":
         return typedAnswer.trim().length > 0;
+      case "listening":
+        return exercise.mode === "choice"
+          ? selectedChoice !== null
+          : typedAnswer.trim().length > 0;
       case "matching":
         return matchedLefts.size === exercise.pairs.length;
     }
@@ -170,6 +177,20 @@ export default function LessonPlayer({
     if (exercise.type === "multiple-choice") {
       isCorrect = selectedChoice === exercise.correctIndex;
       expectedText = exercise.options[exercise.correctIndex];
+    } else if (exercise.type === "fill-blank") {
+      isCorrect = selectedChoice === exercise.correctIndex;
+      expectedText = exercise.options[exercise.correctIndex];
+    } else if (exercise.type === "listening") {
+      if (exercise.mode === "choice") {
+        isCorrect = selectedChoice === exercise.correctIndex;
+        expectedText = exercise.options?.[exercise.correctIndex ?? 0] ?? "";
+      } else {
+        isCorrect = isAnswerMatch(
+          typedAnswer,
+          exercise.acceptedAnswers ?? [exercise.audioText]
+        );
+        expectedText = (exercise.acceptedAnswers ?? [exercise.audioText])[0];
+      }
     } else if (exercise.type === "word-bank") {
       const userTokens = bankSelection.map((i) => exercise.bank[i]);
       isCorrect =
@@ -577,6 +598,127 @@ export default function LessonPlayer({
           </div>
         )}
 
+        {/* Complete a lacuna */}
+        {exercise.type === "fill-blank" && (
+          <div className="space-y-4">
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 text-base sm:text-lg font-medium text-emerald-950 flex flex-wrap items-center gap-2">
+              {exercise.sentenceBefore && <span>{exercise.sentenceBefore}</span>}
+              <span className="inline-flex min-w-[84px] justify-center rounded-lg border-2 border-dashed border-emerald-500 bg-white px-3 py-1 text-sm font-bold text-emerald-800">
+                {selectedChoice !== null
+                  ? exercise.options[selectedChoice]
+                  : "_____"}
+              </span>
+              {exercise.sentenceAfter && <span>{exercise.sentenceAfter}</span>}
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              {exercise.options.map((opt, idx) => {
+                const isSelected = selectedChoice === idx;
+                const isRight = checked && idx === exercise.correctIndex;
+                const isWrong = checked && isSelected && !isRight;
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    disabled={Boolean(checked)}
+                    onClick={() => setSelectedChoice(idx)}
+                    className={`rounded-xl border p-3.5 text-center text-sm font-semibold transition ${
+                      isRight
+                        ? "border-emerald-500 bg-emerald-50 text-emerald-900"
+                        : isWrong
+                        ? "border-rose-400 bg-rose-50 text-rose-900"
+                        : isSelected
+                        ? "border-emerald-700 bg-emerald-50/70 text-emerald-950 ring-2 ring-emerald-600/20"
+                        : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
+                    }`}
+                  >
+                    {opt}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Exercício de escuta (áudio) */}
+        {exercise.type === "listening" && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() =>
+                  speakQuenya(exercise.audioText, {
+                    audioFile: exercise.audioFile,
+                  })
+                }
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 active:scale-[0.98] transition"
+              >
+                <Volume2 className="h-5 w-5" />
+                <span>Ouvir em Quenya</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  speakQuenya(exercise.audioText, {
+                    slow: true,
+                    audioFile: exercise.audioFile,
+                  })
+                }
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition"
+              >
+                <span>🐢 Devagar</span>
+              </button>
+            </div>
+
+            {exercise.mode === "choice" && exercise.options ? (
+              <div className="grid gap-2.5">
+                {exercise.options.map((opt, idx) => {
+                  const isSelected = selectedChoice === idx;
+                  const isRight = checked && idx === exercise.correctIndex;
+                  const isWrong = checked && isSelected && !isRight;
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      disabled={Boolean(checked)}
+                      onClick={() => setSelectedChoice(idx)}
+                      className={`w-full rounded-xl border p-4 text-left text-sm font-medium transition ${
+                        isRight
+                          ? "border-emerald-500 bg-emerald-50 text-emerald-900"
+                          : isWrong
+                          ? "border-rose-400 bg-rose-50 text-rose-900"
+                          : isSelected
+                          ? "border-emerald-700 bg-emerald-50/70 text-emerald-950 ring-2 ring-emerald-600/20"
+                          : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
+                      }`}
+                    >
+                      <span className="mr-3 inline-flex h-6 w-6 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-500">
+                        {idx + 1}
+                      </span>
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <input
+                type="text"
+                value={typedAnswer}
+                disabled={Boolean(checked)}
+                onChange={(e) => setTypedAnswer(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    if (!checked && canCheck) handleCheck();
+                    else if (checked) handleContinue();
+                  }
+                }}
+                placeholder={exercise.placeholder ?? "Digite o que você ouviu..."}
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-base text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+              />
+            )}
+          </div>
+        )}
+
         {/* Área de verificação / feedback */}
         {!checked ? (
           exercise.type !== "matching" && (
@@ -707,7 +849,15 @@ export default function LessonPlayer({
                     {dictEntry.notes}
                   </p>
                 )}
-                <div className="pt-2 flex justify-end">
+                <div className="pt-2 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => speakQuenya(dictEntry.word)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                  >
+                    <Volume2 className="h-3.5 w-3.5 text-emerald-700" />
+                    <span>Ouvir</span>
+                  </button>
                   <a
                     href={getEldamoUrl(dictEntry)}
                     target="_blank"
