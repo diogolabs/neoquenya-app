@@ -29,32 +29,32 @@ export default function RootLayout({
               <span>
                 Neo-Quenya{" "}
                 <span className="text-xs font-medium uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                  Sprint 1
+                  v0.2
                 </span>
               </span>
             </Link>
 
-            <nav className="flex items-center gap-2 sm:gap-4 text-sm font-medium">
+            <nav className="flex items-center gap-1.5 sm:gap-3 text-sm font-medium">
               <Link
                 href="/"
-                className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-emerald-900 bg-emerald-50 hover:bg-emerald-100 transition"
+                className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-emerald-900 hover:bg-emerald-50 transition"
               >
                 <BookOpen className="h-4 w-4" />
                 <span>Dicionário</span>
               </Link>
-              <span
-                title="Será implementado nas Sprints 2 e 3"
-                className="hidden sm:flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-slate-400 cursor-not-allowed"
+              <Link
+                href="/curso"
+                className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-emerald-900 bg-emerald-50 hover:bg-emerald-100 transition"
               >
                 <GraduationCap className="h-4 w-4" />
-                <span>Curso (em breve)</span>
-              </span>
+                <span>Curso</span>
+              </Link>
               <Link
                 href="/creditos"
                 className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-slate-600 hover:bg-slate-100 transition"
               >
                 <Info className="h-4 w-4" />
-                <span>Créditos</span>
+                <span className="hidden sm:inline">Créditos</span>
               </Link>
             </nav>
           </div>

@@ -6,16 +6,17 @@ Projeto estruturado com **Next.js (App Router) + TypeScript + Tailwind CSS**, pr
 
 ---
 
-## Status Atual: Sprint 1 (Dicionário e Busca Integrada)
+## Status Atual: Sprint 2 (Dicionário + Motor de Lições Interativas)
 
+### Sprint 1 — Dicionário e Busca Integrada
 - Pipeline ETL (`scripts/build_lexicon.py`) que extrai verbetes de Quenya (`Q.`) e Neo-Quenya (`ᴺQ.`) do `eldamo-data.xml`.
-- Interface 100% em português (`pt-BR`) com:
-  - Busca instantânea por palavra ou glosa, ignorando acentos/diacríticos.
-  - Filtros por tipo (`Todas`, `Atestadas (Q.)`, `Neo-Quenya (ᴺQ.)`) e classe gramatical.
-  - Ocultação opcional de formas desaconselhadas (`⚠️`).
-  - Favoritos salvos localmente (`localStorage`).
-  - Modal de detalhes com radical, etimologia/elementos, notas linguísticas, referências e link direto para o Eldamo.
+- Interface 100% em português (`pt-BR`) com busca sem acentos/diacríticos, filtros por tipo e classe gramatical, favoritos e modal de detalhes com link para o Eldamo.
 - Página de Créditos e Licenças (CC BY 4.0 — Paul Strack / Eldamo).
+
+### Sprint 2 — Motor de Lições Interativas
+- Rota `/curso` e `/curso/[lessonId]` com lições iniciais em português (*Saudações e Natureza* e *Substantivos e o Artigo Definido*).
+- 4 tipos de exercício: múltipla escolha, montagem de frase com banco de palavras, pareamento e tradução digitada (tolerante a acentos).
+- Consulta rápida ao dicionário integrada dentro de cada exercício e progresso salvo em `localStorage`.
 
 ---
 
