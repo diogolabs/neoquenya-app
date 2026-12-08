@@ -1,9 +1,5 @@
-const CACHE_NAME = "neoquenya-v1";
+const CACHE_NAME = "neoquenya-v1.5";
 const PRECACHE_URLS = [
-  "/",
-  "/curso",
-  "/revisao",
-  "/creditos",
   "/manifest.json",
   "/icon.svg",
   "/data/lexicon.json",
@@ -36,7 +32,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Cache-first para dados lexicais e ícones estáticos
+  // Cache-first apenas para dados lexicais e ícone estático
   if (url.pathname.startsWith("/data/") || url.pathname === "/icon.svg") {
     event.respondWith(
       caches.match(event.request).then(
@@ -52,7 +48,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Network-first com fallback em cache para páginas
+  // Network-first (sem cache HTTP obsoleto) com fallback em cache apenas se offline
   event.respondWith(
     fetch(event.request)
       .then((res) => {
