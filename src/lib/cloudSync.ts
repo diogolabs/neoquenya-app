@@ -2,6 +2,7 @@ import { doc, getDoc, setDoc } from "firebase/firestore";
 import { CourseProgressMap } from "@/lib/curriculum";
 import { getFirebaseDb } from "@/lib/firebase";
 import { SrsRecord, UserStats } from "@/lib/gamification";
+import { updateLeaderboardEntry } from "@/lib/leaderboard";
 
 const PROGRESS_KEY = "neoquenya:progress:v1";
 const STATS_KEY = "neoquenya:stats:v1";
@@ -123,11 +124,17 @@ function mergeSnapshots(
   };
 }
 
-export async function syncUserCloudData(uid: string): Promise<void> {
+export async function syncUserCloudData(
+  userOrUid: string | { uid: string; displayName: string | null }
+): Promise<void> {
   const db = getFirebaseDb();
   if (!db) return;
 
-  const userRef = doc(db, "users", uid);
+  const userObj =
+    typeof userOrUid === "string"
+      ? { uid: userOrUid, displayName: null }
+      : userOrUid;
+  const userRef = doc(db, "users", userObj.uid);
   const snap = await getDoc(userRef);
   const local = readLocalSnapshot();
 
@@ -136,6 +143,11 @@ export async function syncUserCloudData(uid: string): Promise<void> {
       ...local,
       updatedAt: new Date().toISOString(),
     });
+    try {
+      await updateLeaderboardEntry(userObj, local.stats, local.progress);
+    } catch {
+      // Ignora se regras públicas ainda não foram publicadas
+    }
     return;
   }
 
@@ -155,14 +167,26 @@ export async function syncUserCloudData(uid: string): Promise<void> {
     },
     { merge: true }
   );
+
+  try {
+    await updateLeaderboardEntry(userObj, merged.stats, merged.progress);
+  } catch {
+    // Ignora se regras públicas ainda não foram publicadas
+  }
 }
 
-export async function pushLocalStateToCloud(uid: string): Promise<void> {
+export async function pushLocalStateToCloud(
+  userOrUid: string | { uid: string; displayName: string | null }
+): Promise<void> {
   const db = getFirebaseDb();
   if (!db) return;
 
+  const userObj =
+    typeof userOrUid === "string"
+      ? { uid: userOrUid, displayName: null }
+      : userOrUid;
   const local = readLocalSnapshot();
-  const userRef = doc(db, "users", uid);
+  const userRef = doc(db, "users", userObj.uid);
   await setDoc(
     userRef,
     {
@@ -171,4 +195,10 @@ export async function pushLocalStateToCloud(uid: string): Promise<void> {
     },
     { merge: true }
   );
+
+  try {
+    await updateLeaderboardEntry(userObj, local.stats, local.progress);
+  } catch {
+    // Ignora se regras públicas ainda não foram publicadas
+  }
 }

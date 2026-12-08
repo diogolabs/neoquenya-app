@@ -30,6 +30,11 @@ Projeto estruturado com **Next.js (App Router) + TypeScript + Tailwind CSS**, pr
 - Manifest (`public/manifest.json`), ícone (`public/icon.svg`) e Service Worker (`public/sw.js`) para cache offline das rotas e do léxico.
 - Testes automatizados com `npm test` (`tests/core.test.mjs`).
 
+### Sprint 6 — Gamificação Avançada (`v1.1`)
+- **Ligas** progressivas (`Bronze`, `Prata`, `Ouro`, `Mithril`, `Valinor`) baseadas no XP total.
+- **Ranking Global (Top 25)** em `/ranking` via Firestore (`leaderboard`) com pódio e destaque do usuário logado.
+- **Conquistas** desbloqueáveis e **Combo de acertos** (`🔥 X seguidas!`) + **Bônus Perfeito (+5 XP)** nas lições.
+
 ---
 
 ## Como rodar localmente

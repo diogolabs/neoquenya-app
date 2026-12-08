@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { BookOpen, Brain, GraduationCap, Info } from "lucide-react";
+import { BookOpen, Brain, GraduationCap, Info, Trophy } from "lucide-react";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { AuthProvider } from "@/components/AuthProvider";
 import AuthButton from "@/components/AuthButton";
@@ -41,7 +41,7 @@ export default function RootLayout({
               <span>
                 Neo-Quenya{" "}
                 <span className="text-xs font-medium uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                  v1.0 Beta
+                  v1.1
                 </span>
               </span>
             </Link>
@@ -67,6 +67,13 @@ export default function RootLayout({
               >
                 <Brain className="h-4 w-4" />
                 <span className="hidden sm:inline">Revisão</span>
+              </Link>
+              <Link
+                href="/ranking"
+                className="flex items-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 text-amber-800 hover:bg-amber-50 transition"
+              >
+                <Trophy className="h-4 w-4" />
+                <span className="hidden sm:inline">Ranking</span>
               </Link>
               <Link
                 href="/creditos"

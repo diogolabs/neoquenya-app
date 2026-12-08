@@ -66,7 +66,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (nextUser) {
         setSyncing(true);
         try {
-          await syncUserCloudData(nextUser.uid);
+          await syncUserCloudData({
+            uid: nextUser.uid,
+            displayName: nextUser.displayName,
+          });
         } catch {
           // Mantém uso local se Firestore estiver offline/indisponível
         } finally {
@@ -89,7 +92,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       debounceRef.current = setTimeout(async () => {
         setSyncing(true);
         try {
-          await pushLocalStateToCloud(user.uid);
+          await pushLocalStateToCloud({
+            uid: user.uid,
+            displayName: user.displayName,
+          });
         } catch {
           // Falha silenciosa offline
         } finally {
@@ -121,7 +127,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!user) return;
     setSyncing(true);
     try {
-      await syncUserCloudData(user.uid);
+      await syncUserCloudData({
+        uid: user.uid,
+        displayName: user.displayName,
+      });
     } finally {
       setSyncing(false);
     }

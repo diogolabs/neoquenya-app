@@ -1,4 +1,4 @@
-import { Exercise, Lesson } from "@/lib/curriculum";
+import { CourseProgressMap, Exercise, Lesson } from "@/lib/curriculum";
 
 export interface UserStats {
   streak: number;
@@ -192,4 +192,122 @@ export function buildQuickPracticeExercises(
   const all = lessons.flatMap((l) => l.exercises);
   const shuffled = [...all].sort(() => Math.random() - 0.5);
   return shuffled.slice(0, count);
+}
+
+export type LeagueName = "Bronze" | "Prata" | "Ouro" | "Mithril" | "Valinor";
+
+export interface LeagueInfo {
+  name: LeagueName;
+  minXp: number;
+  badgeColor: string;
+  nextLeague: LeagueName | null;
+  nextMinXp: number | null;
+  progressPct: number;
+}
+
+const LEAGUES: { name: LeagueName; minXp: number; badgeColor: string }[] = [
+  { name: "Bronze", minXp: 0, badgeColor: "bg-amber-100 text-amber-800 border-amber-300" },
+  { name: "Prata", minXp: 50, badgeColor: "bg-slate-100 text-slate-700 border-slate-300" },
+  { name: "Ouro", minXp: 150, badgeColor: "bg-yellow-100 text-yellow-800 border-yellow-300" },
+  { name: "Mithril", minXp: 300, badgeColor: "bg-cyan-100 text-cyan-800 border-cyan-300" },
+  { name: "Valinor", minXp: 500, badgeColor: "bg-emerald-100 text-emerald-800 border-emerald-300" },
+];
+
+export function getLeagueInfo(totalXp: number): LeagueInfo {
+  let currentIdx = 0;
+  for (let i = LEAGUES.length - 1; i >= 0; i--) {
+    if (totalXp >= LEAGUES[i].minXp) {
+      currentIdx = i;
+      break;
+    }
+  }
+  const current = LEAGUES[currentIdx];
+  const next = LEAGUES[currentIdx + 1] ?? null;
+
+  let progressPct = 100;
+  if (next) {
+    const span = next.minXp - current.minXp;
+    const gained = totalXp - current.minXp;
+    progressPct = Math.min(100, Math.max(0, Math.round((gained / span) * 100)));
+  }
+
+  return {
+    name: current.name,
+    minXp: current.minXp,
+    badgeColor: current.badgeColor,
+    nextLeague: next ? next.name : null,
+    nextMinXp: next ? next.minXp : null,
+    progressPct,
+  };
+}
+
+export interface Achievement {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
+  unlocked: boolean;
+}
+
+export function computeAchievements(params: {
+  stats: UserStats;
+  progress: CourseProgressMap;
+  favoritesCount: number;
+}): Achievement[] {
+  const completedLessons = Object.values(params.progress).filter(
+    (p) => p.completed
+  );
+  const hasPerfect = completedLessons.some((p) => p.bestAccuracy === 100);
+
+  return [
+    {
+      id: "primeira-estrela",
+      title: "Primeira Estrela",
+      description: "Conclua sua primeira lição de Neo-Quenya.",
+      icon: "✦",
+      unlocked: completedLessons.length >= 1,
+    },
+    {
+      id: "perfeccionista",
+      title: "Perfeccionista",
+      description: "Finalize uma lição com 100% de precisão.",
+      icon: "🎯",
+      unlocked: hasPerfect,
+    },
+    {
+      id: "chama-viva",
+      title: "Chama Viva",
+      description: "Alcance 3 dias seguidos de ofensiva (streak).",
+      icon: "🔥",
+      unlocked: params.stats.streak >= 3,
+    },
+    {
+      id: "estudante-dedicado",
+      title: "Estudante Dedicado",
+      description: "Conclua todas as 6 lições do curso.",
+      icon: "📚",
+      unlocked: completedLessons.length >= 6,
+    },
+    {
+      id: "colecionador",
+      title: "Colecionador de Palavras",
+      description: "Favorite pelo menos 5 palavras no dicionário.",
+      icon: "⭐",
+      unlocked: params.favoritesCount >= 5,
+    },
+    {
+      id: "centuriao-xp",
+      title: "Centurião de XP",
+      description: "Acumule 100 XP ou mais no total.",
+      icon: "🏅",
+      unlocked: params.stats.totalXp >= 100,
+    },
+    {
+      id: "mestre-valinor",
+      title: "Mestre de Valinor",
+      description: "Alcance a liga Valinor (500 XP).",
+      icon: "👑",
+      unlocked: params.stats.totalXp >= 500,
+    },
+  ];
 }

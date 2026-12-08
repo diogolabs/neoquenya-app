@@ -73,6 +73,7 @@ export default function LessonPlayer({
 
   const [index, setIndex] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
+  const [combo, setCombo] = useState(0);
   const [finished, setFinished] = useState(false);
 
   // Estado da resposta por tipo de exercício
@@ -187,6 +188,9 @@ export default function LessonPlayer({
 
     if (isCorrect) {
       setCorrectCount((c) => c + 1);
+      setCombo((c) => c + 1);
+    } else {
+      setCombo(0);
     }
     recordExerciseResult(lesson.id, exercise.id, isCorrect);
     setChecked({ isCorrect, expectedText });
@@ -207,6 +211,7 @@ export default function LessonPlayer({
       // Se completou todos os pares, já marca como verificado e correto
       if (next.size === ex.pairs.length) {
         setCorrectCount((c) => c + 1);
+        setCombo((c) => c + 1);
         recordExerciseResult(lesson.id, ex.id, true);
         setChecked({
           isCorrect: true,
@@ -230,7 +235,9 @@ export default function LessonPlayer({
       const accuracy = Math.round(
         (correctCount / lesson.exercises.length) * 100
       );
-      recordPracticeSession(lesson.xpReward);
+      const perfectBonus = accuracy === 100 ? 5 : 0;
+      const earnedXp = lesson.xpReward + perfectBonus;
+      recordPracticeSession(earnedXp);
       if (mode === "lesson") {
         try {
           const raw = localStorage.getItem(PROGRESS_KEY);
@@ -239,7 +246,7 @@ export default function LessonPlayer({
           progress[lesson.id] = {
             completed: true,
             bestAccuracy: Math.max(prev?.bestAccuracy ?? 0, accuracy),
-            xpEarned: lesson.xpReward,
+            xpEarned: Math.max(prev?.xpEarned ?? 0, earnedXp),
             completedAt: new Date().toISOString(),
           };
           localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
@@ -255,12 +262,15 @@ export default function LessonPlayer({
   const handleRestart = () => {
     setIndex(0);
     setCorrectCount(0);
+    setCombo(0);
     setFinished(false);
     resetExerciseState();
   };
 
   if (finished) {
     const accuracy = Math.round((correctCount / lesson.exercises.length) * 100);
+    const perfectBonus = accuracy === 100 ? 5 : 0;
+    const earnedXp = lesson.xpReward + perfectBonus;
     return (
       <div className="mx-auto max-w-xl rounded-2xl border border-emerald-900/10 bg-white p-8 text-center shadow-sm space-y-6">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 text-amber-600">
@@ -280,8 +290,13 @@ export default function LessonPlayer({
               XP ganho
             </p>
             <p className="mt-1 text-2xl font-bold text-emerald-900">
-              +{lesson.xpReward} XP
+              +{earnedXp} XP
             </p>
+            {perfectBonus > 0 && (
+              <p className="mt-0.5 text-[11px] font-semibold text-amber-700">
+                Inclui +{perfectBonus} XP Bônus Perfeito!
+              </p>
+            )}
           </div>
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -358,6 +373,11 @@ export default function LessonPlayer({
         <span className="text-xs font-semibold text-slate-500 tabular-nums">
           {index + 1}/{lesson.exercises.length}
         </span>
+        {combo >= 2 && (
+          <span className="rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-bold text-orange-800 border border-orange-200">
+            🔥 {combo} seguidas!
+          </span>
+        )}
       </div>
 
       {/* Card do exercício */}
