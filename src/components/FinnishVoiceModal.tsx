@@ -98,8 +98,8 @@ export default function FinnishVoiceModal() {
               <li>
                 <strong>Linux:</strong>{" "}
                 {isEn
-                  ? "Install speech-dispatcher and espeak-ng (or rhvoice / piper with a Finnish fi voice), e.g. sudo apt install speech-dispatcher espeak-ng, then restart the browser."
-                  : "Instale speech-dispatcher e espeak-ng (com suporte a finlandês fi), ex.: sudo apt install speech-dispatcher espeak-ng, ou habilite uma voz finlandesa no sistema e reinicie o navegador."}
+                  ? "Install speech-dispatcher and espeak-ng with Finnish (Finland) support, e.g. sudo apt install speech-dispatcher espeak-ng, then restart the browser."
+                  : "Instale speech-dispatcher e espeak-ng com a voz Finnish (Finland) / Finlandês (Finlândia), ex.: sudo apt install speech-dispatcher espeak-ng, e reinicie o navegador."}
               </li>
             </ul>
             <p className="text-xs text-stone-500 pt-1">

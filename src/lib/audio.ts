@@ -33,27 +33,62 @@ function ensureVoicesLoaded(): SpeechSynthesisVoice[] {
 /**
  * Adapta a ortografia do Quenya para uma leitura mais fiel em vozes TTS de vogais puras.
  */
-export function toQuenyaSpeechText(text: string): string {
+export function quenyaToFinnishTTS(text: string): string {
+  if (!text) return "";
+
   return text
-    .replace(/[«»!?,."']/g, "")
+    .toLowerCase()
+    .replace(/[«»!?,."]/g, "")
     .replace(/-/g, "")
-    .replace(/qu/gi, "ku")
-    .replace(/c/gi, "k")
-    .replace(/ë/gi, "e")
-    .replace(/ï/gi, "i")
+    .replace(/ë/g, "e")
+    .replace(/ï/g, "i")
+    .replace(/ä/g, "a")
+    .replace(/ö/g, "o")
+    .replace(/[’']/g, "")
+    .replace(/á/g, "aa")
+    .replace(/é/g, "ee")
+    .replace(/í/g, "ii")
+    .replace(/ó/g, "oo")
+    .replace(/ú/g, "uu")
+    .replace(/qu/g, "kv")
+    .replace(/q/g, "k")
+    .replace(/c/g, "k")
+    .replace(/y/g, "j")
+    .replace(/hw/g, "hv")
+    .replace(/w/g, "v")
+    .replace(/þ/g, "s")
+    .replace(/th/g, "s")
+    .replace(/ch/g, "kh")
+    .replace(/\s+/g, " ")
     .trim();
+}
+
+export const toQuenyaSpeechText = quenyaToFinnishTTS;
+
+function isFinnishVoice(voice: SpeechSynthesisVoice): boolean {
+  const lang = voice.lang.toLowerCase().replace("_", "-").trim();
+  if (lang === "fi" || lang.startsWith("fi-")) {
+    return true;
+  }
+  const name = voice.name.toLowerCase();
+  return (
+    name.includes("finnish") ||
+    name.includes("finland") ||
+    name.includes("suomi") ||
+    name.includes("finlandês") ||
+    name.includes("finlandes")
+  );
 }
 
 function pickFinnishVoice(
   voices: SpeechSynthesisVoice[]
 ): SpeechSynthesisVoice | null {
   if (voices.length === 0) return null;
-  const fiVoices = voices.filter((v) =>
-    v.lang.toLowerCase().replace("_", "-").startsWith("fi")
-  );
+  const fiVoices = voices.filter(isFinnishVoice);
   if (fiVoices.length === 0) return null;
   return (
     fiVoices.find((v) => v.lang.toLowerCase().replace("_", "-") === "fi-fi") ??
+    fiVoices.find((v) => v.lang.toLowerCase().replace("_", "-").startsWith("fi")) ??
     fiVoices[0]
   );
 }
@@ -72,7 +107,7 @@ function speakWithTts(text: string, slow: boolean): void {
     notifyFinnishVoiceMissing();
     return;
   }
-  const clean = toQuenyaSpeechText(text);
+  const clean = quenyaToFinnishTTS(text);
   if (!clean) return;
 
   const synth = window.speechSynthesis;
