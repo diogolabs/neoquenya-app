@@ -20,6 +20,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_XML_PATH = ROOT_DIR / "referencias" / "eldamo" / "src" / "data" / "eldamo-data.xml"
 OUTPUT_DIR = ROOT_DIR / "public" / "data"
 GLOSSARY_PATH = ROOT_DIR / "data" / "pt_glossary.json"
+CACHE_PATH = ROOT_DIR / "data" / "pt_translations_cache.json"
 LEXICON_OUT = OUTPUT_DIR / "lexicon.json"
 META_OUT = OUTPUT_DIR / "lexicon-meta.json"
 
@@ -87,17 +88,31 @@ def extract_roots(word_el: ET.Element, limit: int = 6) -> list[str]:
 
 
 def load_pt_glossary() -> dict[str, str]:
-    if not GLOSSARY_PATH.exists():
-        return {}
-    with GLOSSARY_PATH.open("r", encoding="utf-8") as f:
-        raw: dict[str, str] = json.load(f)
-    return {k.strip().lower(): v.strip() for k, v in raw.items() if k and v}
+    merged: dict[str, str] = {}
+    if CACHE_PATH.exists():
+        with CACHE_PATH.open("r", encoding="utf-8") as f:
+            raw_cache: dict[str, str] = json.load(f)
+        for k, v in raw_cache.items():
+            if k and v:
+                merged[k.strip().lower()] = v.strip()
+
+    if GLOSSARY_PATH.exists():
+        with GLOSSARY_PATH.open("r", encoding="utf-8") as f:
+            raw: dict[str, str] = json.load(f)
+        for k, v in raw.items():
+            if k and v:
+                merged[k.strip().lower()] = v.strip()
+    return merged
 
 
 def translate_gloss_pt(gloss: str, glossary: dict[str, str]) -> str:
-    """Traduz glosas em inglês para PT-BR usando o banco de traduções curado."""
+    """Traduz glosas em inglês para PT-BR usando cache completo + glossário curado."""
     if not gloss or not glossary:
         return ""
+
+    raw_lower = gloss.strip().lower()
+    if raw_lower in glossary:
+        return glossary[raw_lower]
 
     # Remove marcadores editoriais entre colchetes e asteriscos iniciais
     cleaned = re.sub(r"\[[^\]]+\]", "", gloss).replace("*", "").strip()

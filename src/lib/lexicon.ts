@@ -197,6 +197,14 @@ export function searchAndRankLexicon(
     const g = normalizeForSearch(entry.gloss);
     const gpt = entry.glossPt ? normalizeForSearch(entry.glossPt) : "";
     const s = entry.stem ? normalizeForSearch(entry.stem) : "";
+
+    if (direction === "local-to-q") {
+      if (locale === "pt-BR") {
+        return gpt.includes(normQuery);
+      }
+      return g.includes(normQuery);
+    }
+
     return (
       w.includes(normQuery) ||
       gpt.includes(normQuery) ||
