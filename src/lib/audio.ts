@@ -1,3 +1,5 @@
+export const FINNISH_VOICE_MISSING_EVENT = "quenya-finnish-voice-missing";
+
 let cachedVoices: SpeechSynthesisVoice[] = [];
 let voicesListenerAttached = false;
 // Mantém referência ativa para evitar coleta de lixo prematura no Chrome/Android
@@ -6,6 +8,10 @@ let pendingTimer: ReturnType<typeof setTimeout> | null = null;
 
 export function isAudioSupported(): boolean {
   return typeof window !== "undefined" && "speechSynthesis" in window;
+}
+
+export function preloadVoices(): SpeechSynthesisVoice[] {
+  return ensureVoicesLoaded();
 }
 
 function ensureVoicesLoaded(): SpeechSynthesisVoice[] {
@@ -38,20 +44,34 @@ export function toQuenyaSpeechText(text: string): string {
     .trim();
 }
 
-function pickInstalledVoice(
+function pickFinnishVoice(
   voices: SpeechSynthesisVoice[]
 ): SpeechSynthesisVoice | null {
   if (voices.length === 0) return null;
-  const preferredLangs = ["fi-fi", "fi", "it-it", "it", "es-es", "es", "pt-br", "pt"];
-  for (const lang of preferredLangs) {
-    const match = voices.find((v) => v.lang.toLowerCase().startsWith(lang));
-    if (match) return match;
-  }
-  return voices.find((v) => v.default) ?? voices[0];
+  const fiVoices = voices.filter((v) =>
+    v.lang.toLowerCase().replace("_", "-").startsWith("fi")
+  );
+  if (fiVoices.length === 0) return null;
+  return (
+    fiVoices.find((v) => v.lang.toLowerCase().replace("_", "-") === "fi-fi") ??
+    fiVoices[0]
+  );
+}
+
+export function hasFinnishVoice(): boolean {
+  return pickFinnishVoice(ensureVoicesLoaded()) !== null;
+}
+
+function notifyFinnishVoiceMissing(): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent(FINNISH_VOICE_MISSING_EVENT));
 }
 
 function speakWithTts(text: string, slow: boolean): void {
-  if (!isAudioSupported()) return;
+  if (!isAudioSupported()) {
+    notifyFinnishVoiceMissing();
+    return;
+  }
   const clean = toQuenyaSpeechText(text);
   if (!clean) return;
 
@@ -62,6 +82,13 @@ function speakWithTts(text: string, slow: boolean): void {
   }
 
   const runSpeak = () => {
+    const voices = ensureVoicesLoaded();
+    const chosen = pickFinnishVoice(voices);
+    if (!chosen) {
+      notifyFinnishVoiceMissing();
+      return;
+    }
+
     try {
       if (synth.paused) {
         synth.resume();
@@ -70,16 +97,8 @@ function speakWithTts(text: string, slow: boolean): void {
       utterance.rate = slow ? 0.68 : 0.92;
       utterance.pitch = 1.0;
       utterance.volume = 1.0;
-
-      const voices = ensureVoicesLoaded();
-      const chosen = pickInstalledVoice(voices);
-      if (chosen) {
-        utterance.voice = chosen;
-        utterance.lang = chosen.lang;
-      } else {
-        // Tenta finlandês diretamente (vogais e consoantes muito próximas ao Quenya)
-        utterance.lang = "fi-FI";
-      }
+      utterance.voice = chosen;
+      utterance.lang = chosen.lang;
 
       activeUtterance = utterance;
       utterance.onend = () => {

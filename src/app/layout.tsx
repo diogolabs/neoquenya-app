@@ -6,6 +6,7 @@ import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { AuthProvider } from "@/components/AuthProvider";
 import AuthButton from "@/components/AuthButton";
 import DesktopNav from "@/components/DesktopNav";
+import FinnishVoiceModal from "@/components/FinnishVoiceModal";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import LanguageToggle from "@/components/LanguageToggle";
 import MobileBottomNav from "@/components/MobileBottomNav";
@@ -61,7 +62,7 @@ export default function RootLayout({
                 <span className="font-elvish tracking-wide">
                   Neo-Quenya{" "}
                   <span className="font-sans text-[11px] font-semibold uppercase tracking-wider text-amber-200 bg-amber-400/15 px-2 py-0.5 rounded-full border border-amber-300/30">
-                    v2.3
+                    v2.4
                   </span>
                 </span>
               </Link>
@@ -114,6 +115,7 @@ export default function RootLayout({
             </div>
           </footer>
           <MobileBottomNav />
+          <FinnishVoiceModal />
           <ServiceWorkerRegister />
         </AuthProvider>
         </LanguageProvider>
