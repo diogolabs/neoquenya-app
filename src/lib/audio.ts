@@ -31,8 +31,9 @@ function ensureVoicesLoaded(): SpeechSynthesisVoice[] {
 }
 
 /**
- * Adapta a ortografia do Quenya para uma leitura mais fiel em vozes TTS finlandesas.
- * Garante que vogais com trema (especialmente -ë e -ië finais) sejam pronunciadas.
+ * Adapta a ortografia do Quenya (Lição 0 do Atanquesta) para leitura fiel em TTS finlandês.
+ * Preserva hiatos (ëa, eä, ëo, ië), vogais longas, consoantes especiais (qu, y, hw, þ/th, ch, ñ, x)
+ * e garante que vogais finais com trema (-ë, -ië) não sejam engolidas.
  */
 export function quenyaToFinnishTTS(text: string): string {
   if (!text) return "";
@@ -42,26 +43,34 @@ export function quenyaToFinnishTTS(text: string): string {
     .replace(/[«»!?,."]/g, "")
     .replace(/-/g, "")
     .replace(/[’']/g, "")
+    // Hiatos e tremas (antes da conversão geral de vogais)
     .replace(/ië(?=\s|$)/g, "ijee")
+    .replace(/ië/g, "ije")
+    .replace(/ëa|eä/g, "ea")
+    .replace(/ëo/g, "eo")
     .replace(/ë(?=\s|$)/g, "ee")
     .replace(/ë/g, "e")
     .replace(/ï/g, "i")
     .replace(/ä/g, "a")
     .replace(/ö/g, "o")
+    // Vogais longas -> vogais duplas no finlandês
     .replace(/á/g, "aa")
     .replace(/é/g, "ee")
     .replace(/í/g, "ii")
     .replace(/ó/g, "oo")
     .replace(/ú/g, "uu")
+    // Consoantes do Quenya -> equivalentes fonéticos no finlandês
     .replace(/qu/g, "kv")
     .replace(/q/g, "k")
+    .replace(/x/g, "ks")
+    .replace(/ch/g, "kh")
     .replace(/c/g, "k")
     .replace(/y/g, "j")
     .replace(/hw/g, "hv")
     .replace(/w/g, "v")
     .replace(/þ/g, "s")
     .replace(/th/g, "s")
-    .replace(/ch/g, "kh")
+    .replace(/ñ/g, "n")
     .replace(/\s+/g, " ")
     .trim();
 }
