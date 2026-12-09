@@ -57,7 +57,15 @@ export async function updateLeaderboardEntry(
   );
 }
 
-export async function fetchLeaderboard(topN = 25): Promise<LeaderboardEntry[]> {
+export const LEAGUE_TABS: { name: LeagueName; range: string }[] = [
+  { name: "Bronze", range: "0–49 XP" },
+  { name: "Prata", range: "50–149 XP" },
+  { name: "Ouro", range: "150–299 XP" },
+  { name: "Mithril", range: "300–499 XP" },
+  { name: "Valinor", range: "500+ XP" },
+];
+
+export async function fetchLeaderboard(topN = 100): Promise<LeaderboardEntry[]> {
   const db = getFirebaseDb();
   if (!db) return [];
 
