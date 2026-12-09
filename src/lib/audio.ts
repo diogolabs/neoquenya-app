@@ -31,7 +31,8 @@ function ensureVoicesLoaded(): SpeechSynthesisVoice[] {
 }
 
 /**
- * Adapta a ortografia do Quenya para uma leitura mais fiel em vozes TTS de vogais puras.
+ * Adapta a ortografia do Quenya para uma leitura mais fiel em vozes TTS finlandesas.
+ * Garante que vogais com trema (especialmente -ë e -ië finais) sejam pronunciadas.
  */
 export function quenyaToFinnishTTS(text: string): string {
   if (!text) return "";
@@ -40,11 +41,13 @@ export function quenyaToFinnishTTS(text: string): string {
     .toLowerCase()
     .replace(/[«»!?,."]/g, "")
     .replace(/-/g, "")
+    .replace(/[’']/g, "")
+    .replace(/ië(?=\s|$)/g, "ijee")
+    .replace(/ë(?=\s|$)/g, "ee")
     .replace(/ë/g, "e")
     .replace(/ï/g, "i")
     .replace(/ä/g, "a")
     .replace(/ö/g, "o")
-    .replace(/[’']/g, "")
     .replace(/á/g, "aa")
     .replace(/é/g, "ee")
     .replace(/í/g, "ii")
