@@ -5,9 +5,12 @@ import { usePathname } from "next/navigation";
 import { BookOpen, Brain, GraduationCap, Info, Trophy } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import AuthButton from "@/components/AuthButton";
+import { useLanguage } from "@/components/LanguageProvider";
+import LanguageToggle from "@/components/LanguageToggle";
 
 export default function DesktopNav() {
   const { user } = useAuth();
+  const { strings } = useLanguage();
   const pathname = usePathname();
 
   const linkClass = (href: string) => {
@@ -24,30 +27,31 @@ export default function DesktopNav() {
     <nav className="hidden md:flex items-center gap-2 text-sm font-medium">
       <Link href="/" className={linkClass("/")}>
         <BookOpen className="h-4 w-4" />
-        <span>Dicionário</span>
+        <span>{strings.nav.dictionary}</span>
       </Link>
 
       {user && (
         <>
           <Link href="/curso" className={linkClass("/curso")}>
             <GraduationCap className="h-4 w-4" />
-            <span>Curso</span>
+            <span>{strings.nav.course}</span>
           </Link>
           <Link href="/revisao" className={linkClass("/revisao")}>
             <Brain className="h-4 w-4" />
-            <span>Revisão</span>
+            <span>{strings.nav.review}</span>
           </Link>
           <Link href="/ranking" className={linkClass("/ranking")}>
             <Trophy className="h-4 w-4" />
-            <span>Ranking</span>
+            <span>{strings.nav.ranking}</span>
           </Link>
         </>
       )}
 
       <Link href="/creditos" className={linkClass("/creditos")}>
         <Info className="h-4 w-4" />
-        <span>Créditos</span>
+        <span>{strings.nav.credits}</span>
       </Link>
+      <LanguageToggle />
       <AuthButton />
     </nav>
   );

@@ -6,6 +6,8 @@ import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { AuthProvider } from "@/components/AuthProvider";
 import AuthButton from "@/components/AuthButton";
 import DesktopNav from "@/components/DesktopNav";
+import { LanguageProvider } from "@/components/LanguageProvider";
+import LanguageToggle from "@/components/LanguageToggle";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import "./globals.css";
 
@@ -45,6 +47,7 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className={`${cinzel.variable} ${inter.variable}`}>
       <body className="min-h-screen flex flex-col antialiased">
+        <LanguageProvider>
         <AuthProvider>
           <header className="sticky top-0 z-30 border-b border-amber-400/25 bg-[#10261e]/95 text-stone-100 backdrop-blur shadow-sm">
             <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
@@ -58,14 +61,15 @@ export default function RootLayout({
                 <span className="font-elvish tracking-wide">
                   Neo-Quenya{" "}
                   <span className="font-sans text-[11px] font-semibold uppercase tracking-wider text-amber-200 bg-amber-400/15 px-2 py-0.5 rounded-full border border-amber-300/30">
-                    v2.0
+                    v2.1
                   </span>
                 </span>
               </Link>
 
               <DesktopNav />
 
-              <div className="flex md:hidden items-center gap-2">
+              <div className="flex md:hidden items-center gap-1.5">
+                <LanguageToggle />
                 <Link
                   href="/creditos"
                   aria-label="Créditos e Licenças"
@@ -105,6 +109,7 @@ export default function RootLayout({
           <MobileBottomNav />
           <ServiceWorkerRegister />
         </AuthProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

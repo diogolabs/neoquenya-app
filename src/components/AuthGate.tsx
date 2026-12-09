@@ -3,22 +3,24 @@
 import Link from "next/link";
 import { BookOpen, Lock, LogIn } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function AuthGate({
   children,
-  title = "Área exclusiva para membros",
-  description = "Entre com sua conta Google para acessar o curso, salvar seu progresso, fazer revisões espaçadas e participar do ranking.",
+  title,
+  description,
 }: {
   children: React.ReactNode;
   title?: string;
   description?: string;
 }) {
   const { user, loading, configured, signInWithGoogle } = useAuth();
+  const { strings } = useLanguage();
 
   if (loading) {
     return (
       <div className="mx-auto max-w-lg rounded-2xl border border-amber-900/15 bg-white p-8 text-center text-sm text-slate-500 shadow-sm">
-        Verificando sua sessão...
+        {strings.authGate.checking}
       </div>
     );
   }
@@ -32,10 +34,10 @@ export default function AuthGate({
 
         <div className="space-y-2">
           <h1 className="text-xl sm:text-2xl font-bold text-[#10261e]">
-            {title}
+            {title ?? strings.authGate.defaultTitle}
           </h1>
           <p className="text-sm leading-relaxed text-slate-600">
-            {description}
+            {description ?? strings.authGate.defaultDesc}
           </p>
         </div>
 
@@ -47,7 +49,7 @@ export default function AuthGate({
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#10261e] px-5 py-3 text-sm font-semibold text-amber-200 hover:bg-[#17362b] transition"
             >
               <LogIn className="h-4 w-4" />
-              <span>Entrar com Google</span>
+              <span>{strings.authGate.signInGoogle}</span>
             </button>
           )}
           <Link
@@ -55,7 +57,7 @@ export default function AuthGate({
             className="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-800/20 bg-[#f6f2e9] px-5 py-3 text-sm font-semibold text-[#10261e] hover:bg-amber-50 transition"
           >
             <BookOpen className="h-4 w-4" />
-            <span>Ir para o Dicionário</span>
+            <span>{strings.authGate.goDictionary}</span>
           </Link>
         </div>
       </div>

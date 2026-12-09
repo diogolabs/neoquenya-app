@@ -4,20 +4,22 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, Brain, GraduationCap, Trophy } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function MobileBottomNav() {
   const pathname = usePathname();
   const { user } = useAuth();
+  const { strings } = useLanguage();
 
   if (!user) {
     return null;
   }
 
   const items = [
-    { href: "/", label: "Dicionário", icon: BookOpen },
-    { href: "/curso", label: "Curso", icon: GraduationCap },
-    { href: "/revisao", label: "Revisão", icon: Brain },
-    { href: "/ranking", label: "Ranking", icon: Trophy },
+    { href: "/", label: strings.nav.dictionary, icon: BookOpen },
+    { href: "/curso", label: strings.nav.course, icon: GraduationCap },
+    { href: "/revisao", label: strings.nav.review, icon: Brain },
+    { href: "/ranking", label: strings.nav.ranking, icon: Trophy },
   ];
 
   return (

@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { Cloud, CloudOff, LogIn, LogOut, RefreshCw } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function AuthButton() {
   const { user, loading, syncing, configured, signInWithGoogle, signOutUser } =
     useAuth();
+  const { strings } = useLanguage();
   const [notice, setNotice] = useState(false);
 
   if (loading) {
@@ -48,7 +50,7 @@ export default function AuthButton() {
         className="flex items-center gap-1.5 rounded-lg bg-amber-400/90 px-3 py-1.5 text-xs font-bold text-[#10261e] hover:bg-amber-300 transition shadow-sm"
       >
         <LogIn className="h-3.5 w-3.5" />
-        <span>Entrar</span>
+        <span>{strings.nav.signIn}</span>
       </button>
     );
   }
@@ -80,7 +82,7 @@ export default function AuthButton() {
         className="flex items-center gap-1 rounded-lg border border-white/20 px-2.5 py-1.5 text-xs font-medium text-stone-200 hover:bg-white/10 transition"
       >
         <LogOut className="h-3.5 w-3.5" />
-        <span className="hidden sm:inline">Sair</span>
+        <span className="hidden sm:inline">{strings.nav.signOut}</span>
       </button>
     </div>
   );
