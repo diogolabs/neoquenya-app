@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, Brain, GraduationCap, Info, Trophy } from "lucide-react";
+import {
+  BookOpen,
+  Brain,
+  GraduationCap,
+  Info,
+  ScrollText,
+  Trophy,
+} from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import AuthButton from "@/components/AuthButton";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -28,6 +35,11 @@ export default function DesktopNav() {
       <Link href="/" className={linkClass("/")}>
         <BookOpen className="h-4 w-4" />
         <span>{strings.nav.dictionary}</span>
+      </Link>
+
+      <Link href="/gramatica" className={linkClass("/gramatica")}>
+        <ScrollText className="h-4 w-4" />
+        <span>{strings.nav.grammar}</span>
       </Link>
 
       {user && (

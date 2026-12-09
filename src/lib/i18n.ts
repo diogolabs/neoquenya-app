@@ -4,6 +4,7 @@ export const UI_STRINGS = {
   "pt-BR": {
     nav: {
       dictionary: "Dicionário",
+      grammar: "Gramática",
       course: "Curso",
       review: "Revisão",
       ranking: "Ranking",
@@ -73,6 +74,7 @@ export const UI_STRINGS = {
   "en-GB": {
     nav: {
       dictionary: "Dictionary",
+      grammar: "Grammar",
       course: "Course",
       review: "Review",
       ranking: "Leaderboard",

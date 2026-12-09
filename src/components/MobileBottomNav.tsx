@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, Brain, GraduationCap, Trophy } from "lucide-react";
+import {
+  BookOpen,
+  Brain,
+  GraduationCap,
+  ScrollText,
+  Trophy,
+} from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { useLanguage } from "@/components/LanguageProvider";
 
@@ -17,6 +23,7 @@ export default function MobileBottomNav() {
 
   const items = [
     { href: "/", label: strings.nav.dictionary, icon: BookOpen },
+    { href: "/gramatica", label: strings.nav.grammar, icon: ScrollText },
     { href: "/curso", label: strings.nav.course, icon: GraduationCap },
     { href: "/revisao", label: strings.nav.review, icon: Brain },
     { href: "/ranking", label: strings.nav.ranking, icon: Trophy },
@@ -27,7 +34,7 @@ export default function MobileBottomNav() {
       aria-label="Navegação principal mobile"
       className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-amber-400/20 bg-[#10261e]/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="grid grid-cols-4 h-16">
+      <div className="grid grid-cols-5 h-16">
         {items.map((item) => {
           const Icon = item.icon;
           const active =

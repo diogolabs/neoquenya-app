@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cinzel, Inter } from "next/font/google";
 import Link from "next/link";
-import { Info } from "lucide-react";
+import { Info, ScrollText } from "lucide-react";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { AuthProvider } from "@/components/AuthProvider";
 import AuthButton from "@/components/AuthButton";
@@ -61,7 +61,7 @@ export default function RootLayout({
                 <span className="font-elvish tracking-wide">
                   Neo-Quenya{" "}
                   <span className="font-sans text-[11px] font-semibold uppercase tracking-wider text-amber-200 bg-amber-400/15 px-2 py-0.5 rounded-full border border-amber-300/30">
-                    v2.2
+                    v2.3
                   </span>
                 </span>
               </Link>
@@ -70,6 +70,13 @@ export default function RootLayout({
 
               <div className="flex md:hidden items-center gap-1.5">
                 <LanguageToggle />
+                <Link
+                  href="/gramatica"
+                  aria-label="Gramática do Neo-Quenya"
+                  className="rounded-lg p-2 text-stone-300 hover:bg-white/10 transition"
+                >
+                  <ScrollText className="h-4 w-4" />
+                </Link>
                 <Link
                   href="/creditos"
                   aria-label="Créditos e Licenças"

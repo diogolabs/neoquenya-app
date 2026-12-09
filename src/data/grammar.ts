@@ -1,0 +1,522 @@
+export interface GrammarTable {
+  caption?: string;
+  headers: string[];
+  rows: string[][];
+}
+
+export interface GrammarSection {
+  id: string;
+  title: string;
+  summary: string;
+  points?: string[];
+  examples?: { quenya: string; pt: string }[];
+  note?: string;
+  tables?: GrammarTable[];
+}
+
+export interface GrammarLessonRef {
+  id: string;
+  label: string;
+}
+
+export interface GrammarUnitGroup {
+  id: string;
+  unitNumber: number | null;
+  badge: string;
+  title: string;
+  subtitle: string;
+  lessons: GrammarLessonRef[];
+  sections: GrammarSection[];
+}
+
+export const GRAMMAR_GROUPS: GrammarUnitGroup[] = [
+  {
+    id: "unidade-1",
+    unitNumber: 1,
+    badge: "Unidade 1",
+    title: "Primeiros Passos: Sons, Artigo e Substantivos",
+    subtitle:
+      "Notação de estudo, fonologia, regras de acentuação, artigo definido e estrutura básica de frases com cópula.",
+    lessons: [
+      { id: "licao-1-saudacoes", label: "Lição 1: Saudações e Natureza" },
+      {
+        id: "licao-2-substantivos-artigo",
+        label: "Lição 2: Substantivos e o Artigo Definido (i)",
+      },
+    ],
+    sections: [
+      {
+        id: "u1-notacao",
+        title: "Notação e Convenções",
+        summary:
+          "Nos materiais de Neo-Quenya (como o Atanquesta e o Eldamo), símbolos indicam o grau de atestação das formas.",
+        points: [
+          "* (asterisco simples): indica um neologismo — palavra reconstruída a partir das raízes e regras de J.R.R. Tolkien, mas não atestada diretamente.",
+          "** (asterisco duplo): indica uma forma incorreta ou agramatical, usada apenas como contraexemplo.",
+        ],
+      },
+      {
+        id: "u1-fonologia",
+        title: "Vogais, Ditongos e Consoantes",
+        summary:
+          "O Quenya tem pronúncia clara e musical, com cinco vogais puras (curtas e longas) e consoantes bem definidas.",
+        points: [
+          "Vogais curtas: a, e, i, o, u. Vogais longas: á, é, í, ó, ú (marcadas com acento agudo).",
+          "Vogais finais são sempre pronunciadas (ex.: esse tem duas sílabas: es-se). O trema opcional (ë, ö) aparece na ortografia de O Senhor dos Anéis apenas como lembrete visual.",
+          "Ditongos (uma sílaba): ai, oi, ui, au, eu, iu. Hiatos (duas sílabas): ea, ie, ou, oa, eo (ex.: Eärendil, tie).",
+          "Consoantes: c/k têm sempre som de [k]; r é sempre vibrante (como em espanhol); y equivale a 'i' consonantal (como em boy); qu = [kw]; ny = [nh]; ly = [lh]; ty = [c]; hy = [ç].",
+          "Sonoras b, d, g só ocorrem em encontros (mb, nd, ng, ld, rd). Consoantes duplas (ll, nn, ss, tt, rr, mm, pp) são pronunciadas de forma alongada.",
+          "þ / th originalmente soava [θ] (th inglês de think) e evoluiu para [s] no Quenya tardio da Terceira Era.",
+        ],
+      },
+      {
+        id: "u1-acentuacao",
+        title: "Regras de Acentuação (Tonicidade)",
+        summary:
+          "O acento gráfico em Quenya indica duração da vogal, não tonicidade. A sílaba tônica segue regras fixas:",
+        points: [
+          "Palavras de 1 ou 2 sílabas: a tônica cai sempre na primeira sílaba.",
+          "Palavras de 3 ou mais sílabas: a tônica cai na penúltima sílaba se ela for pesada (vogal longa, ditongo, consoante dupla ou encontro consonantal, incluindo qu, ly, ny, ty, hy); caso contrário, cai na antepenúltima.",
+          "Palavras de 4+ sílabas terminadas em 3 ou mais sílabas curtas alongam a vogal imediatamente anterior ao último sufixo pleno (ex.: karuváse).",
+        ],
+      },
+      {
+        id: "u1-artigo-copula",
+        title: "Artigo Definido (i) e Cópula (ná / nar)",
+        summary:
+          "O Quenya não possui artigo indefinido; apenas o artigo definido invariável i.",
+        points: [
+          "i significa 'o, a, os, as' e nunca varia em número ou caso.",
+          "Não existe 'um/uma': elda significa tanto 'elfo' quanto 'um elfo'.",
+          "Cópula 'ser/estar': ná (singular) e nar (plural). No tempo presente, ná/nar pode ser omitido quando o sentido é óbvio.",
+        ],
+        examples: [
+          { quenya: "i elen", pt: "a estrela" },
+          { quenya: "Elen sila.", pt: "Uma estrela brilha." },
+          { quenya: "I elda ná vanya.", pt: "O elfo é belo." },
+        ],
+      },
+    ],
+  },
+  {
+    id: "unidade-2",
+    unitNumber: 2,
+    badge: "Unidade 2",
+    title: "Plurais, Radicais, Dual e Partitivo",
+    subtitle:
+      "Como os substantivos variam em número no Quenya: plural regular, radicais especiais, dual para pares e plural partitivo.",
+    lessons: [{ id: "licao-3-plurais", label: "Lição 3: Plurais em Quenya (-r e -i)" }],
+    sections: [
+      {
+        id: "u2-plural-regular",
+        title: "Formação do Plural Regular (-r e -i)",
+        summary:
+          "O plural simples dos substantivos depende da terminação da palavra no singular:",
+        points: [
+          "-r: após vogais -a, -o, -u, -i, -ie (ex.: alda → aldar; cirya → ciryar).",
+          "-i: após consoante (ex.: elen → eleni) ou após -e, substituindo o -e final (ex.: lasse → lassi).",
+          "Irregulares em -er: alguns substantivos terminados em -e formam plural mantendo o e + r (ex.: malle → maller, 'estradas').",
+        ],
+        examples: [
+          { quenya: "alda → aldar", pt: "árvore → árvores" },
+          { quenya: "elen → eleni", pt: "estrela → estrelas" },
+          { quenya: "lasse → lassi", pt: "folha → folhas" },
+        ],
+      },
+      {
+        id: "u2-radicais",
+        title: "Radicais (Temas) Especiais",
+        summary:
+          "Certos substantivos revelam uma forma de radical diferente ao receberem sufixos de plural ou de caso:",
+        tables: [
+          {
+            headers: ["Singular", "Radical (Tema)", "Plural", "Significado"],
+            rows: [
+              ["filit", "filik-", "filiki", "pássaro"],
+              ["lóme", "lómi-", "lómi", "noite"],
+              ["nér", "ner-", "neri", "homem"],
+              ["nís", "niss-", "nissi", "mulher"],
+            ],
+          },
+        ],
+      },
+      {
+        id: "u2-dual-partitivo",
+        title: "Dual (-u / -t) e Plural Partitivo (-li)",
+        summary:
+          "Além de singular e plural, o Quenya distingue pares (dual) e grupos indefinidos (partitivo).",
+        points: [
+          "Dual em -u: usado para pares naturais (olhos, mãos, pés, asas). Ex.: hendu ('par de olhos').",
+          "Dual em -t: usado para quaisquer dois itens juntos. Ex.: ciryat ('dois navios').",
+          "Plural Partitivo (-li após vogal, -eli após consoante, ou -lli): indica 'alguns, vários, um grupo dentre muitos'. Ex.: eldali ('alguns elfos').",
+        ],
+      },
+    ],
+  },
+  {
+    id: "unidade-3",
+    unitNumber: 3,
+    badge: "Unidade 3",
+    title: "Casos Nominais Básicos",
+    subtitle:
+      "Introdução ao sistema de casos do Quenya: Nominativo, Acusativo, Genitivo (-o), Alativo (-nna), Dativo (-n) e Possessivo (-va).",
+    lessons: [
+      {
+        id: "licao-4-casos-basicos",
+        label: "Lição 4: Casos Básicos: Genitivo e Alativo",
+      },
+    ],
+    sections: [
+      {
+        id: "u3-visao-geral",
+        title: "Como Funcionam os Casos em Quenya",
+        summary:
+          "Em vez de depender apenas de preposições como o português, o Quenya adiciona sufixos ao substantivo para indicar sua função na frase.",
+        points: [
+          "Nominativo e Acusativo: no Quenya tardio, ambos têm a mesma forma (sujeito e objeto direto).",
+          "Genitivo (-o sg / -on pl; -io para nomes em -ie): expressa origem, relação abstrata ou 'de' (ex.: Vardo, 'de Varda'; eleno, 'de uma estrela').",
+          "Alativo (-nna sg / -nnar pl; -enna após consoante): indica movimento 'para, em direção a, rumo a' (ex.: Valinorenna, 'rumo a Valinor').",
+          "Dativo (-n / -en sg / -in pl): objeto indireto, 'para, a' quem recebe algo (ex.: eldan, 'para o elfo').",
+          "Possessivo / Adjetival (-va; -wa após l, r, n, t; -iva no plural): indica posse física ou característica (ex.: aldava, 'da árvore').",
+        ],
+        examples: [
+          { quenya: "aran eldaon", pt: "rei dos elfos (genitivo plural)" },
+          { quenya: "lenda Endorenna", pt: "jornada rumo à Terra-média (alativo)" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "unidade-4",
+    unitNumber: 4,
+    badge: "Unidade 4",
+    title: "Verbos no Presente, Pronomes e Estrutura de Frase",
+    subtitle:
+      "Classes verbais, Aoristo, Presente Contínuo, pronomes independentes, sufixos pronominais, negação, perguntas e imperativo.",
+    lessons: [
+      {
+        id: "licao-5-verbos-presente",
+        label: "Lição 5: Verbos: Aoristo e Presente",
+      },
+      {
+        id: "licao-6-pronomes-frases",
+        label: "Lição 6: Pronomes e Frases Completas",
+      },
+    ],
+    sections: [
+      {
+        id: "u4-classes-verbais",
+        title: "As Três Classes de Verbos",
+        summary:
+          "Todo verbo em Quenya pertence a um de três grupos morfológicos conforme a terminação de seu radical:",
+        points: [
+          "Verbos Primitivos (Consonantais): terminam em consoante (ex.: kar- 'fazer', mat- 'comer', tir- 'olhar').",
+          "Verbos em -A (Derivados): terminam em -a (ex.: lanta- 'cair', kirya- 'navegar', tulta- 'convocar').",
+          "Verbos em -U: terminam em -u (ex.: turu- 'governar', kelu- 'fluir').",
+          "Concordância de número: quando o sujeito está no plural (sem sufixo pronominal no verbo), o verbo recebe -r.",
+        ],
+      },
+      {
+        id: "u4-aoristo-presente",
+        title: "Aoristo vs. Presente Contínuo",
+        summary:
+          "O Quenya distingue ações habituais/gerais (Aoristo) de ações em andamento agora (Presente Contínuo).",
+        points: [
+          "Aoristo (verdades gerais / hábito): primitivos recebem -e (pl. -ir; vira -i- antes de sufixos pronominais, ex.: matinye). Verbos em -A e -U usam o próprio radical (pl. -r).",
+          "Presente Contínuo (acontecendo agora): primitivos alongam a vogal do radical + -a (pl. -ar), ex.: mat- → máta. Verbos em -A trocam -a por -ea (lanta → lantea). Verbos em -U recebem -a (turu → turua).",
+        ],
+        examples: [
+          { quenya: "I elda mate.", pt: "O elfo come (em geral)." },
+          { quenya: "I elda máta.", pt: "O elfo está comendo (agora)." },
+        ],
+      },
+      {
+        id: "u4-pronomes",
+        title: "Pronomes Independentes e Sufixos Pronominais",
+        summary:
+          "Sujeitos pronominais são anexados ao final do verbo como sufixos. Os pronomes independentes servem apenas como objetos ou com a cópula.",
+        points: [
+          "Independentes: ni (eu/me), tye (tu), lye (você polido), se (ele/ela), sa (isso), me (nós excl.), ve (nós incl.), le (vocês), te (eles).",
+          "Sufixos verbais de sujeito: -nye/-n (eu), -lye/-l (você pol.), -tye/-t (tu fam.), -s/-se/-sse (ele/ela), -lve (nós incl.), -lme (nós excl.), -lde (vocês), -nte/-lte (eles).",
+          "Sufixos possessivos nos substantivos: -nya (meu), -lya (seu), -tya (teu), -rya/-ya (dele/dela), -lva (nosso incl.), -lma (nosso excl.), -lda (de vocês), -nta (deles).",
+          "Sufixo de objeto direto acoplado após sufixo de sujeito longo: -s (sg) e -t (pl). Ex.: tirinye-s ('eu o observo').",
+        ],
+      },
+      {
+        id: "u4-negacao-perguntas-imperativo",
+        title: "Negação, Perguntas e Imperativo",
+        summary:
+          "Elementos essenciais para construir frases completas, pedidos e interrogações.",
+        points: [
+          "Negação factual ('não'): verbo negativo lá- / lá / la (ex.: Lá matinye, 'Eu não como').",
+          "Recusa / Imperativo negativo ('não quero / não faça!'): vá- / vá / ava (ex.: Áva kare!, 'Não faça!').",
+          "Perguntas Sim/Não: entonação ou partícula inicial ma (ex.: Ma tirilye?, 'Você vê?').",
+          "Imperativo: partícula á + aoristo (Á kare!, 'Faça!'), aoristo puro, ou sufixo -á; com pronomes: áni ('faça-me'), áse, ánin.",
+          "Concordância ('sim'): ná / náto para fatos; aþa- / þá para pedidos.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "unidade-5",
+    unitNumber: 5,
+    badge: "Unidade 5",
+    title: "Adjetivos e Casos Espaciais",
+    subtitle:
+      "Concordância e comparação de adjetivos, Locativo (-sse), Ablativo (-llo), Instrumental (-nen) e preposições de espaço/tempo.",
+    lessons: [
+      { id: "licao-7-adjetivos", label: "Lição 7: Adjetivos e Concordância" },
+      {
+        id: "licao-8-casos-espaciais",
+        label: "Lição 8: Casos Espaciais: Locativo e Ablativo",
+      },
+    ],
+    sections: [
+      {
+        id: "u5-adjetivos",
+        title: "Adjetivos: Posição, Concordância e Comparação",
+        summary:
+          "Os adjetivos concordam em número com o substantivo e mudam de posição conforme sua função.",
+        points: [
+          "Posição: precedem o substantivo como atributo (vanya elda, 'belo elfo'); seguem o substantivo como predicado (i elda ná vanya).",
+          "Plural dos adjetivos: terminados em -a mudam para -e (vanya → vanye); terminados em -e ou consoante mudam para -i (morne → morni).",
+          "Comparativo: adjetivo + lá ('além de, mais que'), ex.: alta lá i alda ('maior que a árvore').",
+          "Intensivo / Superlativo: prefixo an- / ana- (am- antes de b, p, m), ex.: ancalima ('brilhantíssimo'). Combinado com genitivo ou partitivo forma o superlativo relativo.",
+        ],
+      },
+      {
+        id: "u5-casos-espaciais",
+        title: "Locativo (-sse), Ablativo (-llo) e Instrumental (-nen)",
+        summary:
+          "Os três casos principais para indicar localização estática, origem de movimento e meio/instrumento.",
+        points: [
+          "Locativo (-sse sg / -ssen pl; -esse após consoante; -de opcional após l/n): 'em, dentro de, sobre' (ex.: Imladrisse, 'em Valfenda'). Locativo curto temporal: -s (aurës, 'no dia').",
+          "Ablativo (-llo sg / -llon pl): 'de, desde, para fora de' (ex.: Valinorello, 'de Valinor').",
+          "Instrumental (-nen sg / -inen pl): 'com, por meio de' (ex.: macilnen, 'com uma espada'). Para companhia ('junto com'), usa-se as / ó.",
+        ],
+      },
+      {
+        id: "u5-preposicoes",
+        title: "Preposições e Inversão Espaço/Tempo",
+        summary:
+          "Preposições complementam os casos, e a noção de frente/trás no tempo funciona de modo inverso ao português:",
+        points: [
+          "or ('sobre, acima de'), ara ('ao lado de'), et ('para fora de' + ablativo), nu ('sob'), ú ('sem' + genitivo).",
+          "Inversão espaço/tempo: nó significa 'antes' no tempo, mas 'atrás' no espaço; epe / apa significa 'depois' no tempo, mas 'à frente' no espaço.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "unidade-6",
+    unitNumber: 6,
+    badge: "Unidade 6",
+    title: "Tempos do Passado e do Futuro",
+    subtitle:
+      "Formação do Passado Simples, Imperfeito, Perfeito, Mais-que-Perfeito, Futuro (-uva) e Futuro do Pretérito.",
+    lessons: [
+      { id: "licao-9-passado", label: "Lição 9: Verbos no Passado" },
+      { id: "licao-10-futuro", label: "Lição 10: Verbos no Futuro (-uva)" },
+    ],
+    sections: [
+      {
+        id: "u6-passado",
+        title: "Passado Simples, Imperfeito e Perfeito",
+        summary:
+          "O passado em Quenya possui formas fracas (regulares), metátese nasal e formas perfeitas com prefixo aumentativo.",
+        points: [
+          "Passado Simples Fraco: sufixo -ne (-le após tema em -l). Em temas com -nt, -nk, -mb, -mp, -ns, ocorre metátese nasal (ex.: hat- → hante; nak- → nanke).",
+          "Passado Forte: alguns verbos primitivos alteram ou alongam o radical.",
+          "Imperfeito Passado: adiciona -ne ao presente contínuo (ex.: mátane, 'estava comendo'). Consuetudinal ('costumava'): -lya-ne.",
+          "Presente Perfeito: prefixo aumentativo (cópia da vogal do radical) + radical alongado + -ie (ex.: mat- → amátie, 'comeu / tem comido').",
+          "Mais-que-Perfeito: terminação -iélane (ex.: amátiélane).",
+          "Cópula no passado: náne / né; no perfeito: anaie.",
+        ],
+      },
+      {
+        id: "u6-futuro",
+        title: "Futuro (-uva) e Variações",
+        summary:
+          "O futuro é um dos tempos mais regulares do Quenya, marcado pelo sufixo -uva (plural -uvar).",
+        points: [
+          "Futuro Simples: -uva (pl. -uvar). Verbos causativos em -ta mantêm o a (tultauva); verbos em -u alongam para ú (kelúva). Cópula: nauva / nauvar.",
+          "Futuro Contínuo (Imperfeito): -iluva / -ainuva.",
+          "Futuro Perfeito: -iéva (ex.: amátiéva).",
+          "Futuro do Pretérito (Past Future): -uváne (e perfeito -iévane).",
+        ],
+        examples: [
+          { quenya: "Matuvan.", pt: "Eu comerei." },
+          { quenya: "Nai hiruvalye Valimar!", pt: "Que você encontre Valimar!" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "avancado-tabelas",
+    unitNumber: null,
+    badge: "Referência Avançada",
+    title: "Modos, Particípios, Afixos e Tabelas Completas",
+    subtitle:
+      "Tópicos avançados do Atanquesta e quadros completos de declinação, conjugação e pronomes para consulta rápida.",
+    lessons: [],
+    sections: [
+      {
+        id: "av-numerais",
+        title: "Numerais e Frações",
+        summary: "Cardinais, ordinais e frações em Neo-Quenya:",
+        points: [
+          "Cardinais (1–10): 1 min, 2 atta, 3 nelde, 4 kanta, 5 lempe, 6 enque, 7 otso, 8 toldo, 9 nerte, 10 quain / kean.",
+          "Ordinais: 1º minya, 2º attea / tatya, 3º neldea, 4º kantea (geralmente formados com -ea).",
+          "Frações: sufixo -sta / -ta (ex.: neldesta, 'um terço').",
+        ],
+      },
+      {
+        id: "av-modos-participios",
+        title: "Optativo, Condicionais, Infinitivos, Gerúndios e Particípios",
+        summary:
+          "Estruturas para expressar desejos, hipóteses e formas nominais do verbo.",
+        points: [
+          "Optativo (desejo): nai + futuro ('possa acontecer que...') ou na + futuro/adjetivo.",
+          "Condicionais e incerteza: qui ('se'), ké ('talvez/caso'), kénai, kenasta, kéla / quila, ai / aike, laqui ('a menos que').",
+          "Infinitivo Geral: tema/aoristo; Infinitivo Particular (com objeto/sujeito): -ita.",
+          "Gerúndio: -ie (primitivos e -ta), -re (-ya/-a), -ye (-u).",
+          "Particípios: Ativo -ila (com radical alongado; -la em -u); Passivo -ina; Passivo Imperfeito -aina; Perfeito Ativo/Passivo -iéla / -iéna; Perfectivo -nwa / -nwe; Futuro -uvaila / -uvaina; Adverbial an(a)- + radical alongado + -ie.",
+        ],
+      },
+      {
+        id: "av-pronomes-verbos-afixos",
+        title: "Pronomes Avançados, Verbos Especiais e Afixos",
+        summary:
+          "Pronomes enfáticos, reflexivos, relativos, verbos impessoais/auxiliares e formação de palavras.",
+        points: [
+          "Enfáticos: inye, elye, isse, elve, elme, ilke, inte. Reflexivos: imni, imle, intye, inse, insa, inwe, imme, inde, inte.",
+          "Demonstrativos: sina/sine (este), tana/tane (esse/aquele), enta/ente (aquele lá). Relativos: ya/ye/i (declinável: yasse, yan, yalle, yello, yenna, yeo); ha ('o que/o qual'); sa ('que' conjunção).",
+          "Verbos impessoais: kelya- (chover), niku- (nevar), nem- (parecer), óla- (sonhar), mauya- (ser preciso), or- (impelir), ek- (haver).",
+          "Auxiliares: pol- (poder físico), ista- (saber fazer), lerta- (ter permissão), mer- (querer).",
+          "Afixos nominais/adjetivais: negativos la-/al-/ú-/il-; abstratos -sse/-ie/-sta/-nde; agentes -indo/-r(o)/-mo; adjetivais -ea, -inqua, -enka/-lóra ('sem'), -(l)ima ('-ável'), -ula; causativo -ta.",
+        ],
+      },
+      {
+        id: "av-tabela-substantivos",
+        title: "Tabela Completa de Declinação Nominal",
+        summary:
+          "Modelos padrão para substantivos em -a (alda, árvore), -e (lasse, folha) e consoante (maitar, poeta/artesão).",
+        tables: [
+          {
+            headers: [
+              "Caso",
+              "alda (sg / pl / dual)",
+              "lasse (sg / pl / dual)",
+              "maitar (sg / pl / dual)",
+            ],
+            rows: [
+              [
+                "Nominativo",
+                "alda / aldar / aldat",
+                "lasse / lassi / lasset",
+                "maitar / maitari / maitat",
+              ],
+              [
+                "Genitivo",
+                "aldao / aldaon / aldato",
+                "lasseo / lasseon / lasseto",
+                "maitaro / maitaron / maitarto",
+              ],
+              [
+                "Possessivo",
+                "aldava / aldaiva / aldahta",
+                "lasseva / lassiva / lassehta",
+                "maitarwa / maitariva / maitarhta",
+              ],
+              [
+                "Dativo",
+                "aldan / aldain / aldant",
+                "lassen / lassin / lassent",
+                "maitaren / maitarin / maitarent",
+              ],
+              [
+                "Alativo",
+                "aldanna / aldannar / aldanta",
+                "lassenna / lassennar / lassenta",
+                "maitarenna / maitarinnar / maitarenta",
+              ],
+              [
+                "Locativo",
+                "aldasse / aldassen / aldatse",
+                "lassesse / lassessen / lassetse",
+                "maitaresse / maitarissen / maitartse",
+              ],
+              [
+                "Ablativo",
+                "aldallo / aldallon / aldalto",
+                "lassello / lassellon / lasselto",
+                "maitarello / maitarillon / maitarlto",
+              ],
+              [
+                "Instrumental",
+                "aldanen / aldainen / aldanten",
+                "lassenen / lassinen / lassenten",
+                "maitarenen / maitarinen / maitarenten",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: "av-tabela-verbos",
+        title: "Tabela Completa de Conjugação Verbal",
+        summary:
+          "Paradigmas para mat- (primitivo, comer), kirya- (-a, navegar) e turu- (-u, governar), com plural entre parênteses.",
+        tables: [
+          {
+            headers: ["Tempo / Forma", "mat- (Primitivo)", "kirya- (-A)", "turu- (-U)"],
+            rows: [
+              ["Aoristo", "mate (matir)", "kirya (kiryar)", "turu (turur)"],
+              ["Presente Contínuo", "máta (mátar)", "kiryea (kiryear)", "turua (turuar)"],
+              ["Passado Simples", "mante (manter)", "kiryane (kiryaner)", "turune (turuner)"],
+              ["Imperfeito Passado", "mátane (mátaner)", "kiryeane (kiryeaner)", "turuane (turuaner)"],
+              ["Presente Perfeito", "amátie (amátier)", "akiryie (akiryier)", "utúrie (utúrier)"],
+              ["Mais-que-Perfeito", "amátiélane", "akiryiélane", "utúriélane"],
+              ["Futuro", "matuva (matuvar)", "kiryuva (kiryuvar)", "turúva (turúvar)"],
+              ["Futuro Contínuo", "matiluva", "kiryainuva", "turuiluva"],
+              ["Futuro Perfeito", "amátiéva", "akiryiéva", "utúriéva"],
+              ["Futuro do Pretérito", "matuváne", "kiryuváne", "turúváne"],
+              ["Infinitivo", "mate / matita", "kirya / kiryaita", "turu / turuita"],
+              ["Gerúndio", "matie", "kiryare", "turuye"],
+              ["Particípio Ativo", "mátila", "kiryaila", "turula"],
+              ["Particípio Passivo", "matina", "kiryaina", "turuina"],
+            ],
+          },
+        ],
+      },
+      {
+        id: "av-tabela-pronomes",
+        title: "Tabela Geral de Pronomes",
+        summary: "Visão consolidada de todas as séries pronominais por pessoa:",
+        tables: [
+          {
+            headers: [
+              "Pessoa",
+              "Independente",
+              "Sufixo Verbal",
+              "Possessivo",
+              "Enfático",
+              "Reflexivo",
+            ],
+            rows: [
+              ["1ª sg", "ni", "-nye / -n", "-nya", "inye", "imni"],
+              ["2ª sg (pol.)", "lye", "-lye / -l", "-lya", "elye", "imle"],
+              ["2ª sg (fam.)", "tye", "-tye / -t", "-tya", "—", "intye"],
+              ["3ª sg (anim.)", "se", "-s / -se / -sse", "-rya / -ya", "isse", "inse"],
+              ["3ª sg (inan.)", "sa", "-s / -sa", "-rya / -ya", "—", "insa"],
+              ["1ª pl (incl.)", "ve", "-lve", "-lva", "elve", "inwe"],
+              ["1ª pl (excl.)", "me", "-lme", "-lma", "elme", "imme"],
+              ["2ª pl", "le", "-lde", "-lda", "ilke", "inde"],
+              ["3ª pl", "te", "-nte / -lte", "-nta", "inte", "inte"],
+            ],
+          },
+        ],
+      },
+    ],
+  },
+];
