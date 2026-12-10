@@ -1,6 +1,6 @@
 export const FINNISH_VOICE_MISSING_EVENT = "quenya-finnish-voice-missing";
 export const PIPER_TTS_STATUS_EVENT = "quenya-piper-tts-status";
-export const PIPER_VOICE_ID = "fi_FI-harri-low";
+export const PIPER_VOICE_ID = "fi_FI-harri-medium";
 const ONNX_WASM_BASE = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
 
 export type PiperTtsStatus = {
@@ -66,11 +66,10 @@ export function quenyaToFinnishTTS(text: string): string {
     .replace(/-/g, "")
     .replace(/[’']/g, "")
     // Hiatos e tremas (antes da conversão geral de vogais)
-    .replace(/ië(?=\s|$)/g, "ijee")
     .replace(/ië/g, "ije")
+    .replace(/ie/g, "ije")
     .replace(/ëa|eä/g, "ea")
     .replace(/ëo/g, "eo")
-    .replace(/ë(?=\s|$)/g, "ee")
     .replace(/ë/g, "e")
     .replace(/ï/g, "i")
     .replace(/ä/g, "a")
@@ -82,14 +81,14 @@ export function quenyaToFinnishTTS(text: string): string {
     .replace(/ó/g, "oo")
     .replace(/ú/g, "uu")
     // Consoantes do Quenya -> equivalentes fonéticos no finlandês
-    .replace(/qu/g, "kv")
+    .replace(/qu/g, "ku")
     .replace(/q/g, "k")
     .replace(/x/g, "ks")
     .replace(/ch/g, "kh")
     .replace(/c/g, "k")
     .replace(/y/g, "j")
-    .replace(/hw/g, "hv")
-    .replace(/w/g, "v")
+    .replace(/hw/g, "hu")
+    .replace(/w/g, "u")
     .replace(/þ/g, "s")
     .replace(/th/g, "s")
     .replace(/ñ/g, "n")
@@ -282,7 +281,7 @@ async function speakWithPiper(text: string, slow: boolean): Promise<void> {
   const clean = quenyaToFinnishTTS(text);
   if (!clean) return;
 
-  const playbackRate = slow ? 0.72 : 0.96;
+  const playbackRate = slow ? 0.75 : 1.0;
   const cachedUrl = audioUrlCache.get(clean);
   if (cachedUrl) {
     await playAudioUrl(cachedUrl, playbackRate);
