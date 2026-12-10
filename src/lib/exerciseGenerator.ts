@@ -97,9 +97,12 @@ function pickCompatibleNounForVerb(
   verb: CourseVerb,
   maxUnit: number,
   memoryMap: Record<string, LexemeMemoryRecord>,
-  rng: () => number
+  rng: () => number,
+  excludeId?: string
 ): CourseNoun {
-  const byUnit = COURSE_NOUNS.filter((n) => n.unit <= maxUnit);
+  const byUnit = COURSE_NOUNS.filter(
+    (n) => n.unit <= maxUnit && n.id !== excludeId
+  );
   const compatible = verb.objectTags
     ? byUnit.filter((n) => n.tags.some((t) => verb.objectTags!.includes(t)))
     : byUnit;
@@ -510,7 +513,13 @@ function buildVerbSentenceExercise(
   const subject: VerbSubject = includePronoun
     ? pickRandom(["1sg", "2sg"], rng)
     : "3sg";
-  const noun = pickCompatibleNounForVerb(verb, maxUnit, memoryMap, rng);
+  const noun = pickCompatibleNounForVerb(
+    verb,
+    maxUnit,
+    memoryMap,
+    rng,
+    subject === "3sg" ? "lex:aran" : undefined
+  );
   const conjugated = conjugateVerb(verb, tense, subject);
 
   const objectQuenya = verb.requiresAllative

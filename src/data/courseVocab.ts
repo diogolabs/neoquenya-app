@@ -8,7 +8,9 @@ export type SemanticTag =
   | "object"
   | "nature"
   | "animal"
-  | "time";
+  | "time"
+  | "text"
+  | "song";
 
 export interface CourseNoun {
   id: string;
@@ -73,7 +75,7 @@ export const COURSE_GREETINGS: CourseGreeting[] = [
 export const COURSE_NOUNS: CourseNoun[] = [
   // Unidade 1 & 2 (cotidiano básico)
   { id: "lex:coa", word: "coa", unit: 1, ptSg: "casa", ptPl: "casas", ptGender: "f", tags: ["place", "object"] },
-  { id: "lex:parma", word: "parma", unit: 1, ptSg: "livro", ptPl: "livros", ptGender: "m", tags: ["object"] },
+  { id: "lex:parma", word: "parma", unit: 1, ptSg: "livro", ptPl: "livros", ptGender: "m", tags: ["object", "text"] },
   { id: "lex:cirya", word: "cirya", unit: 1, ptSg: "navio", ptPl: "navios", ptGender: "m", tags: ["object", "place"] },
   { id: "lex:alda", word: "alda", unit: 1, ptSg: "árvore", ptPl: "árvores", ptGender: "f", tags: ["nature"] },
   { id: "lex:elen", word: "elen", unit: 1, ptSg: "estrela", ptPl: "estrelas", ptGender: "f", tags: ["nature"] },
@@ -92,6 +94,8 @@ export const COURSE_NOUNS: CourseNoun[] = [
   { id: "lex:huan", word: "huan", unit: 2, ptSg: "cão", ptPl: "cães", ptGender: "m", tags: ["animal"] },
   { id: "lex:rocco", word: "rocco", unit: 2, ptSg: "cavalo", ptPl: "cavalos", ptGender: "m", tags: ["animal"] },
   { id: "lex:aiwe", word: "aiwë", unit: 2, ptSg: "pássaro", ptPl: "pássaros", ptGender: "m", tags: ["animal"] },
+  { id: "lex:linde", word: "lindë", unit: 2, ptSg: "canção", ptPl: "canções", ptGender: "f", tags: ["song"] },
+  { id: "lex:quetta", word: "quetta", unit: 2, ptSg: "palavra", ptPl: "palavras", ptGender: "f", tags: ["text"] },
 
   // Unidade 3 (lugares e posse cotidiana)
   { id: "lex:taure", word: "taurë", unit: 3, ptSg: "floresta", ptPl: "florestas", ptGender: "f", tags: ["place", "nature"] },
@@ -104,6 +108,7 @@ export const COURSE_NOUNS: CourseNoun[] = [
   { id: "lex:sire", word: "sírë", unit: 3, ptSg: "rio", ptPl: "rios", ptGender: "m", tags: ["place", "nature"] },
   { id: "lex:eare", word: "ëar", stem: "ear", unit: 3, ptSg: "mar", ptPl: "mares", ptGender: "m", tags: ["place", "nature"] },
   { id: "lex:malle", word: "mallë", unit: 3, ptSg: "rua", ptPl: "ruas", ptGender: "f", tags: ["place"] },
+  { id: "lex:quenta", word: "quenta", unit: 3, ptSg: "história", ptPl: "histórias", ptGender: "f", tags: ["text"] },
 
   // Unidade 4 & 5 (objetos e natureza)
   { id: "lex:macil", word: "macil", unit: 4, ptSg: "espada", ptPl: "espadas", ptGender: "f", tags: ["object"] },
@@ -370,6 +375,7 @@ export const COURSE_VERBS: CourseVerb[] = [
     ptFuture1sg: "cantarei",
     ptFuture2sg: "você cantará",
     ptFuture3sg: "cantará",
+    objectTags: ["song"],
   },
   {
     id: "lex:cenda",
@@ -394,7 +400,7 @@ export const COURSE_VERBS: CourseVerb[] = [
     ptFuture1sg: "lerei",
     ptFuture2sg: "você lerá",
     ptFuture3sg: "lerá",
-    objectTags: ["object"],
+    objectTags: ["text"],
   },
   {
     id: "lex:hir",
@@ -444,7 +450,7 @@ export const COURSE_VERBS: CourseVerb[] = [
     ptFuture1sg: "escreverei",
     ptFuture2sg: "você escreverá",
     ptFuture3sg: "escreverá",
-    objectTags: ["object"],
+    objectTags: ["text"],
   },
   {
     id: "lex:mel",
