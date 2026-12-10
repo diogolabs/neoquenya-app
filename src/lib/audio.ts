@@ -161,12 +161,13 @@ export function quenyaToPtBrTTS(text: string): string {
     // Vogais longas fechadas para PT-BR
     .replace(/é/g, "ê")
     .replace(/ó/g, "ô")
-    // Consoantes do Quenya -> equivalentes fonéticos no PT-BR
-    .replace(/qu/g, "ku")
-    .replace(/q/g, "k")
-    .replace(/x/g, "ks")
-    .replace(/ch/g, "rr")
-    .replace(/c/g, "k")
+    // Consoantes do Quenya -> ortografia nativa PT-BR (evita soletração no eSpeak)
+    .replace(/qu/g, "cu")
+    .replace(/q/g, "c")
+    .replace(/x/g, "cs")
+    .replace(/(?<=[aeiouáéíóúâêô])ch(?=[aeiouáéíóúâêô])/g, "rr")
+    .replace(/ch/g, "r")
+    .replace(/c(?=[eiêí])/g, "qu")
     .replace(/g(?=[eiêí])/g, "gu")
     .replace(/hw/g, "ru")
     .replace(/\bh(?=[aeiouáéíóúâêô])/g, "r")
@@ -174,8 +175,15 @@ export function quenyaToPtBrTTS(text: string): string {
     .replace(/y/g, "i")
     .replace(/þ/g, "s")
     .replace(/th/g, "s")
-    .replace(/(?<=[aeiouáéíóúâêô])s(?=[aeiouáéíóúâêô])/g, "ss")
     .replace(/ñ/g, "n")
+    // Reduz consoantes dobradas não-nativas do PT-BR
+    .replace(/cc/g, "c")
+    .replace(/tt/g, "t")
+    .replace(/pp/g, "p")
+    .replace(/ll/g, "l")
+    .replace(/nn/g, "n")
+    .replace(/mm/g, "m")
+    .replace(/(?<=[aeiouáéíóúâêô])s(?=[aeiouáéíóúâêô])/g, "ss")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -429,7 +437,8 @@ async function speakWithPiper(text: string, slow: boolean): Promise<void> {
     const tts = await ensurePiperModelLoaded(profile);
     emitPiperStatus({ state: "synthesizing", voiceProfile: profile });
     const session = await getPiperSession(tts, profile);
-    const wav = await session.predict(clean);
+    const piperText = /[.!?]$/.test(clean) ? clean : `${clean}.`;
+    const wav = await session.predict(piperText);
     const url = URL.createObjectURL(wav);
     audioUrlCache.set(cacheKey, url);
     await playAudioUrl(url, playbackRate);
