@@ -11,12 +11,15 @@ import {
   GraduationCap,
   Lock,
   Play,
+  Share2,
   Sparkles,
   Target,
   X,
 } from "lucide-react";
 import { CourseProgressMap, Unit } from "@/lib/curriculum";
 import AuthGate from "@/components/AuthGate";
+import { useAuth } from "@/components/AuthProvider";
+import ShareProgressCardModal from "@/components/ShareProgressCardModal";
 import { LESSONS, UNITS } from "@/data/lessons";
 import {
   getDueReviewExercises,
@@ -28,6 +31,7 @@ import {
 const PROGRESS_KEY = "neoquenya:progress:v1";
 
 export default function CursoPage() {
+  const { user } = useAuth();
   const [progress, setProgress] = useState<CourseProgressMap>({});
   const [stats, setStats] = useState<UserStats>({
     streak: 0,
@@ -38,6 +42,7 @@ export default function CursoPage() {
   });
   const [dueCount, setDueCount] = useState(0);
   const [activeUnitNotes, setActiveUnitNotes] = useState<Unit | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -129,6 +134,14 @@ export default function CursoPage() {
                 {completedCount}/{LESSONS.length}
               </p>
             </div>
+            <button
+              type="button"
+              onClick={() => setShareOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 transition"
+            >
+              <Share2 className="h-3.5 w-3.5" />
+              <span>Compartilhar</span>
+            </button>
           </div>
         </div>
 
@@ -369,6 +382,13 @@ export default function CursoPage() {
           </div>
         </div>
       )}
+
+      <ShareProgressCardModal
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        displayName={user?.displayName || "Estudante de Quenya"}
+        stats={stats}
+      />
     </div>
     </AuthGate>
   );

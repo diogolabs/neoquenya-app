@@ -6,11 +6,13 @@ import {
   Flame,
   LogIn,
   RefreshCw,
+  Share2,
   Shield,
   Trophy,
 } from "lucide-react";
 import AuthGate from "@/components/AuthGate";
 import { useAuth } from "@/components/AuthProvider";
+import ShareProgressCardModal from "@/components/ShareProgressCardModal";
 import { CourseProgressMap } from "@/lib/curriculum";
 import {
   Achievement,
@@ -50,6 +52,7 @@ export default function RankingPage() {
   const [selectedLeague, setSelectedLeague] = useState<LeagueName | "all">(
     "Bronze"
   );
+  const [shareOpen, setShareOpen] = useState(false);
   const [loadingBoard, setLoadingBoard] = useState(true);
   const [boardError, setBoardError] = useState<string | null>(null);
 
@@ -147,6 +150,14 @@ export default function RankingPage() {
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShareOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 transition"
+            >
+              <Share2 className="h-3.5 w-3.5" />
+              <span>Compartilhar card</span>
+            </button>
             {user && (
               <button
                 type="button"
@@ -362,6 +373,13 @@ export default function RankingPage() {
           ))}
         </div>
       </section>
+
+      <ShareProgressCardModal
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        displayName={user?.displayName || "Estudante de Quenya"}
+        stats={stats}
+      />
     </div>
     </AuthGate>
   );
