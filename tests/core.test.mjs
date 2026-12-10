@@ -71,3 +71,68 @@ test("arquivos PWA (manifest.json, sw.js, icon.svg) existem e são válidos", ()
   assert.equal(manifest.lang, "pt-BR");
   assert.equal(manifest.start_url, "/");
 });
+
+test("motor morfológico flexiona plurais, casos, adjetivos e verbos corretamente", async () => {
+  const morph = await import("../src/lib/morphology.ts");
+
+  assert.equal(morph.pluralizeNoun("alda"), "aldar");
+  assert.equal(morph.pluralizeNoun("lassë"), "lassi");
+  assert.equal(morph.pluralizeNoun("elen"), "eleni");
+  assert.equal(morph.pluralizeNoun("nér", "ner"), "neri");
+
+  assert.equal(morph.inflectGenitive("aran"), "arano");
+  assert.equal(morph.inflectGenitive("parma"), "parmo");
+  assert.equal(morph.inflectAllative("coa"), "coanna");
+  assert.equal(morph.inflectAllative("elen"), "elenenna");
+  assert.equal(morph.inflectLocative("coa"), "coassë");
+  assert.equal(morph.inflectAblative("coa"), "coallo");
+
+  assert.equal(morph.pluralizeAdjective("vanima"), "vanimë");
+  assert.equal(morph.pluralizeAdjective("carnë"), "carni");
+
+  assert.equal(
+    morph.conjugateVerb(
+      { word: "cen-", stem: "cen", type: "primary" },
+      "present",
+      "1sg"
+    ),
+    "cénan"
+  );
+  assert.equal(
+    morph.conjugateVerb(
+      { word: "linda-", stem: "linda", type: "a-stem" },
+      "future",
+      "2sg"
+    ),
+    "linduval"
+  );
+});
+
+test("memória granular atualiza domínio, streak e probabilidade de lembrança", async () => {
+  const mem = await import("../src/lib/lexemeMemory.ts");
+  const t0 = new Date("2026-12-10T10:00:00.000Z");
+
+  const r1 = mem.updateMemoryRecord(undefined, "lex:parma", "lexeme", true, t0);
+  assert.equal(r1.rightCount, 1);
+  assert.equal(r1.streak, 1);
+  assert.equal(r1.mastery, 0.5);
+
+  const r2 = mem.updateMemoryRecord(r1, "lex:parma", "lexeme", true, t0);
+  assert.equal(r2.rightCount, 2);
+  assert.equal(r2.streak, 2);
+  assert.equal(r2.mastery, 1.5);
+  assert.ok(r2.halfLifeHours > r1.halfLifeHours);
+
+  const r3 = mem.updateMemoryRecord(r2, "lex:parma", "lexeme", false, t0);
+  assert.equal(r3.wrongCount, 1);
+  assert.equal(r3.streak, 0);
+  assert.ok(r3.mastery < r2.mastery);
+
+  const p0 = mem.computeRecallProbability(r2, t0.getTime());
+  const pLater = mem.computeRecallProbability(
+    r2,
+    t0.getTime() + r2.halfLifeHours * 60 * 60 * 1000
+  );
+  assert.ok(Math.abs(p0 - 1) < 1e-6);
+  assert.ok(Math.abs(pLater - 0.5) < 1e-6);
+});

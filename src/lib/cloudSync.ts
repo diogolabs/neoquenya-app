@@ -2,6 +2,7 @@ import { doc, getDoc, setDoc } from "firebase/firestore";
 import { CourseProgressMap } from "@/lib/curriculum";
 import { getFirebaseDb } from "@/lib/firebase";
 import { SrsRecord, UserStats } from "@/lib/gamification";
+import { LEXEME_MEMORY_KEY, LexemeMemoryRecord } from "@/lib/lexemeMemory";
 import { updateLeaderboardEntry } from "@/lib/leaderboard";
 
 const PROGRESS_KEY = "neoquenya:progress:v1";
@@ -15,6 +16,7 @@ interface CloudSnapshot {
   progress?: CourseProgressMap;
   stats?: UserStats;
   srs?: Record<string, SrsRecord>;
+  lexemeMemory?: Record<string, LexemeMemoryRecord>;
   favorites?: string[];
   updatedAt?: string;
 }
@@ -54,6 +56,10 @@ function readLocalSnapshot(): Required<Omit<CloudSnapshot, "updatedAt">> {
       totalXp: 0,
     }),
     srs: safeReadJson<Record<string, SrsRecord>>(SRS_KEY, {}),
+    lexemeMemory: safeReadJson<Record<string, LexemeMemoryRecord>>(
+      LEXEME_MEMORY_KEY,
+      {}
+    ),
     favorites: safeReadJson<string[]>(FAVORITES_KEY, []),
   };
 }
@@ -111,6 +117,32 @@ function mergeSnapshots(
     }
   }
 
+  // 3b. Memória granular por lexema/regra: combina contagens máximas e estado mais recente
+  const mergedLexemeMemory: Record<string, LexemeMemoryRecord> = {
+    ...(remote.lexemeMemory ?? {}),
+  };
+  for (const [id, rec] of Object.entries(local.lexemeMemory)) {
+    const prev = mergedLexemeMemory[id];
+    if (!prev) {
+      mergedLexemeMemory[id] = rec;
+    } else {
+      const localIsNewer = (rec.lastSeenAt ?? "") >= (prev.lastSeenAt ?? "");
+      const newer = localIsNewer ? rec : prev;
+      const older = localIsNewer ? prev : rec;
+      mergedLexemeMemory[id] = {
+        ...newer,
+        rightCount: Math.max(prev.rightCount ?? 0, rec.rightCount ?? 0),
+        wrongCount: Math.max(prev.wrongCount ?? 0, rec.wrongCount ?? 0),
+        mastery: localIsNewer
+          ? newer.mastery
+          : Math.max(newer.mastery, older.mastery),
+        halfLifeHours: localIsNewer
+          ? newer.halfLifeHours
+          : Math.max(newer.halfLifeHours, older.halfLifeHours),
+      };
+    }
+  }
+
   // 4. Favoritos: união sem duplicados
   const mergedFavorites = Array.from(
     new Set([...(remote.favorites ?? []), ...local.favorites])
@@ -120,6 +152,7 @@ function mergeSnapshots(
     progress: mergedProgress,
     stats: mergedStats,
     srs: mergedSrs,
+    lexemeMemory: mergedLexemeMemory,
     favorites: mergedFavorites,
   };
 }
@@ -157,6 +190,7 @@ export async function syncUserCloudData(
   safeWriteJson(PROGRESS_KEY, merged.progress);
   safeWriteJson(STATS_KEY, merged.stats);
   safeWriteJson(SRS_KEY, merged.srs);
+  safeWriteJson(LEXEME_MEMORY_KEY, merged.lexemeMemory);
   safeWriteJson(FAVORITES_KEY, merged.favorites);
 
   await setDoc(

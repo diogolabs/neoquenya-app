@@ -30,6 +30,12 @@ import {
   getUserStats,
   UserStats,
 } from "@/lib/gamification";
+import { generatePersonalizedReviewExercises } from "@/lib/exerciseGenerator";
+import {
+  getLexemeMemoryMap,
+  getMemorySummary,
+  MemorySummary,
+} from "@/lib/lexemeMemory";
 
 const PROGRESS_KEY = "neoquenya:progress:v1";
 
@@ -43,11 +49,18 @@ export default function RevisaoPage() {
   });
   const [progress, setProgress] = useState<CourseProgressMap>({});
   const [dueExercises, setDueExercises] = useState<Exercise[]>([]);
+  const [memorySummary, setMemorySummary] = useState<MemorySummary>({
+    totalTracked: 0,
+    mastered: 0,
+    weak: 0,
+    dueForReview: 0,
+  });
   const [activeSession, setActiveSession] = useState<Lesson | null>(null);
 
   const refreshData = useCallback(() => {
     setStats(getUserStats());
     setDueExercises(getDueReviewExercises(LESSONS, 8));
+    setMemorySummary(getMemorySummary());
     try {
       const raw = localStorage.getItem(PROGRESS_KEY);
       setProgress(raw ? JSON.parse(raw) : {});
@@ -70,16 +83,29 @@ export default function RevisaoPage() {
   const journeyTargetCount = getJourneyExerciseCount(levelInfo.level);
 
   const startSrsReview = () => {
-    if (dueExercises.length === 0) return;
+    const memoryMap = getLexemeMemoryMap();
+    const maxUnlockedUnit = unlockedLessons.reduce(
+      (max, l) => Math.max(max, l.unit || 1),
+      1
+    );
+    const dynamicExercises = generatePersonalizedReviewExercises(
+      memoryMap,
+      maxUnlockedUnit,
+      6,
+      Date.now()
+    );
+    const combined = [...dueExercises, ...dynamicExercises].slice(0, 10);
+    if (combined.length === 0) return;
     setActiveSession({
       id: "srs-review",
       unit: 0,
       order: 0,
       title: "Revisão Inteligente (SRS)",
-      description: "Exercícios priorizados com base nos seus erros anteriores.",
+      description:
+        "Exercícios priorizados com base na sua memória granular de palavras e regras.",
       grammarTip: "",
       xpReward: 20,
-      exercises: dueExercises,
+      exercises: combined,
     });
   };
 
@@ -236,6 +262,27 @@ export default function RevisaoPage() {
               </div>
             </div>
           </div>
+
+          {/* Memória Granular do Usuário */}
+          <div className="rounded-xl border border-emerald-100 bg-emerald-50/40 p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="text-xs text-emerald-950">
+              <span className="font-bold">Memória Granular:</span>{" "}
+              <span className="text-slate-600">
+                acompanha individualmente cada palavra e regra gramatical.
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <span className="rounded-full bg-white px-2.5 py-1 text-slate-700 border border-slate-200">
+                {memorySummary.totalTracked} rastreados
+              </span>
+              <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-emerald-800 border border-emerald-200">
+                {memorySummary.mastered} dominados
+              </span>
+              <span className="rounded-full bg-amber-100 px-2.5 py-1 text-amber-800 border border-amber-200">
+                {memorySummary.weak} para reforçar
+              </span>
+            </div>
+          </div>
         </section>
 
         {/* Modo Jornada (Revisão Progressiva) */}
@@ -289,8 +336,10 @@ export default function RevisaoPage() {
                   Revisão Inteligente (SRS)
                 </span>
                 <span className="text-xs font-bold text-slate-600">
-                  {dueExercises.length} pendente
-                  {dueExercises.length === 1 ? "" : "s"}
+                  {dueExercises.length + memorySummary.dueForReview} pendente
+                  {dueExercises.length + memorySummary.dueForReview === 1
+                    ? ""
+                    : "s"}
                 </span>
               </div>
 
@@ -303,7 +352,7 @@ export default function RevisaoPage() {
               </p>
             </div>
 
-            {dueExercises.length > 0 ? (
+            {dueExercises.length > 0 || memorySummary.totalTracked > 0 ? (
               <button
                 type="button"
                 onClick={startSrsReview}

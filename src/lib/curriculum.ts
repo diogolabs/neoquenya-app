@@ -15,6 +15,12 @@ export interface BaseExercise {
   explanation: string;
   /** Palavras em Quenya/Neo-Quenya clicáveis para consulta rápida no dicionário. */
   lookupWords?: string[];
+  /** Identificadores de lexemas praticados neste exercício (para memória granular). */
+  lexemeIds?: string[];
+  /** Identificadores de regras gramaticais praticadas neste exercício. */
+  grammarRules?: string[];
+  /** Indica se o exercício foi gerado dinamicamente para a sessão. */
+  isDynamic?: boolean;
 }
 
 export interface MultipleChoiceExercise extends BaseExercise {

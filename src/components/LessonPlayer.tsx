@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -22,6 +22,8 @@ import {
   recordPracticeSession,
 } from "@/lib/gamification";
 import { notifyDataChanged } from "@/lib/cloudSync";
+import { buildLessonSession } from "@/lib/exerciseGenerator";
+import { getLexemeMemoryMap, recordLexemeAttempt } from "@/lib/lexemeMemory";
 
 const PROGRESS_KEY = "neoquenya:progress:v1";
 
@@ -82,6 +84,24 @@ export default function LessonPlayer({
   const [index, setIndex] = useState(0);
   const [sessionSeed, setSessionSeed] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
+
+  useEffect(() => {
+    if (mode === "lesson") {
+      setSessionSeed(Date.now());
+    }
+  }, [lesson.id, mode]);
+
+  const activeExercises = useMemo(() => {
+    if (mode !== "lesson") {
+      return lesson.exercises;
+    }
+    const seed = sessionSeed > 0 ? sessionSeed : 1;
+    const memoryMap =
+      typeof window !== "undefined" && sessionSeed > 0
+        ? getLexemeMemoryMap()
+        : {};
+    return buildLessonSession(lesson, memoryMap, seed);
+  }, [lesson, mode, sessionSeed]);
   const [combo, setCombo] = useState(0);
   const [finished, setFinished] = useState(false);
   const [completionSummary, setCompletionSummary] = useState<{
@@ -109,7 +129,7 @@ export default function LessonPlayer({
     expectedText: string;
   }>(null);
 
-  const exercise = lesson.exercises[index];
+  const exercise = activeExercises[index];
 
   // Embaralha opções, banco de palavras e colunas de pareamento a cada questão/tentativa
   const shuffledOptions = useMemo(() => {
@@ -228,6 +248,14 @@ export default function LessonPlayer({
       setCombo(0);
     }
     recordExerciseResult(lesson.id, exercise.id, isCorrect);
+    recordLexemeAttempt(
+      {
+        lexemeIds: exercise.lexemeIds,
+        grammarRules: exercise.grammarRules,
+      },
+      isCorrect
+    );
+    notifyDataChanged();
     setChecked({ isCorrect, expectedText });
   };
 
@@ -248,6 +276,14 @@ export default function LessonPlayer({
         setCorrectCount((c) => c + 1);
         setCombo((c) => c + 1);
         recordExerciseResult(lesson.id, ex.id, true);
+        recordLexemeAttempt(
+          {
+            lexemeIds: ex.lexemeIds,
+            grammarRules: ex.grammarRules,
+          },
+          true
+        );
+        notifyDataChanged();
         setChecked({
           isCorrect: true,
           expectedText: ex.pairs
@@ -263,12 +299,12 @@ export default function LessonPlayer({
   };
 
   const handleContinue = () => {
-    if (index + 1 < lesson.exercises.length) {
+    if (index + 1 < activeExercises.length) {
       setIndex((i) => i + 1);
       resetExerciseState();
     } else {
       const accuracy = Math.round(
-        (correctCount / lesson.exercises.length) * 100
+        (correctCount / activeExercises.length) * 100
       );
 
       let isRepeat = false;
@@ -324,7 +360,7 @@ export default function LessonPlayer({
 
   const handleRestart = () => {
     setIndex(0);
-    setSessionSeed((s) => s + 1);
+    setSessionSeed((s) => (mode === "lesson" ? Date.now() : s + 1));
     setCorrectCount(0);
     setCombo(0);
     setFinished(false);
@@ -412,7 +448,7 @@ export default function LessonPlayer({
   }
 
   const progressPct = Math.round(
-    ((index + (checked ? 1 : 0)) / lesson.exercises.length) * 100
+    ((index + (checked ? 1 : 0)) / activeExercises.length) * 100
   );
 
   return (
@@ -444,7 +480,7 @@ export default function LessonPlayer({
           />
         </div>
         <span className="text-xs font-semibold text-slate-500 tabular-nums">
-          {index + 1}/{lesson.exercises.length}
+          {index + 1}/{activeExercises.length}
         </span>
         {combo >= 2 && (
           <span className="rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-bold text-orange-800 border border-orange-200">
@@ -456,9 +492,22 @@ export default function LessonPlayer({
       {/* Card do exercício */}
       <section className="rounded-2xl border border-emerald-900/10 bg-white p-5 sm:p-7 shadow-sm space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 border border-emerald-200">
-            {lesson.title}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 border border-emerald-200">
+              {lesson.title}
+            </span>
+            {mode === "lesson" && (
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold border ${
+                  exercise.isDynamic
+                    ? "bg-indigo-50 text-indigo-800 border-indigo-200"
+                    : "bg-amber-50 text-amber-800 border-amber-200"
+                }`}
+              >
+                {exercise.isDynamic ? "Dinâmico" : "Introdução"}
+              </span>
+            )}
+          </div>
           <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
             <Volume2 className="h-3.5 w-3.5 text-emerald-700" />
             <span>Toque em palavras Quenya para ouvir</span>
@@ -834,7 +883,7 @@ export default function LessonPlayer({
                     : "bg-rose-600 hover:bg-rose-700"
                 }`}
               >
-                {index + 1 < lesson.exercises.length
+                {index + 1 < activeExercises.length
                   ? "Continuar"
                   : "Finalizar lição"}
               </button>
