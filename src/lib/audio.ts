@@ -1,16 +1,31 @@
 export const FINNISH_VOICE_MISSING_EVENT = "quenya-finnish-voice-missing";
 export const PIPER_TTS_STATUS_EVENT = "quenya-piper-tts-status";
-export const PIPER_VOICE_ID = "fi_FI-harri-medium";
-const ONNX_WASM_BASE = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
+export const TTS_VOICE_CHANGE_EVENT = "quenya-tts-voice-change";
+
+export type TtsVoiceProfile = "fi" | "pt-BR";
+
+export const PIPER_VOICES: Record<TtsVoiceProfile, string> = {
+  fi: "fi_FI-harri-medium",
+  "pt-BR": "pt_BR-faber-medium",
+};
+
+export const PIPER_VOICE_ID = PIPER_VOICES.fi;
+
+const TTS_VOICE_STORAGE_KEY = "neoquenya_tts_voice";
+const ONNX_WASM_BASE =
+  "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
 
 export type PiperTtsStatus = {
   state: "downloading" | "synthesizing" | "ready" | "error";
   progress?: number;
   message?: string;
+  voiceProfile?: TtsVoiceProfile;
 };
 
 type PiperTtsModule = typeof import("@mintplex-labs/piper-tts-web");
-type PiperSession = Awaited<ReturnType<PiperTtsModule["TtsSession"]["create"]>>;
+type PiperSession = Awaited<
+  ReturnType<PiperTtsModule["TtsSession"]["create"]>
+>;
 
 let cachedVoices: SpeechSynthesisVoice[] = [];
 let voicesListenerAttached = false;
@@ -20,10 +35,38 @@ let pendingTimer: ReturnType<typeof setTimeout> | null = null;
 
 let piperModulePromise: Promise<PiperTtsModule> | null = null;
 let piperSessionPromise: Promise<PiperSession> | null = null;
+let piperSessionProfile: TtsVoiceProfile | null = null;
 let modelLoadPromise: Promise<void> | null = null;
-let modelReady = false;
+let loadedProfile: TtsVoiceProfile | null = null;
 const audioUrlCache = new Map<string, string>();
 let activeAudio: HTMLAudioElement | null = null;
+
+export function getTtsVoiceProfile(): TtsVoiceProfile {
+  if (typeof window === "undefined") return "fi";
+  try {
+    const saved = window.localStorage.getItem(TTS_VOICE_STORAGE_KEY);
+    return saved === "pt-BR" ? "pt-BR" : "fi";
+  } catch {
+    return "fi";
+  }
+}
+
+export function setTtsVoiceProfile(profile: TtsVoiceProfile): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(TTS_VOICE_STORAGE_KEY, profile);
+  } catch {
+    // Ignora falha de storage em modo privado
+  }
+  stopActiveAudio();
+  piperSessionPromise = null;
+  piperSessionProfile = null;
+  modelLoadPromise = null;
+  loadedProfile = null;
+  window.dispatchEvent(
+    new CustomEvent<TtsVoiceProfile>(TTS_VOICE_CHANGE_EVENT, { detail: profile })
+  );
+}
 
 export function isAudioSupported(): boolean {
   return (
@@ -54,8 +97,6 @@ function ensureVoicesLoaded(): SpeechSynthesisVoice[] {
 
 /**
  * Adapta a ortografia do Quenya (Lição 0 do Atanquesta) para leitura fiel em TTS finlandês.
- * Preserva hiatos (ëa, eä, ëo, ië), vogais longas, consoantes especiais (qu, y, hw, þ/th, ch, ñ, x)
- * e garante que vogais finais com trema (-ë, -ië) não sejam engolidas.
  */
 export function quenyaToFinnishTTS(text: string): string {
   if (!text) return "";
@@ -96,7 +137,59 @@ export function quenyaToFinnishTTS(text: string): string {
     .trim();
 }
 
+/**
+ * Adapta a ortografia do Quenya para leitura fiel em TTS Português do Brasil (PT-BR).
+ */
+export function quenyaToPtBrTTS(text: string): string {
+  if (!text) return "";
+
+  return text
+    .toLowerCase()
+    .replace(/[«»!?,."]/g, "")
+    .replace(/-/g, "")
+    .replace(/[’']/g, "")
+    // Hiatos e tremas
+    .replace(/ië/g, "iê")
+    .replace(/ie/g, "iê")
+    .replace(/ëa|eä/g, "êa")
+    .replace(/ëo/g, "êo")
+    .replace(/ë(?=\s|$)/g, "ê")
+    .replace(/ë/g, "e")
+    .replace(/ï/g, "i")
+    .replace(/ä/g, "a")
+    .replace(/ö/g, "o")
+    // Vogais longas fechadas para PT-BR
+    .replace(/é/g, "ê")
+    .replace(/ó/g, "ô")
+    // Consoantes do Quenya -> equivalentes fonéticos no PT-BR
+    .replace(/qu/g, "ku")
+    .replace(/q/g, "k")
+    .replace(/x/g, "ks")
+    .replace(/ch/g, "rr")
+    .replace(/c/g, "k")
+    .replace(/g(?=[eiêí])/g, "gu")
+    .replace(/hw/g, "ru")
+    .replace(/\bh(?=[aeiouáéíóúâêô])/g, "r")
+    .replace(/w/g, "u")
+    .replace(/y/g, "i")
+    .replace(/þ/g, "s")
+    .replace(/th/g, "s")
+    .replace(/(?<=[aeiouáéíóúâêô])s(?=[aeiouáéíóúâêô])/g, "ss")
+    .replace(/ñ/g, "n")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export const toQuenyaSpeechText = quenyaToFinnishTTS;
+
+function convertQuenyaForProfile(
+  text: string,
+  profile: TtsVoiceProfile
+): string {
+  return profile === "pt-BR"
+    ? quenyaToPtBrTTS(text)
+    : quenyaToFinnishTTS(text);
+}
 
 function isFinnishVoice(voice: SpeechSynthesisVoice): boolean {
   const lang = voice.lang.toLowerCase().replace("_", "-").trim();
@@ -128,6 +221,21 @@ function pickFinnishVoice(
   );
 }
 
+function pickPtBrVoice(
+  voices: SpeechSynthesisVoice[]
+): SpeechSynthesisVoice | null {
+  if (voices.length === 0) return null;
+  const ptVoices = voices.filter((v) => {
+    const lang = v.lang.toLowerCase().replace("_", "-").trim();
+    return lang === "pt-br" || lang.startsWith("pt");
+  });
+  if (ptVoices.length === 0) return null;
+  return (
+    ptVoices.find((v) => v.lang.toLowerCase().replace("_", "-") === "pt-br") ??
+    ptVoices[0]
+  );
+}
+
 export function hasFinnishVoice(): boolean {
   return pickFinnishVoice(ensureVoicesLoaded()) !== null;
 }
@@ -151,41 +259,62 @@ async function getPiperModule(): Promise<PiperTtsModule> {
   return piperModulePromise;
 }
 
-export async function ensurePiperModelLoaded(): Promise<PiperTtsModule> {
+export async function ensurePiperModelLoaded(
+  profile: TtsVoiceProfile = getTtsVoiceProfile()
+): Promise<PiperTtsModule> {
   const tts = await getPiperModule();
-  if (modelReady) {
+  const voiceId = PIPER_VOICES[profile];
+
+  if (loadedProfile === profile && modelLoadPromise) {
+    await modelLoadPromise;
     return tts;
   }
 
-  if (!modelLoadPromise) {
-    modelLoadPromise = (async () => {
-      const storedVoices = await tts.stored();
-      if (!storedVoices.includes(PIPER_VOICE_ID)) {
-        emitPiperStatus({ state: "downloading", progress: 0 });
-        await tts.download(PIPER_VOICE_ID, (p) => {
-          const progress =
-            p.total > 0
-              ? Math.min(100, Math.round((p.loaded / p.total) * 100))
-              : undefined;
-          emitPiperStatus({ state: "downloading", progress });
+  modelLoadPromise = (async () => {
+    const storedVoices = await tts.stored();
+    if (!storedVoices.includes(voiceId)) {
+      emitPiperStatus({
+        state: "downloading",
+        progress: 0,
+        voiceProfile: profile,
+      });
+      await tts.download(voiceId, (p) => {
+        const progress =
+          p.total > 0
+            ? Math.min(100, Math.round((p.loaded / p.total) * 100))
+            : undefined;
+        emitPiperStatus({
+          state: "downloading",
+          progress,
+          voiceProfile: profile,
         });
-        emitPiperStatus({ state: "ready", progress: 100 });
-      }
-      modelReady = true;
-    })().catch((error) => {
-      modelLoadPromise = null;
-      throw error;
-    });
-  }
+      });
+      emitPiperStatus({
+        state: "ready",
+        progress: 100,
+        voiceProfile: profile,
+      });
+    }
+    loadedProfile = profile;
+  })().catch((error) => {
+    modelLoadPromise = null;
+    loadedProfile = null;
+    throw error;
+  });
 
   await modelLoadPromise;
   return tts;
 }
 
-async function getPiperSession(tts: PiperTtsModule): Promise<PiperSession> {
-  if (!piperSessionPromise) {
+async function getPiperSession(
+  tts: PiperTtsModule,
+  profile: TtsVoiceProfile
+): Promise<PiperSession> {
+  const voiceId = PIPER_VOICES[profile];
+  if (!piperSessionPromise || piperSessionProfile !== profile) {
+    piperSessionProfile = profile;
     piperSessionPromise = tts.TtsSession.create({
-      voiceId: PIPER_VOICE_ID,
+      voiceId,
       wasmPaths: {
         onnxWasm: ONNX_WASM_BASE,
         piperData: `${tts.WASM_BASE}.data`,
@@ -193,6 +322,7 @@ async function getPiperSession(tts: PiperTtsModule): Promise<PiperSession> {
       },
     }).catch((error) => {
       piperSessionPromise = null;
+      piperSessionProfile = null;
       throw error;
     });
   }
@@ -221,12 +351,16 @@ async function playAudioUrl(url: string, playbackRate: number): Promise<void> {
   await audio.play();
 }
 
-function speakWithNativeTts(text: string, slow: boolean): void {
+function speakWithNativeTts(
+  text: string,
+  slow: boolean,
+  profile: TtsVoiceProfile
+): void {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-    notifyFinnishVoiceMissing();
+    if (profile === "fi") notifyFinnishVoiceMissing();
     return;
   }
-  const clean = quenyaToFinnishTTS(text);
+  const clean = convertQuenyaForProfile(text, profile);
   if (!clean) return;
 
   const synth = window.speechSynthesis;
@@ -237,9 +371,10 @@ function speakWithNativeTts(text: string, slow: boolean): void {
 
   const runSpeak = () => {
     const voices = ensureVoicesLoaded();
-    const chosen = pickFinnishVoice(voices);
+    const chosen =
+      profile === "pt-BR" ? pickPtBrVoice(voices) : pickFinnishVoice(voices);
     if (!chosen) {
-      notifyFinnishVoiceMissing();
+      if (profile === "fi") notifyFinnishVoiceMissing();
       return;
     }
 
@@ -278,38 +413,42 @@ function speakWithNativeTts(text: string, slow: boolean): void {
 }
 
 async function speakWithPiper(text: string, slow: boolean): Promise<void> {
-  const clean = quenyaToFinnishTTS(text);
+  const profile = getTtsVoiceProfile();
+  const clean = convertQuenyaForProfile(text, profile);
   if (!clean) return;
 
   const playbackRate = slow ? 0.75 : 1.0;
-  const cachedUrl = audioUrlCache.get(clean);
+  const cacheKey = `${profile}:${clean}`;
+  const cachedUrl = audioUrlCache.get(cacheKey);
   if (cachedUrl) {
     await playAudioUrl(cachedUrl, playbackRate);
     return;
   }
 
   try {
-    const tts = await ensurePiperModelLoaded();
-    emitPiperStatus({ state: "synthesizing" });
-    const session = await getPiperSession(tts);
+    const tts = await ensurePiperModelLoaded(profile);
+    emitPiperStatus({ state: "synthesizing", voiceProfile: profile });
+    const session = await getPiperSession(tts, profile);
     const wav = await session.predict(clean);
     const url = URL.createObjectURL(wav);
-    audioUrlCache.set(clean, url);
+    audioUrlCache.set(cacheKey, url);
     await playAudioUrl(url, playbackRate);
   } catch (error) {
     piperSessionPromise = null;
+    piperSessionProfile = null;
     console.error("[PiperTTS]", error);
     emitPiperStatus({
       state: "error",
       message: error instanceof Error ? error.message : String(error),
+      voiceProfile: profile,
     });
-    speakWithNativeTts(text, slow);
+    speakWithNativeTts(text, slow, profile);
   }
 }
 
 /**
  * Toca o arquivo de áudio MP3 se existir; caso contrário, usa Piper TTS (WASM offline)
- * com fallback para a Web Speech API finlandesa.
+ * no perfil selecionado (FI ou PT-BR) com fallback para a Web Speech API.
  */
 export function speakQuenya(
   text: string,

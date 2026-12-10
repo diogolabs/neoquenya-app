@@ -42,6 +42,9 @@ export default function PiperTtsStatusToast() {
   if (!status) return null;
 
   const isEn = locale === "en-GB";
+  const isPtBrVoice = status.voiceProfile === "pt-BR";
+  const voiceLabelPt = isPtBrVoice ? "voz PT-BR" : "voz finlandesa";
+  const voiceLabelEn = isPtBrVoice ? "PT-BR voice" : "Finnish voice";
   const progress = typeof status.progress === "number" ? status.progress : 0;
 
   return (
@@ -67,15 +70,15 @@ export default function PiperTtsStatusToast() {
               {status.state === "downloading" && (
                 <p className="font-medium text-amber-100">
                   {isEn
-                    ? `Downloading Finnish voice (${progress}%) — first use only...`
-                    : `Baixando voz finlandesa (${progress}%) — apenas no primeiro uso...`}
+                    ? `Downloading ${voiceLabelEn} (${progress}%) — first use only...`
+                    : `Baixando ${voiceLabelPt} (${progress}%) — apenas no primeiro uso...`}
                 </p>
               )}
               {status.state === "ready" && (
                 <p className="font-medium text-emerald-200">
                   {isEn
-                    ? "Finnish voice ready and saved in cache"
-                    : "Voz finlandesa pronta e salva em cache"}
+                    ? `${isPtBrVoice ? "PT-BR" : "Finnish"} voice ready and saved in cache`
+                    : `${isPtBrVoice ? "Voz PT-BR" : "Voz finlandesa"} pronta e salva em cache`}
                 </p>
               )}
               {status.state === "error" && (

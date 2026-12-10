@@ -10,6 +10,7 @@ import FinnishVoiceModal from "@/components/FinnishVoiceModal";
 import PiperTtsStatusToast from "@/components/PiperTtsStatusToast";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import LanguageToggle from "@/components/LanguageToggle";
+import TtsVoiceToggle from "@/components/TtsVoiceToggle";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import "./globals.css";
 
@@ -63,7 +64,7 @@ export default function RootLayout({
                 <span className="font-elvish tracking-wide">
                   Neo-Quenya{" "}
                   <span className="font-sans text-[11px] font-semibold uppercase tracking-wider text-amber-200 bg-amber-400/15 px-2 py-0.5 rounded-full border border-amber-300/30">
-                    v2.5
+                    v2.6
                   </span>
                 </span>
               </Link>
@@ -71,6 +72,7 @@ export default function RootLayout({
               <DesktopNav />
 
               <div className="flex md:hidden items-center gap-1.5">
+                <TtsVoiceToggle />
                 <LanguageToggle />
                 <Link
                   href="/gramatica"
