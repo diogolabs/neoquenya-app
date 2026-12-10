@@ -1,6 +1,7 @@
 export const FINNISH_VOICE_MISSING_EVENT = "quenya-finnish-voice-missing";
 export const PIPER_TTS_STATUS_EVENT = "quenya-piper-tts-status";
 export const PIPER_VOICE_ID = "fi_FI-harri-low";
+const ONNX_WASM_BASE = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
 
 export type PiperTtsStatus = {
   state: "downloading" | "synthesizing" | "ready" | "error";
@@ -9,6 +10,7 @@ export type PiperTtsStatus = {
 };
 
 type PiperTtsModule = typeof import("@mintplex-labs/piper-tts-web");
+type PiperSession = Awaited<ReturnType<PiperTtsModule["TtsSession"]["create"]>>;
 
 let cachedVoices: SpeechSynthesisVoice[] = [];
 let voicesListenerAttached = false;
@@ -17,6 +19,7 @@ let activeUtterance: SpeechSynthesisUtterance | null = null;
 let pendingTimer: ReturnType<typeof setTimeout> | null = null;
 
 let piperModulePromise: Promise<PiperTtsModule> | null = null;
+let piperSessionPromise: Promise<PiperSession> | null = null;
 let modelLoadPromise: Promise<void> | null = null;
 let modelReady = false;
 const audioUrlCache = new Map<string, string>();
@@ -180,6 +183,23 @@ export async function ensurePiperModelLoaded(): Promise<PiperTtsModule> {
   return tts;
 }
 
+async function getPiperSession(tts: PiperTtsModule): Promise<PiperSession> {
+  if (!piperSessionPromise) {
+    piperSessionPromise = tts.TtsSession.create({
+      voiceId: PIPER_VOICE_ID,
+      wasmPaths: {
+        onnxWasm: ONNX_WASM_BASE,
+        piperData: `${tts.WASM_BASE}.data`,
+        piperWasm: `${tts.WASM_BASE}.wasm`,
+      },
+    }).catch((error) => {
+      piperSessionPromise = null;
+      throw error;
+    });
+  }
+  return piperSessionPromise;
+}
+
 function stopActiveAudio(): void {
   if (activeAudio) {
     activeAudio.pause();
@@ -272,14 +292,14 @@ async function speakWithPiper(text: string, slow: boolean): Promise<void> {
   try {
     const tts = await ensurePiperModelLoaded();
     emitPiperStatus({ state: "synthesizing" });
-    const wav = await tts.predict({
-      text: clean,
-      voiceId: PIPER_VOICE_ID,
-    });
+    const session = await getPiperSession(tts);
+    const wav = await session.predict(clean);
     const url = URL.createObjectURL(wav);
     audioUrlCache.set(clean, url);
     await playAudioUrl(url, playbackRate);
   } catch (error) {
+    piperSessionPromise = null;
+    console.error("[PiperTTS]", error);
     emitPiperStatus({
       state: "error",
       message: error instanceof Error ? error.message : String(error),
