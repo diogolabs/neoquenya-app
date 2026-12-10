@@ -1,4 +1,14 @@
 export const FINNISH_VOICE_MISSING_EVENT = "quenya-finnish-voice-missing";
+export const PIPER_TTS_STATUS_EVENT = "quenya-piper-tts-status";
+export const PIPER_VOICE_ID = "fi_FI-harri-low";
+
+export type PiperTtsStatus = {
+  state: "downloading" | "synthesizing" | "ready" | "error";
+  progress?: number;
+  message?: string;
+};
+
+type PiperTtsModule = typeof import("@mintplex-labs/piper-tts-web");
 
 let cachedVoices: SpeechSynthesisVoice[] = [];
 let voicesListenerAttached = false;
@@ -6,8 +16,17 @@ let voicesListenerAttached = false;
 let activeUtterance: SpeechSynthesisUtterance | null = null;
 let pendingTimer: ReturnType<typeof setTimeout> | null = null;
 
+let piperModulePromise: Promise<PiperTtsModule> | null = null;
+let modelLoadPromise: Promise<void> | null = null;
+let modelReady = false;
+const audioUrlCache = new Map<string, string>();
+let activeAudio: HTMLAudioElement | null = null;
+
 export function isAudioSupported(): boolean {
-  return typeof window !== "undefined" && "speechSynthesis" in window;
+  return (
+    typeof window !== "undefined" &&
+    ("Audio" in window || "speechSynthesis" in window)
+  );
 }
 
 export function preloadVoices(): SpeechSynthesisVoice[] {
@@ -15,7 +34,7 @@ export function preloadVoices(): SpeechSynthesisVoice[] {
 }
 
 function ensureVoicesLoaded(): SpeechSynthesisVoice[] {
-  if (!isAudioSupported()) return [];
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return [];
   const synth = window.speechSynthesis;
   const current = synth.getVoices();
   if (current.length > 0) {
@@ -100,7 +119,9 @@ function pickFinnishVoice(
   if (fiVoices.length === 0) return null;
   return (
     fiVoices.find((v) => v.lang.toLowerCase().replace("_", "-") === "fi-fi") ??
-    fiVoices.find((v) => v.lang.toLowerCase().replace("_", "-").startsWith("fi")) ??
+    fiVoices.find((v) =>
+      v.lang.toLowerCase().replace("_", "-").startsWith("fi")
+    ) ??
     fiVoices[0]
   );
 }
@@ -114,8 +135,75 @@ function notifyFinnishVoiceMissing(): void {
   window.dispatchEvent(new CustomEvent(FINNISH_VOICE_MISSING_EVENT));
 }
 
-function speakWithTts(text: string, slow: boolean): void {
-  if (!isAudioSupported()) {
+function emitPiperStatus(status: PiperTtsStatus): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(
+    new CustomEvent<PiperTtsStatus>(PIPER_TTS_STATUS_EVENT, { detail: status })
+  );
+}
+
+async function getPiperModule(): Promise<PiperTtsModule> {
+  if (!piperModulePromise) {
+    piperModulePromise = import("@mintplex-labs/piper-tts-web");
+  }
+  return piperModulePromise;
+}
+
+export async function ensurePiperModelLoaded(): Promise<PiperTtsModule> {
+  const tts = await getPiperModule();
+  if (modelReady) {
+    return tts;
+  }
+
+  if (!modelLoadPromise) {
+    modelLoadPromise = (async () => {
+      const storedVoices = await tts.stored();
+      if (!storedVoices.includes(PIPER_VOICE_ID)) {
+        emitPiperStatus({ state: "downloading", progress: 0 });
+        await tts.download(PIPER_VOICE_ID, (p) => {
+          const progress =
+            p.total > 0
+              ? Math.min(100, Math.round((p.loaded / p.total) * 100))
+              : undefined;
+          emitPiperStatus({ state: "downloading", progress });
+        });
+        emitPiperStatus({ state: "ready", progress: 100 });
+      }
+      modelReady = true;
+    })().catch((error) => {
+      modelLoadPromise = null;
+      throw error;
+    });
+  }
+
+  await modelLoadPromise;
+  return tts;
+}
+
+function stopActiveAudio(): void {
+  if (activeAudio) {
+    activeAudio.pause();
+    activeAudio.currentTime = 0;
+    activeAudio = null;
+  }
+}
+
+async function playAudioUrl(url: string, playbackRate: number): Promise<void> {
+  stopActiveAudio();
+  const audio = new Audio(url);
+  audio.playbackRate = playbackRate;
+  activeAudio = audio;
+  audio.onended = () => {
+    if (activeAudio === audio) activeAudio = null;
+  };
+  audio.onerror = () => {
+    if (activeAudio === audio) activeAudio = null;
+  };
+  await audio.play();
+}
+
+function speakWithNativeTts(text: string, slow: boolean): void {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
     notifyFinnishVoiceMissing();
     return;
   }
@@ -170,8 +258,39 @@ function speakWithTts(text: string, slow: boolean): void {
   }
 }
 
+async function speakWithPiper(text: string, slow: boolean): Promise<void> {
+  const clean = quenyaToFinnishTTS(text);
+  if (!clean) return;
+
+  const playbackRate = slow ? 0.72 : 0.96;
+  const cachedUrl = audioUrlCache.get(clean);
+  if (cachedUrl) {
+    await playAudioUrl(cachedUrl, playbackRate);
+    return;
+  }
+
+  try {
+    const tts = await ensurePiperModelLoaded();
+    emitPiperStatus({ state: "synthesizing" });
+    const wav = await tts.predict({
+      text: clean,
+      voiceId: PIPER_VOICE_ID,
+    });
+    const url = URL.createObjectURL(wav);
+    audioUrlCache.set(clean, url);
+    await playAudioUrl(url, playbackRate);
+  } catch (error) {
+    emitPiperStatus({
+      state: "error",
+      message: error instanceof Error ? error.message : String(error),
+    });
+    speakWithNativeTts(text, slow);
+  }
+}
+
 /**
- * Toca o arquivo de áudio MP3 se existir; caso contrário, usa síntese de voz (Web Speech API).
+ * Toca o arquivo de áudio MP3 se existir; caso contrário, usa Piper TTS (WASM offline)
+ * com fallback para a Web Speech API finlandesa.
  */
 export function speakQuenya(
   text: string,
@@ -183,13 +302,11 @@ export function speakQuenya(
   if (typeof window === "undefined") return;
 
   if (audioFile) {
-    const audio = new Audio(audioFile);
-    audio.playbackRate = slow ? 0.75 : 1.0;
-    audio.play().catch(() => {
-      speakWithTts(text, slow);
+    playAudioUrl(audioFile, slow ? 0.75 : 1.0).catch(() => {
+      void speakWithPiper(text, slow);
     });
     return;
   }
 
-  speakWithTts(text, slow);
+  void speakWithPiper(text, slow);
 }

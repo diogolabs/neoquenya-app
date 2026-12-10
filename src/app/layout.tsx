@@ -7,6 +7,7 @@ import { AuthProvider } from "@/components/AuthProvider";
 import AuthButton from "@/components/AuthButton";
 import DesktopNav from "@/components/DesktopNav";
 import FinnishVoiceModal from "@/components/FinnishVoiceModal";
+import PiperTtsStatusToast from "@/components/PiperTtsStatusToast";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import LanguageToggle from "@/components/LanguageToggle";
 import MobileBottomNav from "@/components/MobileBottomNav";
@@ -115,6 +116,7 @@ export default function RootLayout({
             </div>
           </footer>
           <MobileBottomNav />
+          <PiperTtsStatusToast />
           <FinnishVoiceModal />
           <ServiceWorkerRegister />
         </AuthProvider>
