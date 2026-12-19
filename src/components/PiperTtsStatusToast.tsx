@@ -3,7 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { AlertCircle, CheckCircle2, Download, X } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
-import { PIPER_TTS_STATUS_EVENT, type PiperTtsStatus } from "@/lib/audio";
+import {
+  PIPER_TTS_STATUS_EVENT,
+  TTS_VOICE_CHANGE_EVENT,
+  type PiperTtsStatus,
+} from "@/lib/audio";
 
 export default function PiperTtsStatusToast() {
   const { locale } = useLanguage();
@@ -20,7 +24,11 @@ export default function PiperTtsStatusToast() {
 
     const handleStatus = (event: Event) => {
       const detail = (event as CustomEvent<PiperTtsStatus>).detail;
-      if (!detail || detail.state === "synthesizing") return;
+      if (!detail) return;
+      if (detail.state === "synthesizing") {
+        setStatus((prev) => (prev?.state === "error" ? null : prev));
+        return;
+      }
 
       clearHideTimer();
       setStatus(detail);
@@ -32,10 +40,17 @@ export default function PiperTtsStatusToast() {
       }
     };
 
+    const handleVoiceChange = () => {
+      clearHideTimer();
+      setStatus(null);
+    };
+
     window.addEventListener(PIPER_TTS_STATUS_EVENT, handleStatus);
+    window.addEventListener(TTS_VOICE_CHANGE_EVENT, handleVoiceChange);
     return () => {
       clearHideTimer();
       window.removeEventListener(PIPER_TTS_STATUS_EVENT, handleStatus);
+      window.removeEventListener(TTS_VOICE_CHANGE_EVENT, handleVoiceChange);
     };
   }, []);
 
