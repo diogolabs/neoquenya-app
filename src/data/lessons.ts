@@ -2,7 +2,17 @@ import { CourseProgressMap, Lesson, Unit } from "@/lib/curriculum";
 import {
   BLOCK_1_REVIEW_EXERCISES,
   BLOCK_2_REVIEW_EXERCISES,
+  BLOCK_3_REVIEW_EXERCISES,
 } from "@/data/reviewBank";
+
+export interface CourseBlock {
+  id: number;
+  title: string;
+  subtitle: string;
+  unitIds: number[];
+  lessonIds: string[];
+  reviewLessonId: string;
+}
 
 export const UNITS: Unit[] = [
   {
@@ -151,6 +161,81 @@ export const UNITS: Unit[] = [
           "cen- → cenuva (verá) / cenuvan (eu verei)",
           "tul- → tuluva (virá) / tuluval (você virá)",
           "linda- → linduva (cantará)",
+        ],
+      },
+    ],
+  },
+  {
+    id: 7,
+    title: "Unidade 7 — Casos Complementares e Preposições",
+    subtitle: "Dativo (-n/-en), Possessivo (-va/-wa), Instrumental (-nen) e preposições",
+    grammarNotes: [
+      {
+        heading: "Dativo (-n / -en) e Possessivo (-va / -wa)",
+        body: "O dativo indica o destinatário ou objeto indireto («para / a»). O possessivo (-va após vogal, -wa após consoante) indica posse física ou característica.",
+        examples: [
+          "meldo (amigo) → meldon (para o amigo)",
+          "atar (pai) → ataren (para o pai)",
+          "alda (árvore) → aldava (pertencente à árvore)",
+        ],
+      },
+      {
+        heading: "Instrumental (-nen) e Preposições",
+        body: "O instrumental indica o meio ou instrumento («com / por meio de»). Preposições como «or» (acima), «nu» (sob), «ara» (ao lado), «et» (para fora de) e «ú» (sem) complementam o espaço.",
+        examples: [
+          "cirma → cirmanen (com a faca)",
+          "macil → macilenen (com a espada)",
+          "or i alda — acima da árvore / et i coallo — para fora da casa",
+        ],
+      },
+    ],
+  },
+  {
+    id: 8,
+    title: "Unidade 8 — Dual, Partitivo, Numerais e Comparação",
+    subtitle: "Pares (-u/-t), grupos (-li/-eli), contagem 1–10 e comparativos (lá, an-)",
+    grammarNotes: [
+      {
+        heading: "Dual (-u / -t) e Plural Partitivo (-li)",
+        body: "O dual indica exatamente dois itens: -u para pares naturais em consoante (hen → hendu) e -t/-et para pares gerais. O partitivo (-li/-eli) significa «alguns / um grupo de».",
+        examples: [
+          "hen (tema hend-) → hendu (o par de olhos)",
+          "cirya → ciryat (dois navios)",
+          "alda → aldali (algumas árvores)",
+        ],
+      },
+      {
+        heading: "Numerais e Comparação",
+        body: "Cardinais essenciais: min (1), atta (2), neldë (3), canta (4), lempë (5), enquë (6), otso (7), tolto (8), nertë (9), quain (10). Para comparar, usa-se «lá» (mais que) e para intensificar, o prefixo «an- / ana-».",
+        examples: [
+          "minya (primeiro), attëa (segundo), neldëa (terceiro)",
+          "alta lá i alda — maior que a árvore",
+          "ancalima — brilhantíssimo",
+        ],
+      },
+    ],
+  },
+  {
+    id: 9,
+    title: "Unidade 9 — Negação, Perguntas, Imperativo e Possessivos",
+    subtitle: "Negação (lá/vá), interrogativos, imperativo (á/áva) e sufixos possessivos/plurais",
+    grammarNotes: [
+      {
+        heading: "Negação, Perguntas e Imperativo",
+        body: "Use «lá» para negação factual e «vá/áva» para recusa ou ordem negativa. Perguntas sim/não começam com «ma»; perguntas abertas usam man (quem), mana (o quê), massë (onde) e manen (como). O imperativo usa «á» + aoristo.",
+        examples: [
+          "Ma cénal i elen? — Você vê a estrela?",
+          "á matë! — coma! / áva matë! — não coma!",
+          "Manen nályë? — Como vai você?",
+        ],
+      },
+      {
+        heading: "Sufixos Possessivos e Pronomes Plurais",
+        body: "Posse é anexada diretamente ao substantivo (-nya meu, -lya seu, -rya dele/dela, -lma nosso excl., -nta deles). Os mesmos plurais aparecem nos verbos (-lvë incl., -lmë excl., -ldë vocês, -ntë eles).",
+        examples: [
+          "coanya (minha casa) / parmalya (seu livro)",
+          "cénalmë i elen — nós (excl.) estamos vendo a estrela",
+          "lindantë — eles estão cantando",
         ],
       },
     ],
@@ -1083,11 +1168,500 @@ export const LESSONS: Lesson[] = [
     description:
       "Desafio obrigatório final do Bloco 2 com questões inéditas de pronomes, adjetivos, casos espaciais, passado e futuro.",
     grammarTip:
-      "Conclua esta revisão para completar todos os blocos atuais e liberar o bônus de XP do Modo Jornada!",
+      "Conclua esta revisão para desbloquear o Bloco 3 (Intermediário) e ampliar o bônus de XP do Modo Jornada!",
     xpReward: 50,
     exercises: BLOCK_2_REVIEW_EXERCISES,
   },
+  // ==================== BLOCO 3 — INTERMEDIÁRIO (UNIDADES 7–9) ====================
+  {
+    id: "licao-11-dativo-possessivo",
+    unit: 7,
+    order: 11,
+    title: "Dativo e Possessivo (-n / -va)",
+    description:
+      "Aprenda o destinatário com o dativo (-n/-en) e a posse física com o caso possessivo (-va/-wa).",
+    grammarTip:
+      "Após vogal use -n (dativo) e -va (possessivo). Após consoante use -en (dativo) e -wa (possessivo).",
+    xpReward: 35,
+    exercises: [
+      {
+        id: "l11-ex1",
+        type: "multiple-choice",
+        prompt: "Qual é o significado de «meldon» (dativo de meldo)?",
+        options: ["para o amigo", "do amigo", "no amigo", "com o amigo"],
+        correctIndex: 0,
+        explanation: "O dativo (-n após vogal) indica destinatário: «meldon» = «para o amigo».",
+      },
+      {
+        id: "l11-ex2",
+        type: "fill-blank",
+        prompt: "Complete com o dativo correto («para o pai»):",
+        sentenceBefore: "i",
+        sentenceAfter: "",
+        options: ["ataren", "ataro", "atarva", "atarnen"],
+        correctIndex: 0,
+        explanation: "Como «atar» termina em consoante, recebe -en: «ataren».",
+      },
+      {
+        id: "l11-ex3",
+        type: "multiple-choice",
+        prompt: "Como se diz «pertencente à árvore» (possessivo de alda)?",
+        options: ["aldava", "aldan", "aldao", "aldallo"],
+        correctIndex: 0,
+        explanation: "O caso possessivo (-va) expressa posse física: «aldava».",
+      },
+      {
+        id: "l11-ex4",
+        type: "word-bank",
+        prompt: "Monte em Quenya: «o livro do senhor» (usando possessivo)",
+        bank: ["i", "heruva", "parma", "herun", "herullo"],
+        answerTokens: ["i", "heruva", "parma"],
+        explanation: "«Heruva» = «pertencente ao senhor»; «i heruva parma».",
+      },
+      {
+        id: "l11-ex5",
+        type: "listening",
+        prompt: "Ouça a forma no dativo e escolha o significado:",
+        audioText: "ammen",
+        mode: "choice",
+        options: ["da mãe", "para a mãe", "na mãe", "com a mãe"],
+        correctIndex: 1,
+        explanation: "«Ammë» + dativo «-n» = «ammën» («para a mãe»).",
+      },
+      {
+        id: "l11-ex6",
+        type: "typing",
+        prompt: "Traduza para o Quenya: «para o filho» (yondo + dativo)",
+        acceptedAnswers: ["yondon"],
+        placeholder: "Ex.: yondo...",
+        explanation: "Após vogal, o dativo adiciona -n: «yondon».",
+      },
+    ],
+  },
+  {
+    id: "licao-12-instrumental-preposicoes",
+    unit: 7,
+    order: 12,
+    title: "Instrumental e Preposições (-nen)",
+    description:
+      "Expresse o meio ou instrumento (-nen/-enen) e domine as preposições espaciais básicas.",
+    grammarTip:
+      "Use -nen/-enen para instrumentos («com a espada»). Use «as» para companhia («com o amigo»).",
+    xpReward: 35,
+    exercises: [
+      {
+        id: "l12-ex1",
+        type: "multiple-choice",
+        prompt: "Qual é o significado de «cirmanen»?",
+        options: ["da faca", "para a faca", "com a faca", "na faca"],
+        correctIndex: 2,
+        explanation: "O instrumental (-nen) indica meio ou ferramenta: «com a faca».",
+      },
+      {
+        id: "l12-ex2",
+        type: "matching",
+        prompt: "Relacione as preposições do Quenya:",
+        pairs: [
+          { quenya: "or", pt: "acima de / sobre" },
+          { quenya: "nu", pt: "sob / debaixo de" },
+          { quenya: "ara", pt: "ao lado de" },
+          { quenya: "et", pt: "para fora de" },
+        ],
+        explanation: "Preposições espaciais essenciais documentadas no Eldamo.",
+      },
+      {
+        id: "l12-ex3",
+        type: "fill-blank",
+        prompt: "Complete com o instrumental de «macil» (espada):",
+        sentenceBefore: "i",
+        sentenceAfter: "",
+        options: ["macilenen", "macilo", "macilen", "macilwa"],
+        correctIndex: 0,
+        explanation: "Após consoante, o instrumental adiciona -enen: «macilenen».",
+      },
+      {
+        id: "l12-ex4",
+        type: "word-bank",
+        prompt: "Monte em Quenya: «sob a árvore»",
+        bank: ["nu", "i", "alda", "or", "aldallo"],
+        answerTokens: ["nu", "i", "alda"],
+        explanation: "«Nu» (sob) + «i alda» (a árvore).",
+      },
+      {
+        id: "l12-ex5",
+        type: "listening",
+        prompt: "Ouça a expressão e escolha o significado:",
+        audioText: "or i orontë",
+        mode: "choice",
+        options: ["sob a montanha", "acima da montanha", "ao lado da montanha", "sem a montanha"],
+        correctIndex: 1,
+        explanation: "«Or» = «acima de / sobre»; «orontë» = «montanha».",
+      },
+      {
+        id: "l12-ex6",
+        type: "typing",
+        prompt: "Traduza para o Quenya: «para fora da casa» (et + ablativo)",
+        acceptedAnswers: ["et i coallo", "et coallo"],
+        placeholder: "Ex.: et i ...",
+        explanation: "«Et» rege o ablativo (-llo): «et i coallo».",
+      },
+    ],
+  },
+  {
+    id: "licao-13-dual-partitivo",
+    unit: 8,
+    order: 13,
+    title: "Dual e Plural Partitivo (-u / -t / -li)",
+    description:
+      "Distinga pares naturais/gerais (dual) e grupos indefinidos («alguns / vários»).",
+    grammarTip:
+      "Dual: -u em pares naturais consonantais (hendu), -t após vogal (ciryat). Partitivo: -li / -eli (aldali).",
+    xpReward: 40,
+    exercises: [
+      {
+        id: "l13-ex1",
+        type: "multiple-choice",
+        prompt: "O que significa «hendu»?",
+        options: ["um olho", "o par de olhos", "muitos olhos", "para o olho"],
+        correctIndex: 1,
+        explanation: "«Hen» (tema hend-) forma o dual natural com -u: «hendu».",
+      },
+      {
+        id: "l13-ex2",
+        type: "fill-blank",
+        prompt: "Complete com o dual («dois navios»):",
+        sentenceBefore: "i",
+        sentenceAfter: "",
+        options: ["ciryat", "ciryar", "ciryali", "ciryanna"],
+        correctIndex: 0,
+        explanation: "O dual geral após vogal recebe -t: «ciryat».",
+      },
+      {
+        id: "l13-ex3",
+        type: "multiple-choice",
+        prompt: "Qual forma indica «algumas estrelas» (plural partitivo de elen)?",
+        options: ["eleni", "eleneli", "elenet", "eleno"],
+        correctIndex: 1,
+        explanation: "Após consoante, o partitivo recebe -eli: «eleneli».",
+      },
+      {
+        id: "l13-ex4",
+        type: "matching",
+        prompt: "Conecte cada número ao significado correto:",
+        pairs: [
+          { quenya: "alda", pt: "árvore (singular)" },
+          { quenya: "aldat", pt: "duas árvores (dual)" },
+          { quenya: "aldar", pt: "árvores (plural)" },
+          { quenya: "aldali", pt: "algumas árvores (partitivo)" },
+        ],
+        explanation: "As quatro formas de número em Neo-Quenya.",
+      },
+      {
+        id: "l13-ex5",
+        type: "listening",
+        prompt: "Ouça e escolha o significado:",
+        audioText: "mát",
+        mode: "choice",
+        options: ["o par de mãos", "uma mão", "algumas mãos", "da mão"],
+        correctIndex: 0,
+        explanation: "«Má» (mão) forma o dual «mát» (o par de mãos).",
+      },
+      {
+        id: "l13-ex6",
+        type: "typing",
+        prompt: "Traduza para o Quenya: «algumas árvores» (partitivo)",
+        acceptedAnswers: ["aldali"],
+        placeholder: "Ex.: alda...",
+        explanation: "Após vogal, o partitivo adiciona -li: «aldali».",
+      },
+    ],
+  },
+  {
+    id: "licao-14-numerais-comparacao",
+    unit: 8,
+    order: 14,
+    title: "Numerais e Comparação (lá / an-)",
+    description:
+      "Conte de 1 a 10, conheça os ordinais e forme comparativos e superlativos.",
+    grammarTip:
+      "Use «lá» após o adjetivo para comparar («alta lá i alda» = maior que a árvore). O prefixo «an-» intensifica.",
+    xpReward: 40,
+    exercises: [
+      {
+        id: "l14-ex1",
+        type: "matching",
+        prompt: "Relacione os numerais de 1 a 4:",
+        pairs: [
+          { quenya: "min", pt: "um" },
+          { quenya: "atta", pt: "dois" },
+          { quenya: "neldë", pt: "três" },
+          { quenya: "canta", pt: "quatro" },
+        ],
+        explanation: "Cardinais fundamentais confirmados no Eldamo.",
+      },
+      {
+        id: "l14-ex2",
+        type: "multiple-choice",
+        prompt: "O que significa «minya»?",
+        options: ["dez", "primeiro", "segundo", "quinto"],
+        correctIndex: 1,
+        explanation: "«Minya» é o ordinal de «min» (um) → «primeiro».",
+      },
+      {
+        id: "l14-ex3",
+        type: "word-bank",
+        prompt: "Monte em Quenya: «maior que a árvore»",
+        bank: ["alta", "lá", "i", "alda", "or"],
+        answerTokens: ["alta", "lá", "i", "alda"],
+        explanation: "«Lá» significa «além de / mais que» em comparações.",
+      },
+      {
+        id: "l14-ex4",
+        type: "fill-blank",
+        prompt: "Complete com o numeral «dez»:",
+        sentenceBefore: "",
+        sentenceAfter: "eleni",
+        options: ["quain", "otso", "nertë", "lempë"],
+        correctIndex: 0,
+        explanation: "«Quain» (ou «cainen») significa «dez».",
+      },
+      {
+        id: "l14-ex5",
+        type: "listening",
+        prompt: "Ouça a forma intensiva e escolha o significado:",
+        audioText: "ancalima",
+        mode: "choice",
+        options: ["pouco brilhante", "brilhantíssimo", "escuro", "grande"],
+        correctIndex: 1,
+        explanation: "O prefixo intensivo «an-» transforma «calima» em «ancalima».",
+      },
+      {
+        id: "l14-ex6",
+        type: "typing",
+        prompt: "Traduza para o Quenya: «três»",
+        acceptedAnswers: ["neldë", "nelde"],
+        placeholder: "Ex.: nelde",
+        explanation: "«Neldë» significa «três» (ordinal: neldëa).",
+      },
+    ],
+  },
+  {
+    id: "licao-15-negacao-perguntas-imperativo",
+    unit: 9,
+    order: 15,
+    title: "Negação, Perguntas e Imperativo",
+    description:
+      "Forme perguntas com ma/man/massë, negue ações com lá/vá e dê ordens com á/áva.",
+    grammarTip:
+      "«Ma» inicia perguntas sim/não. «Á» + aoristo forma o imperativo; «áva» + aoristo proíbe.",
+    xpReward: 45,
+    exercises: [
+      {
+        id: "l15-ex1",
+        type: "matching",
+        prompt: "Conecte os interrogativos em Quenya:",
+        pairs: [
+          { quenya: "man", pt: "quem" },
+          { quenya: "mana", pt: "o quê" },
+          { quenya: "massë", pt: "onde" },
+          { quenya: "manen", pt: "como" },
+        ],
+        explanation: "Palavras interrogativas essenciais para formular perguntas.",
+      },
+      {
+        id: "l15-ex2",
+        type: "multiple-choice",
+        prompt: "Qual frase significa «Você vê a estrela?»",
+        options: [
+          "Ma cénal i elen?",
+          "Á cenë i elen!",
+          "Lá cénan i elen.",
+          "Man céna i elen?",
+        ],
+        correctIndex: 0,
+        explanation: "«Ma» introduz perguntas de sim ou não.",
+      },
+      {
+        id: "l15-ex3",
+        type: "word-bank",
+        prompt: "Monte em Quenya: «não coma!» (imperativo negativo)",
+        bank: ["áva", "matë", "á", "lá", "máta"],
+        answerTokens: ["áva", "matë"],
+        explanation: "«Áva» + aoristo expressa proibição: «áva matë!».",
+      },
+      {
+        id: "l15-ex4",
+        type: "fill-blank",
+        prompt: "Complete com a negação factual («eu não vejo»):",
+        sentenceBefore: "",
+        sentenceAfter: "cénan",
+        options: ["lá", "á", "ma", "or"],
+        correctIndex: 0,
+        explanation: "«Lá» expressa negação factual («não»).",
+      },
+      {
+        id: "l15-ex5",
+        type: "listening",
+        prompt: "Ouça a ordem e escolha o significado:",
+        audioText: "á tulë",
+        mode: "choice",
+        options: ["venha!", "não venha!", "onde você está?", "eu vim"],
+        correctIndex: 0,
+        explanation: "«Á» + aoristo («tulë») forma o imperativo afirmativo: «venha!».",
+      },
+      {
+        id: "l15-ex6",
+        type: "typing",
+        prompt: "Traduza para o Quenya: «quem?»",
+        acceptedAnswers: ["man"],
+        placeholder: "Digite em Quenya...",
+        explanation: "«Man» significa «quem».",
+      },
+    ],
+  },
+  {
+    id: "licao-16-possessivos-pronomes-plurais",
+    unit: 9,
+    order: 16,
+    title: "Possessivos e Pronomes Plurais",
+    description:
+      "Use sufixos possessivos (-nya, -lya, -rya) e sujeitos verbais plurais (-lvë, -lmë, -ldë, -ntë).",
+    grammarTip:
+      "Em substantivos: -nya (meu), -lya (seu), -rya (dele/dela), -lma (nosso excl.), -nta (deles). Em verbos: -lvë (nós incl.), -lmë (nós excl.), -ldë (vocês), -ntë (eles).",
+    xpReward: 45,
+    exercises: [
+      {
+        id: "l16-ex1",
+        type: "matching",
+        prompt: "Relacione os sufixos possessivos com «coa» (casa):",
+        pairs: [
+          { quenya: "coanya", pt: "minha casa" },
+          { quenya: "coalya", pt: "sua casa" },
+          { quenya: "coarya", pt: "a casa dele(a)" },
+          { quenya: "coanta", pt: "a casa deles(as)" },
+        ],
+        explanation: "Sufixos possessivos anexados diretamente ao substantivo.",
+      },
+      {
+        id: "l16-ex2",
+        type: "multiple-choice",
+        prompt: "O que significa «cénantë i elen»?",
+        options: [
+          "eu vejo a estrela",
+          "vocês veem a estrela",
+          "eles estão vendo a estrela",
+          "nós vemos a estrela",
+        ],
+        correctIndex: 2,
+        explanation: "O sufixo «-ntë» indica 3ª pessoa do plural («eles/elas»).",
+      },
+      {
+        id: "l16-ex3",
+        type: "fill-blank",
+        prompt: "Complete com «nós (excl.) estamos cantando»:",
+        sentenceBefore: "",
+        sentenceAfter: "i lindë",
+        options: ["líndalmë", "líndal", "líndan", "líndantë"],
+        correctIndex: 0,
+        explanation: "O sufixo «-lmë» representa 1ª pessoa plural exclusiva.",
+      },
+      {
+        id: "l16-ex4",
+        type: "word-bank",
+        prompt: "Monte em Quenya: «vocês estão vindo para a casa»",
+        bank: ["túlaldë", "i", "coanna", "túlan", "coassë"],
+        answerTokens: ["túlaldë", "i", "coanna"],
+        explanation: "«Túlaldë» (-ldë = vocês) + «i coanna».",
+      },
+      {
+        id: "l16-ex5",
+        type: "listening",
+        prompt: "Ouça e escolha o significado:",
+        audioText: "parmalya",
+        mode: "choice",
+        options: ["meu livro", "seu livro", "o livro dele", "nosso livro"],
+        correctIndex: 1,
+        explanation: "«Parma» + «-lya» = «parmalya» («seu livro»).",
+      },
+      {
+        id: "l16-ex6",
+        type: "typing",
+        prompt: "Traduza para o Quenya: «minha casa»",
+        acceptedAnswers: ["coanya"],
+        placeholder: "Ex.: coa...",
+        explanation: "«Coa» (casa) + «-nya» (meu) = «coanya».",
+      },
+    ],
+  },
+  {
+    id: "revisao-bloco-3",
+    unit: 9,
+    order: 16,
+    isBlockReview: true,
+    title: "Revisão do Bloco 3 (Lições 11 a 16)",
+    description:
+      "Desafio obrigatório final do Bloco 3 com questões inéditas de dativo, possessivo, instrumental, dual, partitivo, numerais, negação, perguntas e pronomes plurais.",
+    grammarTip:
+      "Conclua esta revisão para finalizar o nível Intermediário e liberar o bônus máximo (+40 XP) no Modo Jornada!",
+    xpReward: 60,
+    exercises: BLOCK_3_REVIEW_EXERCISES,
+  },
 ];
+
+export const COURSE_BLOCKS: CourseBlock[] = [
+  {
+    id: 1,
+    title: "Bloco 1 — Fundamentos",
+    subtitle: "Saudações, plurais, genitivo, alativo e verbos no presente",
+    unitIds: [1, 2, 3, 4],
+    lessonIds: [
+      "licao-1-saudacoes",
+      "licao-2-substantivos-artigo",
+      "licao-3-plurais",
+      "licao-4-casos-basicos",
+      "licao-5-verbos-presente",
+      "revisao-bloco-1",
+    ],
+    reviewLessonId: "revisao-bloco-1",
+  },
+  {
+    id: 2,
+    title: "Bloco 2 — Cotidiano e Tempos",
+    subtitle: "Pronomes, adjetivos, casos espaciais, passado e futuro",
+    unitIds: [4, 5, 6],
+    lessonIds: [
+      "licao-6-pronomes-frases",
+      "licao-7-adjetivos",
+      "licao-8-casos-espaciais",
+      "licao-9-passado",
+      "licao-10-futuro",
+      "revisao-bloco-2",
+    ],
+    reviewLessonId: "revisao-bloco-2",
+  },
+  {
+    id: 3,
+    title: "Bloco 3 — Intermediário",
+    subtitle: "Dativo, instrumental, dual, numerais, negação e possessivos",
+    unitIds: [7, 8, 9],
+    lessonIds: [
+      "licao-11-dativo-possessivo",
+      "licao-12-instrumental-preposicoes",
+      "licao-13-dual-partitivo",
+      "licao-14-numerais-comparacao",
+      "licao-15-negacao-perguntas-imperativo",
+      "licao-16-possessivos-pronomes-plurais",
+      "revisao-bloco-3",
+    ],
+    reviewLessonId: "revisao-bloco-3",
+  },
+];
+
+export function getCompletedBlocksCount(progress: CourseProgressMap): number {
+  return COURSE_BLOCKS.filter((block) =>
+    Boolean(progress[block.reviewLessonId]?.completed)
+  ).length;
+}
 
 export function getLessonById(id: string): Lesson | undefined {
   return LESSONS.find((l) => l.id === id);

@@ -10,7 +10,11 @@ export type SemanticTag =
   | "animal"
   | "time"
   | "text"
-  | "song";
+  | "song"
+  | "body"
+  | "family"
+  | "weapon"
+  | "abstract";
 
 export interface CourseNoun {
   id: string;
@@ -21,6 +25,31 @@ export interface CourseNoun {
   ptPl: string;
   ptGender: "m" | "f";
   tags: SemanticTag[];
+  naturalPair?: boolean;
+}
+
+export interface CoursePreposition {
+  id: string;
+  quenya: string;
+  pt: string;
+  governsCase?: "nominative" | "genitive" | "ablative";
+  note: string;
+}
+
+export interface CourseNumeral {
+  id: string;
+  value: number;
+  cardinal: string;
+  ordinal?: string;
+  ptCard: string;
+  ptOrd?: string;
+}
+
+export interface CourseInterrogative {
+  id: string;
+  quenya: string;
+  pt: string;
+  note: string;
 }
 
 export interface CourseAdjective {
@@ -119,6 +148,49 @@ export const COURSE_NOUNS: CourseNoun[] = [
   { id: "lex:camba", word: "camba", unit: 5, ptSg: "mão", ptPl: "mãos", ptGender: "f", tags: ["object"] },
   { id: "lex:sambe", word: "sambë", unit: 5, ptSg: "quarto", ptPl: "quartos", ptGender: "m", tags: ["place"] },
   { id: "lex:tarwa", word: "tarwa", unit: 5, ptSg: "jardim", ptPl: "jardins", ptGender: "m", tags: ["place", "nature"] },
+
+  // Unidade 7, 8 & 9 (Bloco 3 — validados no Eldamo)
+  { id: "lex:atar", word: "atar", unit: 7, ptSg: "pai", ptPl: "pais", ptGender: "m", tags: ["person", "family"] },
+  { id: "lex:amme", word: "ammë", unit: 7, ptSg: "mãe", ptPl: "mães", ptGender: "f", tags: ["person", "family"] },
+  { id: "lex:yondo", word: "yondo", unit: 7, ptSg: "filho", ptPl: "filhos", ptGender: "m", tags: ["person", "family"] },
+  { id: "lex:selde", word: "seldë", unit: 7, ptSg: "filha", ptPl: "filhas", ptGender: "f", tags: ["person", "family"] },
+  { id: "lex:heru", word: "heru", unit: 7, ptSg: "senhor", ptPl: "senhores", ptGender: "m", tags: ["person"] },
+  { id: "lex:cirma", word: "cirma", unit: 7, ptSg: "faca", ptPl: "facas", ptGender: "f", tags: ["object", "weapon"] },
+  { id: "lex:hen", word: "hen", stem: "hend", unit: 8, ptSg: "olho", ptPl: "olhos", ptGender: "m", tags: ["body"], naturalPair: true },
+  { id: "lex:ma-hand", word: "má", stem: "má", unit: 8, ptSg: "mão", ptPl: "mãos", ptGender: "f", tags: ["body"], naturalPair: true },
+  { id: "lex:oma", word: "óma", unit: 8, ptSg: "voz", ptPl: "vozes", ptGender: "f", tags: ["body", "song", "abstract"] },
+  { id: "lex:ohta", word: "ohta", unit: 9, ptSg: "guerra", ptPl: "guerras", ptGender: "f", tags: ["abstract"] },
+  { id: "lex:sive", word: "sívë", unit: 9, ptSg: "paz", ptPl: "pazes", ptGender: "f", tags: ["abstract"] },
+];
+
+export const COURSE_PREPOSITIONS: CoursePreposition[] = [
+  { id: "prep:or", quenya: "or", pt: "acima de / sobre", governsCase: "nominative", note: "Indica posição superior." },
+  { id: "prep:nu", quenya: "nu", pt: "sob / debaixo de", governsCase: "nominative", note: "Indica posição inferior." },
+  { id: "prep:ara", quenya: "ara", pt: "ao lado de / junto a", governsCase: "nominative", note: "Indica proximidade lateral." },
+  { id: "prep:et", quenya: "et", pt: "para fora de", governsCase: "ablative", note: "Frequentemente acompanha o caso ablativo (-llo)." },
+  { id: "prep:as", quenya: "as", pt: "com (em companhia de)", governsCase: "nominative", note: "Equivalente comitativo (companhia, diferente de -nen)." },
+  { id: "prep:u", quenya: "ú", pt: "sem", governsCase: "genitive", note: "No Eldamo, pode reger o genitivo." },
+];
+
+export const COURSE_NUMERALS: CourseNumeral[] = [
+  { id: "num:1", value: 1, cardinal: "min", ordinal: "minya", ptCard: "um", ptOrd: "primeiro" },
+  { id: "num:2", value: 2, cardinal: "atta", ordinal: "attëa", ptCard: "dois", ptOrd: "segundo" },
+  { id: "num:3", value: 3, cardinal: "neldë", ordinal: "neldëa", ptCard: "três", ptOrd: "terceiro" },
+  { id: "num:4", value: 4, cardinal: "canta", ordinal: "cantëa", ptCard: "quatro", ptOrd: "quarto" },
+  { id: "num:5", value: 5, cardinal: "lempë", ptCard: "cinco" },
+  { id: "num:6", value: 6, cardinal: "enquë", ptCard: "seis" },
+  { id: "num:7", value: 7, cardinal: "otso", ptCard: "sete" },
+  { id: "num:8", value: 8, cardinal: "tolto", ptCard: "oito" },
+  { id: "num:9", value: 9, cardinal: "nertë", ptCard: "nove" },
+  { id: "num:10", value: 10, cardinal: "quain", ptCard: "dez" },
+];
+
+export const COURSE_INTERROGATIVES: CourseInterrogative[] = [
+  { id: "int:ma", quenya: "ma", pt: "partícula de pergunta sim/não", note: "Posiciona-se no início da frase interrogativa." },
+  { id: "int:man", quenya: "man", pt: "quem", note: "Pergunta sobre pessoas." },
+  { id: "int:mana", quenya: "mana", pt: "o quê / qual", note: "Pergunta sobre coisas ou definições." },
+  { id: "int:masse", quenya: "massë", pt: "onde", note: "Equivale a 'em que lugar'." },
+  { id: "int:manen", quenya: "manen", pt: "como", note: "Pergunta sobre modo ou estado (ex.: Manen nályë?)." },
 ];
 
 export const COURSE_ADJECTIVES: CourseAdjective[] = [
@@ -517,4 +589,42 @@ export function ptNounWithAdjSg(noun: CourseNoun, adj: CourseAdjective): string 
 export function ptNounWithAdjPl(noun: CourseNoun, adj: CourseAdjective): string {
   const art = noun.ptGender === "f" ? "as" : "os";
   return `${art} ${noun.ptPl} ${ptAdjPl(adj, noun)}`;
+}
+
+export function ptComSg(noun: CourseNoun): string {
+  return `com ${ptDefSg(noun)}`;
+}
+
+export function ptPosseSg(noun: CourseNoun): string {
+  return `pertencente a ${ptDefSg(noun)}`;
+}
+
+export function ptDual(noun: CourseNoun): string {
+  if (noun.naturalPair) {
+    return `o par de ${noun.ptPl}`;
+  }
+  return `${noun.ptGender === "f" ? "duas" : "dois"} ${noun.ptPl}`;
+}
+
+export function ptPartitivo(noun: CourseNoun): string {
+  return `${noun.ptGender === "f" ? "algumas" : "alguns"} ${noun.ptPl}`;
+}
+
+export function ptPossessivoPessoa(
+  noun: CourseNoun,
+  person: "1sg" | "2sg" | "3sg" | "1pl-excl" | "3pl"
+): string {
+  const f = noun.ptGender === "f";
+  switch (person) {
+    case "1sg":
+      return `${f ? "minha" : "meu"} ${noun.ptSg}`;
+    case "2sg":
+      return `${f ? "sua" : "seu"} ${noun.ptSg}`;
+    case "3sg":
+      return `${f ? "a" : "o"} ${noun.ptSg} dele(a)`;
+    case "1pl-excl":
+      return `${f ? "nossa" : "nosso"} ${noun.ptSg}`;
+    case "3pl":
+      return `${f ? "a" : "o"} ${noun.ptSg} deles(as)`;
+  }
 }

@@ -1,6 +1,22 @@
-export type NominalCase = "nominative" | "genitive" | "allative" | "locative" | "ablative";
+export type NominalCase =
+  | "nominative"
+  | "genitive"
+  | "allative"
+  | "locative"
+  | "ablative"
+  | "dative"
+  | "possessive"
+  | "instrumental";
 export type VerbTense = "aorist" | "present" | "past" | "future";
-export type VerbSubject = "1sg" | "2sg" | "3sg";
+export type VerbSubject =
+  | "1sg"
+  | "2sg"
+  | "3sg"
+  | "1pl-incl"
+  | "1pl-excl"
+  | "2pl"
+  | "3pl";
+export type PossessivePerson = "1sg" | "2sg" | "3sg" | "1pl-excl" | "3pl";
 
 export interface MorphVerbSpec {
   word: string;
@@ -84,6 +100,79 @@ export function inflectAblative(word: string, stem?: string): string {
   return base + "ello";
 }
 
+/** Caso Dativo (-n / -en): objeto indireto ("para / a"). */
+export function inflectDative(word: string, stem?: string): string {
+  const base = stem && stem.trim() ? stem.trim() : word.trim();
+  if (VOWEL_END_RE.test(base)) {
+    return base + "n";
+  }
+  return base + "en";
+}
+
+/** Caso Possessivo / Adjetival (-va / -wa): posse física ou característica. */
+export function inflectPossessive(word: string, stem?: string): string {
+  const base = stem && stem.trim() ? stem.trim() : word.trim();
+  if (VOWEL_END_RE.test(base)) {
+    return base + "va";
+  }
+  return base + "wa";
+}
+
+/** Caso Instrumental (-nen / -enen): meio ou instrumento ("com / por meio de"). */
+export function inflectInstrumental(word: string, stem?: string): string {
+  const base = stem && stem.trim() ? stem.trim() : word.trim();
+  if (VOWEL_END_RE.test(base)) {
+    return base + "nen";
+  }
+  return base + "enen";
+}
+
+/** Dual (-u para pares naturais em consoante, -t/-et para demais pares). */
+export function inflectDual(
+  word: string,
+  stem?: string,
+  naturalPair = false
+): string {
+  const base = stem && stem.trim() ? stem.trim() : word.trim();
+  if (naturalPair && !VOWEL_END_RE.test(base)) {
+    return base + "u";
+  }
+  if (/[td]$/i.test(base)) {
+    return base + "u";
+  }
+  if (VOWEL_END_RE.test(base)) {
+    return base + "t";
+  }
+  return base + "et";
+}
+
+/** Plural Partitivo (-li / -eli): "alguns / um grupo de". */
+export function inflectPartitivePlural(word: string, stem?: string): string {
+  const base = stem && stem.trim() ? stem.trim() : word.trim();
+  if (VOWEL_END_RE.test(base)) {
+    return base + "li";
+  }
+  return base + "eli";
+}
+
+/** Sufixo possessivo anexado ao substantivo (-nya, -lya, -rya, -lma, -nta). */
+export function inflectPossessiveSuffix(
+  word: string,
+  person: PossessivePerson,
+  stem?: string
+): string {
+  const base = stem && stem.trim() ? stem.trim() : word.trim();
+  const suffixMap: Record<PossessivePerson, string> = {
+    "1sg": "nya",
+    "2sg": "lya",
+    "3sg": "rya",
+    "1pl-excl": "lma",
+    "3pl": "nta",
+  };
+  const link = VOWEL_END_RE.test(base) ? "" : "e";
+  return base + link + suffixMap[person];
+}
+
 export function inflectNounCase(
   word: string,
   targetCase: NominalCase,
@@ -100,6 +189,12 @@ export function inflectNounCase(
       return inflectLocative(word, stem);
     case "ablative":
       return inflectAblative(word, stem);
+    case "dative":
+      return inflectDative(word, stem);
+    case "possessive":
+      return inflectPossessive(word, stem);
+    case "instrumental":
+      return inflectInstrumental(word, stem);
   }
 }
 
@@ -115,6 +210,25 @@ export function pluralizeAdjective(adj: string): string {
   return trimmed + "i";
 }
 
+function getSubjectSuffix(subject: VerbSubject): string {
+  switch (subject) {
+    case "1sg":
+      return "n";
+    case "2sg":
+      return "l";
+    case "1pl-incl":
+      return "lvë";
+    case "1pl-excl":
+      return "lmë";
+    case "2pl":
+      return "ldë";
+    case "3pl":
+      return "ntë";
+    default:
+      return "";
+  }
+}
+
 /**
  * Conjugação verbal simplificada e regular para Neo-Quenya (tempos do curso).
  */
@@ -123,7 +237,7 @@ export function conjugateVerb(
   tense: VerbTense,
   subject: VerbSubject = "3sg"
 ): string {
-  const suffix = subject === "1sg" ? "n" : subject === "2sg" ? "l" : "";
+  const suffix = getSubjectSuffix(subject);
   const cleanStem = verb.stem.replace(/-$/, "");
 
   if (tense === "aorist") {
@@ -171,6 +285,15 @@ export function conjugateVerb(
   return futureBase + suffix;
 }
 
+/** Imperativo afirmativo (á + aoristo) ou negativo (áva + aoristo). */
+export function buildImperative(
+  verb: MorphVerbSpec,
+  negative = false
+): string {
+  const aorist = conjugateVerb(verb, "aorist", "3sg");
+  return `${negative ? "áva" : "á"} ${aorist}`;
+}
+
 /** Gera distratores plausíveis para plural de substantivos. */
 export function getPluralDistractors(word: string, stem?: string): string[] {
   const correct = pluralizeNoun(word, stem);
@@ -187,7 +310,7 @@ export function getPluralDistractors(word: string, stem?: string): string[] {
   );
 }
 
-/** Gera distratores plausíveis para casos nominais (confusão entre -o, -nna, -ssë, -llo). */
+/** Gera distratores plausíveis para casos nominais. */
 export function getCaseDistractors(
   word: string,
   targetCase: Exclude<NominalCase, "nominative">,
@@ -199,11 +322,48 @@ export function getCaseDistractors(
     "allative",
     "locative",
     "ablative",
+    "dative",
+    "possessive",
+    "instrumental",
   ];
   const candidates = allCases
     .filter((c) => c !== targetCase)
     .map((c) => inflectNounCase(word, c, stem));
   candidates.push(pluralizeNoun(word, stem));
+  return Array.from(new Set(candidates)).filter((c) => c !== correct);
+}
+
+/** Gera distratores plausíveis para dual e plural partitivo. */
+export function getDualPartitiveDistractors(
+  word: string,
+  correct: string,
+  stem?: string,
+  naturalPair = false
+): string[] {
+  const candidates = [
+    pluralizeNoun(word, stem),
+    inflectDual(word, stem, naturalPair),
+    inflectPartitivePlural(word, stem),
+    inflectGenitive(word, stem),
+    inflectDative(word, stem),
+  ];
+  return Array.from(new Set(candidates)).filter(
+    (c) => c !== correct && c !== word
+  );
+}
+
+/** Gera distratores plausíveis para sufixos possessivos (-nya, -lya, -rya, -lma, -nta). */
+export function getPossessiveDistractors(
+  word: string,
+  targetPerson: PossessivePerson,
+  stem?: string
+): string[] {
+  const correct = inflectPossessiveSuffix(word, targetPerson, stem);
+  const persons: PossessivePerson[] = ["1sg", "2sg", "3sg", "1pl-excl", "3pl"];
+  const candidates = persons
+    .filter((p) => p !== targetPerson)
+    .map((p) => inflectPossessiveSuffix(word, p, stem));
+  candidates.push(inflectPossessive(word, stem));
   return Array.from(new Set(candidates)).filter((c) => c !== correct);
 }
 

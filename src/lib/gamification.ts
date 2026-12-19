@@ -284,9 +284,16 @@ export function computeAchievements(params: {
     {
       id: "estudante-dedicado",
       title: "Estudante Dedicado",
-      description: "Conclua todas as 6 lições do curso.",
+      description: "Conclua pelo menos 6 lições do curso.",
       icon: "📚",
       unlocked: completedLessons.length >= 6,
+    },
+    {
+      id: "mestre-bloco-3",
+      title: "Guardião Intermediário",
+      description: "Conclua a Revisão do Bloco 3 (Unidades 7 a 9).",
+      icon: "⚔️",
+      unlocked: Boolean(params.progress["revisao-bloco-3"]?.completed),
     },
     {
       id: "colecionador",
@@ -327,6 +334,8 @@ const LEVELS: { level: number; title: string; minXp: number }[] = [
   { level: 4, title: "Guardião do Léxico", minXp: 220 },
   { level: 5, title: "Sábio de Tirion", minXp: 350 },
   { level: 6, title: "Mestre de Valinor", minXp: 520 },
+  { level: 7, title: "Erudito de Eldamar", minXp: 720 },
+  { level: 8, title: "Guardião de Valinor", minXp: 950 },
 ];
 
 export function getLevelInfo(totalXp: number): LevelInfo {

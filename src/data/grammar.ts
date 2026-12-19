@@ -352,6 +352,141 @@ export const GRAMMAR_GROUPS: GrammarUnitGroup[] = [
     ],
   },
   {
+    id: "unidade-7",
+    unitNumber: 7,
+    badge: "Unidade 7",
+    title: "Casos Complementares e Preposições",
+    subtitle:
+      "Dativo (-n/-en), Possessivo (-va/-wa), Instrumental (-nen/-enen) e preposições espaciais.",
+    lessons: [
+      {
+        id: "licao-11-dativo-possessivo",
+        label: "Lição 11: Dativo e Possessivo (-n / -va)",
+      },
+      {
+        id: "licao-12-instrumental-preposicoes",
+        label: "Lição 12: Instrumental e Preposições (-nen)",
+      },
+    ],
+    sections: [
+      {
+        id: "u7-dativo-possessivo",
+        title: "Dativo (-n/-en) e Possessivo (-va/-wa)",
+        summary:
+          "Completam o sistema de posse e destinatário iniciado pelo Genitivo (-o).",
+        points: [
+          "Dativo: -n após vogal (meldon, 'para o amigo') e -en após consoante (ataren, 'para o pai').",
+          "Possessivo / Adjetival: -va após vogal (aldava, 'pertencente à árvore') e -wa após consoante (aranwa).",
+        ],
+        examples: [
+          { quenya: "i meldon", pt: "para o amigo" },
+          { quenya: "i heruva parma", pt: "o livro pertencente ao senhor" },
+        ],
+      },
+      {
+        id: "u7-instrumental-preposicoes",
+        title: "Instrumental (-nen) e Preposições",
+        summary:
+          "O instrumental indica meio/ferramenta; preposições situam objetos no espaço ou indicam companhia.",
+        points: [
+          "Instrumental: -nen após vogal (cirmanen, 'com a faca') e -enen após consoante (macilenen, 'com a espada').",
+          "Preposições: or (acima de), nu (sob), ara (ao lado de), et (para fora de + ablativo), as (com, companhia), ú (sem + genitivo).",
+        ],
+        examples: [
+          { quenya: "nu i alda", pt: "sob a árvore" },
+          { quenya: "et i coallo", pt: "para fora da casa" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "unidade-8",
+    unitNumber: 8,
+    badge: "Unidade 8",
+    title: "Dual, Partitivo, Numerais e Comparação",
+    subtitle:
+      "Formas de número avançadas (dual e partitivo), contagem 1–10 e comparação com lá / an-.",
+    lessons: [
+      {
+        id: "licao-13-dual-partitivo",
+        label: "Lição 13: Dual e Plural Partitivo (-u / -t / -li)",
+      },
+      {
+        id: "licao-14-numerais-comparacao",
+        label: "Lição 14: Numerais e Comparação (lá / an-)",
+      },
+    ],
+    sections: [
+      {
+        id: "u8-dual-partitivo",
+        title: "Dual (-u/-t) e Plural Partitivo (-li/-eli)",
+        summary:
+          "Além de singular e plural, o Quenya marca pares exatos (dual) e grupos indefinidos (partitivo).",
+        points: [
+          "Dual natural (-u): pares em consoante como hen (tema hend-) → hendu ('o par de olhos').",
+          "Dual geral (-t/-et): dois itens quaisquer, ex.: ciryat ('dois navios'), mát ('o par de mãos').",
+          "Partitivo (-li após vogal, -eli após consoante): indica 'alguns / um grupo de', ex.: aldali, eleneli.",
+        ],
+      },
+      {
+        id: "u8-numerais-comparacao",
+        title: "Numerais e Comparativos",
+        summary:
+          "Contagem de 1 a 10, ordinais básicos e formação de comparativos e intensivos.",
+        points: [
+          "Cardinais: 1 min, 2 atta, 3 neldë, 4 canta, 5 lempë, 6 enquë, 7 otso, 8 tolto, 9 nertë, 10 quain.",
+          "Ordinais: 1º minya, 2º attëa / tatya, 3º neldëa, 4º cantëa.",
+          "Comparativo: lá ('além de, mais que'), ex.: alta lá i alda. Intensivo: prefixo an-/ana-, ex.: ancalima.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "unidade-9",
+    unitNumber: 9,
+    badge: "Unidade 9",
+    title: "Negação, Perguntas, Imperativo e Possessivos",
+    subtitle:
+      "Frases negativas, interrogativas, ordens e sufixos possessivos/verbais plurais.",
+    lessons: [
+      {
+        id: "licao-15-negacao-perguntas-imperativo",
+        label: "Lição 15: Negação, Perguntas e Imperativo",
+      },
+      {
+        id: "licao-16-possessivos-pronomes-plurais",
+        label: "Lição 16: Possessivos e Pronomes Plurais",
+      },
+    ],
+    sections: [
+      {
+        id: "u9-negacao-perguntas-imperativo",
+        title: "Negação (lá/vá), Perguntas e Imperativo (á/áva)",
+        summary:
+          "Estruturas essenciais para interação real em Neo-Quenya.",
+        points: [
+          "Negação factual: lá ('não'). Proibição / imperativo negativo: áva + aoristo (áva matë!, 'não coma!').",
+          "Perguntas sim/não começam com ma (Ma cénal i elen?). Interrogativos: man (quem), mana (o quê), massë (onde), manen (como).",
+          "Imperativo afirmativo: á + aoristo (á tulë!, 'venha!').",
+        ],
+      },
+      {
+        id: "u9-possessivos-plurais",
+        title: "Sufixos Possessivos e Sujeitos Verbais Plurais",
+        summary:
+          "Anexe a posse diretamente ao substantivo e conjugue verbos no plural.",
+        points: [
+          "Possessivos nos substantivos: -nya (meu), -lya (seu), -rya (dele/dela), -lma (nosso excl.), -nta (deles).",
+          "Sujeitos verbais plurais: -lvë (nós incl.), -lmë (nós excl.), -ldë (vocês), -ntë (eles).",
+        ],
+        examples: [
+          { quenya: "coanya / parmalya", pt: "minha casa / seu livro" },
+          { quenya: "cénalmë i elen", pt: "nós (excl.) estamos vendo a estrela" },
+        ],
+      },
+    ],
+  },
+  {
     id: "avancado-tabelas",
     unitNumber: null,
     badge: "Referência Avançada",

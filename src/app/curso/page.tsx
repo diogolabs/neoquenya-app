@@ -20,7 +20,7 @@ import { CourseProgressMap, Unit } from "@/lib/curriculum";
 import AuthGate from "@/components/AuthGate";
 import { useAuth } from "@/components/AuthProvider";
 import ShareProgressCardModal from "@/components/ShareProgressCardModal";
-import { LESSONS, UNITS } from "@/data/lessons";
+import { COURSE_BLOCKS, LESSONS, UNITS } from "@/data/lessons";
 import {
   getDueReviewExercises,
   getLevelInfo,
@@ -43,18 +43,31 @@ export default function CursoPage() {
   const [dueCount, setDueCount] = useState(0);
   const [activeUnitNotes, setActiveUnitNotes] = useState<Unit | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
+  const [activeBlockId, setActiveBlockId] = useState<number>(1);
 
   useEffect(() => {
+    let loadedProgress: CourseProgressMap = {};
     try {
       const raw = localStorage.getItem(PROGRESS_KEY);
       if (raw) {
-        setProgress(JSON.parse(raw));
+        loadedProgress = JSON.parse(raw);
+        setProgress(loadedProgress);
       }
     } catch {
       // Ignora erro de localStorage
     }
     setStats(getUserStats());
     setDueCount(getDueReviewExercises(LESSONS, 20).length);
+
+    // Seleciona automaticamente o bloco com a próxima lição pendente do usuário
+    const firstIncompleteBlock = COURSE_BLOCKS.find((block) =>
+      block.lessonIds.some((id) => !loadedProgress[id]?.completed)
+    );
+    setActiveBlockId(
+      firstIncompleteBlock
+        ? firstIncompleteBlock.id
+        : COURSE_BLOCKS[COURSE_BLOCKS.length - 1].id
+    );
   }, []);
 
   const totalXp = Math.max(
@@ -181,11 +194,95 @@ export default function CursoPage() {
 
       </section>
 
-      {/* Trilha de Unidades */}
+      {/* Seções por Bloco (estilo Duolingo Sections) */}
+      <section className="rounded-2xl border border-emerald-900/10 bg-white p-4 sm:p-5 shadow-sm space-y-3">
+        <div className="flex items-center justify-between">
+          <p className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+            Seções do Curso
+          </p>
+          <span className="text-xs font-semibold text-slate-500">
+            {COURSE_BLOCKS.length} blocos · {UNITS.length} unidades
+          </span>
+        </div>
+
+        <div className="grid gap-2.5 sm:grid-cols-3">
+          {COURSE_BLOCKS.map((block, blockIdx) => {
+            const doneInBlock = block.lessonIds.filter(
+              (id) => progress[id]?.completed
+            ).length;
+            const totalInBlock = block.lessonIds.length;
+            const blockDone = doneInBlock === totalInBlock;
+            const prevBlock = COURSE_BLOCKS[blockIdx - 1];
+            const blockUnlocked =
+              blockIdx === 0 ||
+              Boolean(prevBlock && progress[prevBlock.reviewLessonId]?.completed);
+            const selected = activeBlockId === block.id;
+            const pct = Math.round((doneInBlock / Math.max(1, totalInBlock)) * 100);
+
+            return (
+              <button
+                key={block.id}
+                type="button"
+                onClick={() => setActiveBlockId(block.id)}
+                className={`text-left rounded-xl border p-3.5 transition space-y-2 ${
+                  selected
+                    ? "border-emerald-700 bg-emerald-50/70 ring-2 ring-emerald-600/20"
+                    : blockDone
+                    ? "border-emerald-200 bg-emerald-50/30 hover:border-emerald-300"
+                    : "border-slate-200 bg-slate-50/60 hover:border-slate-300"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
+                    {blockDone ? (
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                    ) : !blockUnlocked ? (
+                      <Lock className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                    ) : (
+                      <Sparkles className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+                    )}
+                    <span>{block.title}</span>
+                  </span>
+                </div>
+                <p className="text-[11px] leading-snug text-slate-600">
+                  {block.subtitle}
+                </p>
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+                    <span>
+                      {doneInBlock}/{totalInBlock} lições
+                    </span>
+                    <span>{pct}%</span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80">
+                    <div
+                      className={`h-full rounded-full transition-all ${
+                        blockDone ? "bg-emerald-600" : "bg-amber-500"
+                      }`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Trilha de Unidades do Bloco Selecionado */}
       <div className="space-y-8">
-        {UNITS.map((unit) => {
-          const unitLessons = LESSONS.filter((l) => l.unit === unit.id);
-          return (
+        {(() => {
+          const activeBlock =
+            COURSE_BLOCKS.find((b) => b.id === activeBlockId) ?? COURSE_BLOCKS[0];
+          const activeLessonSet = new Set(activeBlock.lessonIds);
+          return UNITS.filter((unit) =>
+            activeBlock.unitIds.includes(unit.id)
+          ).map((unit) => {
+            const unitLessons = LESSONS.filter(
+              (l) => l.unit === unit.id && activeLessonSet.has(l.id)
+            );
+            if (unitLessons.length === 0) return null;
+            return (
             <section
               key={unit.id}
               className="rounded-2xl border border-emerald-900/10 bg-white p-5 sm:p-6 shadow-sm space-y-5"
@@ -322,7 +419,8 @@ export default function CursoPage() {
               </div>
             </section>
           );
-        })}
+          });
+        })()}
       </div>
 
       {/* Modal de Notas Gramaticais da Unidade */}

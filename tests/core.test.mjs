@@ -136,3 +136,69 @@ test("memória granular atualiza domínio, streak e probabilidade de lembrança"
   assert.ok(Math.abs(p0 - 1) < 1e-6);
   assert.ok(Math.abs(pLater - 0.5) < 1e-6);
 });
+
+test("motor morfológico suporta casos complementares, dual, partitivo, possessivos, plurais verbais e imperativo", async () => {
+  const morph = await import("../src/lib/morphology.ts");
+
+  assert.equal(morph.inflectDative("meldo"), "meldon");
+  assert.equal(morph.inflectDative("atar"), "ataren");
+  assert.equal(morph.inflectPossessive("alda"), "aldava");
+  assert.equal(morph.inflectPossessive("aran"), "aranwa");
+  assert.equal(morph.inflectInstrumental("cirma"), "cirmanen");
+  assert.equal(morph.inflectInstrumental("macil"), "macilenen");
+
+  assert.equal(morph.inflectDual("hen", "hend", true), "hendu");
+  assert.equal(morph.inflectDual("cirya"), "ciryat");
+  assert.equal(morph.inflectDual("má"), "mát");
+  assert.equal(morph.inflectPartitivePlural("alda"), "aldali");
+  assert.equal(morph.inflectPartitivePlural("elen"), "eleneli");
+
+  assert.equal(morph.inflectPossessiveSuffix("coa", "1sg"), "coanya");
+  assert.equal(morph.inflectPossessiveSuffix("parma", "2sg"), "parmalya");
+  assert.equal(morph.inflectPossessiveSuffix("elen", "1sg"), "elenenya");
+  assert.equal(
+    morph.conjugateVerb(
+      { word: "cen-", stem: "cen", type: "primary" },
+      "present",
+      "1pl-excl"
+    ),
+    "cénalmë"
+  );
+  assert.equal(
+    morph.conjugateVerb(
+      { word: "linda-", stem: "linda", type: "a-stem" },
+      "present",
+      "3pl"
+    ),
+    "líndantë"
+  );
+  assert.equal(
+    morph.buildImperative({ word: "tul-", stem: "tul", type: "primary" }),
+    "á tulë"
+  );
+  assert.equal(
+    morph.buildImperative({ word: "mat-", stem: "mat", type: "primary" }, true),
+    "áva matë"
+  );
+});
+
+test("currículo do Bloco 3 tem 9 unidades, 3 blocos e IDs únicos em LESSONS", () => {
+  const lessonsSrc = fs.readFileSync(
+    path.join(ROOT, "src", "data", "lessons.ts"),
+    "utf8"
+  );
+  assert.ok(lessonsSrc.includes("licao-11-dativo-possessivo"));
+  assert.ok(lessonsSrc.includes("licao-12-instrumental-preposicoes"));
+  assert.ok(lessonsSrc.includes("licao-13-dual-partitivo"));
+  assert.ok(lessonsSrc.includes("licao-14-numerais-comparacao"));
+  assert.ok(lessonsSrc.includes("licao-15-negacao-perguntas-imperativo"));
+  assert.ok(lessonsSrc.includes("licao-16-possessivos-pronomes-plurais"));
+  assert.ok(lessonsSrc.includes("revisao-bloco-3"));
+  assert.ok(lessonsSrc.includes("export const COURSE_BLOCKS"));
+
+  const lessonIds = [
+    ...lessonsSrc.matchAll(/\n\s{4}id:\s*"([^"]+)",\n\s{4}unit:\s*\d+/g),
+  ].map((m) => m[1]);
+  assert.equal(lessonIds.length, 19, "16 lições + 3 revisões de bloco = 19");
+  assert.equal(new Set(lessonIds).size, lessonIds.length, "IDs devem ser únicos");
+});

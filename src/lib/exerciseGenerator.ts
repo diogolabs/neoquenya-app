@@ -1,33 +1,51 @@
 import {
   COURSE_ADJECTIVES,
   COURSE_GREETINGS,
+  COURSE_INTERROGATIVES,
   COURSE_NOUNS,
+  COURSE_NUMERALS,
+  COURSE_PREPOSITIONS,
   COURSE_VERBS,
   CourseAdjective,
   CourseNoun,
   CourseVerb,
   ptAdjPl,
+  ptComSg,
   ptDefPl,
   ptDefSg,
   ptDeSg,
+  ptDual,
   ptEmSg,
   ptNounWithAdjPl,
   ptNounWithAdjSg,
   ptParaSg,
+  ptPartitivo,
+  ptPosseSg,
+  ptPossessivoPessoa,
 } from "@/data/courseVocab";
 import { Exercise, Lesson } from "@/lib/curriculum";
 import { LexemeMemoryRecord } from "@/lib/lexemeMemory";
 import {
+  buildImperative,
   conjugateVerb,
   getCaseDistractors,
+  getDualPartitiveDistractors,
   getPluralDistractors,
+  getPossessiveDistractors,
   getVerbDistractors,
   inflectAblative,
   inflectAllative,
+  inflectDative,
+  inflectDual,
   inflectGenitive,
+  inflectInstrumental,
   inflectLocative,
+  inflectPartitivePlural,
+  inflectPossessive,
+  inflectPossessiveSuffix,
   pluralizeAdjective,
   pluralizeNoun,
+  PossessivePerson,
   VerbSubject,
   VerbTense,
 } from "@/lib/morphology";
@@ -682,6 +700,407 @@ function buildAdjectiveExercise(
   };
 }
 
+function buildComplementaryCaseExercise(
+  idx: number,
+  targetCase: "dative" | "possessive" | "instrumental",
+  maxUnit: number,
+  memoryMap: Record<string, LexemeMemoryRecord>,
+  rng: () => number
+): Exercise {
+  const pool = COURSE_NOUNS.filter((n) => n.unit <= maxUnit);
+  const noun = pickAdaptiveItem(pool, memoryMap, rng);
+  const form =
+    targetCase === "dative"
+      ? inflectDative(noun.word, noun.stem)
+      : targetCase === "possessive"
+      ? inflectPossessive(noun.word, noun.stem)
+      : inflectInstrumental(noun.word, noun.stem);
+  const ptLabel =
+    targetCase === "dative"
+      ? ptParaSg(noun)
+      : targetCase === "possessive"
+      ? ptPosseSg(noun)
+      : ptComSg(noun);
+  const caseName =
+    targetCase === "dative"
+      ? "dativo (-n/-en)"
+      : targetCase === "possessive"
+      ? "possessivo (-va/-wa)"
+      : "instrumental (-nen/-enen)";
+  const ruleId = `rule:case-${targetCase}`;
+  const distractors = getCaseDistractors(noun.word, targetCase, noun.stem);
+
+  if (idx % 3 === 1) {
+    return {
+      id: `dyn-ccase-type-${idx}-${targetCase}-${noun.id}`,
+      type: "typing",
+      prompt: `Flexione «${noun.word}» no caso ${caseName} («${ptLabel}»):`,
+      acceptedAnswers: [form, `i ${form}`],
+      placeholder: "Digite em Quenya...",
+      explanation: `No ${caseName}, «${noun.word}» torna-se «${form}» (${ptLabel}).`,
+      lookupWords: [noun.word],
+      lexemeIds: [noun.id],
+      grammarRules: [ruleId],
+      isDynamic: true,
+    };
+  }
+
+  if (idx % 3 === 2) {
+    const { options, correctIndex } = buildChoiceOptions(
+      ptLabel,
+      [ptDeSg(noun), ptEmSg(noun), ptDefPl(noun), ptComSg(noun), ptParaSg(noun)],
+      rng
+    );
+    return {
+      id: `dyn-ccase-listen-${idx}-${targetCase}-${noun.id}`,
+      type: "listening",
+      mode: "choice",
+      prompt: `Ouça a forma no caso ${caseName} e escolha o significado:`,
+      audioText: form,
+      options,
+      correctIndex,
+      explanation: `«${form}» é o ${caseName} de «${noun.word}» (${ptLabel}).`,
+      lookupWords: [noun.word],
+      lexemeIds: [noun.id],
+      grammarRules: [ruleId],
+      isDynamic: true,
+    };
+  }
+
+  const { options, correctIndex } = buildChoiceOptions(form, distractors, rng);
+  return {
+    id: `dyn-ccase-fb-${idx}-${targetCase}-${noun.id}`,
+    type: "fill-blank",
+    prompt: `Complete com o caso ${caseName} («${ptLabel}»):`,
+    sentenceBefore: "i",
+    sentenceAfter: "",
+    options,
+    correctIndex,
+    explanation: `«${noun.word}» no ${caseName} é «${form}».`,
+    lookupWords: [noun.word],
+    lexemeIds: [noun.id],
+    grammarRules: [ruleId],
+    isDynamic: true,
+  };
+}
+
+function buildPrepositionExercise(
+  idx: number,
+  maxUnit: number,
+  memoryMap: Record<string, LexemeMemoryRecord>,
+  rng: () => number
+): Exercise {
+  if (idx % 2 === 0) {
+    const pairs = shuffleWithRng(COURSE_PREPOSITIONS, rng).slice(0, 4);
+    return {
+      id: `dyn-prep-match-${idx}`,
+      type: "matching",
+      prompt: "Relacione as preposições do Quenya:",
+      pairs: pairs.map((p) => ({ quenya: p.quenya, pt: p.pt })),
+      explanation: "Preposições espaciais e de companhia validadas no Eldamo.",
+      lookupWords: pairs.map((p) => p.quenya),
+      lexemeIds: pairs.map((p) => p.id),
+      grammarRules: ["rule:prepositions"],
+      isDynamic: true,
+    };
+  }
+
+  const prep = pickAdaptiveItem(COURSE_PREPOSITIONS, memoryMap, rng);
+  const nounPool = COURSE_NOUNS.filter(
+    (n) => n.unit <= maxUnit && n.tags.includes("place")
+  );
+  const noun = pickAdaptiveItem(
+    nounPool.length > 0 ? nounPool : COURSE_NOUNS,
+    memoryMap,
+    rng
+  );
+  const nounForm =
+    prep.governsCase === "ablative"
+      ? inflectAblative(noun.word, noun.stem)
+      : prep.governsCase === "genitive"
+      ? inflectGenitive(noun.word, noun.stem)
+      : noun.word;
+  const answerTokens = [prep.quenya, "i", nounForm];
+  const distractors = COURSE_PREPOSITIONS.filter((p) => p.id !== prep.id)
+    .slice(0, 2)
+    .map((p) => p.quenya);
+
+  return {
+    id: `dyn-prep-wb-${idx}-${prep.id}-${noun.id}`,
+    type: "word-bank",
+    prompt: `Monte em Quenya: «${prep.pt} ${ptDefSg(noun)}»`,
+    bank: shuffleWithRng([...answerTokens, ...distractors], rng),
+    answerTokens,
+    explanation: `«${prep.quenya}» significa «${prep.pt}». ${prep.note}`,
+    lookupWords: [prep.quenya, noun.word],
+    lexemeIds: [prep.id, noun.id],
+    grammarRules: ["rule:prepositions"],
+    isDynamic: true,
+  };
+}
+
+function buildDualPartitiveExercise(
+  idx: number,
+  maxUnit: number,
+  memoryMap: Record<string, LexemeMemoryRecord>,
+  rng: () => number
+): Exercise {
+  const isDual = idx % 2 === 0;
+  const pool = COURSE_NOUNS.filter((n) => n.unit <= maxUnit);
+  const noun = pickAdaptiveItem(pool, memoryMap, rng);
+  const form = isDual
+    ? inflectDual(noun.word, noun.stem, Boolean(noun.naturalPair))
+    : inflectPartitivePlural(noun.word, noun.stem);
+  const ptLabel = isDual ? ptDual(noun) : ptPartitivo(noun);
+  const ruleId = isDual ? "rule:dual" : "rule:partitive";
+  const distractors = getDualPartitiveDistractors(
+    noun.word,
+    form,
+    noun.stem,
+    Boolean(noun.naturalPair)
+  );
+
+  if (idx % 4 === 3) {
+    return {
+      id: `dyn-dp-type-${idx}-${noun.id}`,
+      type: "typing",
+      prompt: `Traduza para Quenya («${ptLabel}» — ${isDual ? "dual" : "partitivo"}):`,
+      acceptedAnswers: [form, `i ${form}`],
+      placeholder: "Digite em Quenya...",
+      explanation: `«${form}» é a forma ${isDual ? "dual (-u/-t)" : "partitiva (-li/-eli)"} de «${noun.word}».`,
+      lookupWords: [noun.word],
+      lexemeIds: [noun.id],
+      grammarRules: [ruleId],
+      isDynamic: true,
+    };
+  }
+
+  const { options, correctIndex } = buildChoiceOptions(form, distractors, rng);
+  return {
+    id: `dyn-dp-mc-${idx}-${noun.id}`,
+    type: "multiple-choice",
+    prompt: `Qual forma expressa «${ptLabel}» (${isDual ? "dual" : "plural partitivo"} de «${noun.word}»)?`,
+    options,
+    correctIndex,
+    explanation: `«${noun.word}» → «${form}» (${ptLabel}).`,
+    lookupWords: [noun.word],
+    lexemeIds: [noun.id],
+    grammarRules: [ruleId],
+    isDynamic: true,
+  };
+}
+
+function buildNumeralComparisonExercise(
+  idx: number,
+  maxUnit: number,
+  memoryMap: Record<string, LexemeMemoryRecord>,
+  rng: () => number
+): Exercise {
+  if (idx % 3 === 0) {
+    const picked = shuffleWithRng(COURSE_NUMERALS, rng).slice(0, 4);
+    return {
+      id: `dyn-num-match-${idx}`,
+      type: "matching",
+      prompt: "Relacione os numerais em Quenya:",
+      pairs: picked.map((n) => ({ quenya: n.cardinal, pt: `${n.ptCard} (${n.value})` })),
+      explanation: "Cardinais de 1 a 10 conforme o Eldamo.",
+      lookupWords: picked.map((n) => n.cardinal),
+      lexemeIds: picked.map((n) => n.id),
+      grammarRules: ["rule:numerals"],
+      isDynamic: true,
+    };
+  }
+
+  if (idx % 3 === 1) {
+    const num = pickAdaptiveItem(COURSE_NUMERALS, memoryMap, rng);
+    const others = COURSE_NUMERALS.filter((n) => n.id !== num.id).map(
+      (n) => n.cardinal
+    );
+    const { options, correctIndex } = buildChoiceOptions(
+      num.cardinal,
+      others,
+      rng
+    );
+    return {
+      id: `dyn-num-mc-${idx}-${num.id}`,
+      type: "multiple-choice",
+      prompt: `Como se diz o número «${num.ptCard}» (${num.value}) em Quenya?`,
+      options,
+      correctIndex,
+      explanation: `«${num.cardinal}» = ${num.ptCard}${num.ordinal ? ` (ordinal: ${num.ordinal} = ${num.ptOrd})` : ""}.`,
+      lookupWords: [num.cardinal],
+      lexemeIds: [num.id],
+      grammarRules: ["rule:numerals"],
+      isDynamic: true,
+    };
+  }
+
+  const adj = pickAdaptiveItem(COURSE_ADJECTIVES, memoryMap, rng);
+  const nounPool = COURSE_NOUNS.filter((n) => n.unit <= maxUnit);
+  const noun = pickAdaptiveItem(nounPool, memoryMap, rng);
+  const answerTokens = [adj.word, "lá", "i", noun.word];
+  return {
+    id: `dyn-comp-wb-${idx}-${adj.id}-${noun.id}`,
+    type: "word-bank",
+    prompt: `Monte a comparação em Quenya: «mais ${adj.ptM} que ${ptDefSg(noun)}»`,
+    bank: shuffleWithRng([...answerTokens, "or", "nu"], rng),
+    answerTokens,
+    explanation: `O comparativo em Quenya usa «lá» («além de / mais que»): ${answerTokens.join(" ")}.`,
+    lookupWords: [adj.word, noun.word],
+    lexemeIds: [adj.id, noun.id],
+    grammarRules: ["rule:comparative"],
+    isDynamic: true,
+  };
+}
+
+function buildNegationQuestionImperativeExercise(
+  idx: number,
+  maxUnit: number,
+  memoryMap: Record<string, LexemeMemoryRecord>,
+  rng: () => number
+): Exercise {
+  if (idx % 3 === 0) {
+    const pairs = shuffleWithRng(COURSE_INTERROGATIVES, rng).slice(0, 4);
+    return {
+      id: `dyn-int-match-${idx}`,
+      type: "matching",
+      prompt: "Relacione os termos interrogativos:",
+      pairs: pairs.map((p) => ({ quenya: p.quenya, pt: p.pt })),
+      explanation: "Palavras usadas para formular perguntas em Quenya.",
+      lookupWords: pairs.map((p) => p.quenya),
+      lexemeIds: pairs.map((p) => p.id),
+      grammarRules: ["rule:questions"],
+      isDynamic: true,
+    };
+  }
+
+  const verbs = COURSE_VERBS.filter((v) => v.unit <= maxUnit);
+  const verb = pickAdaptiveItem(verbs, memoryMap, rng);
+  const isNegative = idx % 2 === 1;
+  const imp = buildImperative(verb, isNegative);
+  const distractors = [
+    buildImperative(verb, !isNegative),
+    conjugateVerb(verb, "present", "1sg"),
+    conjugateVerb(verb, "future", "2sg"),
+  ];
+
+  if (idx % 3 === 1) {
+    const { options, correctIndex } = buildChoiceOptions(imp, distractors, rng);
+    return {
+      id: `dyn-imp-mc-${idx}-${verb.id}`,
+      type: "multiple-choice",
+      prompt: isNegative
+        ? `Qual frase é o imperativo negativo («não ${verb.ptInf}!»)?`
+        : `Qual frase é o imperativo afirmativo («${verb.ptInf}!»)?`,
+      options,
+      correctIndex,
+      explanation: isNegative
+        ? `Use «áva» + aoristo para proibir: «${imp}!».`
+        : `Use «á» + aoristo para ordenar/pedir: «${imp}!».`,
+      lookupWords: [verb.word],
+      lexemeIds: [verb.id],
+      grammarRules: [isNegative ? "rule:negation" : "rule:imperative"],
+      isDynamic: true,
+    };
+  }
+
+  const noun = pickCompatibleNounForVerb(verb, maxUnit, memoryMap, rng);
+  const vForm = conjugateVerb(verb, "present", "2sg");
+  const objForm = verb.requiresAllative
+    ? inflectAllative(noun.word, noun.stem)
+    : noun.word;
+  const answerTokens = ["ma", vForm, "i", objForm];
+  return {
+    id: `dyn-q-wb-${idx}-${verb.id}-${noun.id}`,
+    type: "word-bank",
+    prompt: `Monte a pergunta em Quenya: «${verb.ptPresent2sg} ${verb.requiresAllative ? ptParaSg(noun) : ptDefSg(noun)}?»`,
+    bank: shuffleWithRng([...answerTokens, "lá", "áva"], rng),
+    answerTokens,
+    explanation: `«Ma» inicia perguntas de sim/não em Quenya: ${answerTokens.join(" ")}?`,
+    lookupWords: [verb.word, noun.word],
+    lexemeIds: [verb.id, noun.id],
+    grammarRules: ["rule:questions"],
+    isDynamic: true,
+  };
+}
+
+function buildPossessivePronounExercise(
+  idx: number,
+  maxUnit: number,
+  memoryMap: Record<string, LexemeMemoryRecord>,
+  rng: () => number
+): Exercise {
+  const persons: PossessivePerson[] = ["1sg", "2sg", "3sg", "1pl-excl", "3pl"];
+  const person = persons[idx % persons.length];
+  const pool = COURSE_NOUNS.filter((n) => n.unit <= maxUnit);
+  const noun = pickAdaptiveItem(pool, memoryMap, rng);
+  const form = inflectPossessiveSuffix(noun.word, person, noun.stem);
+  const ptLabel = ptPossessivoPessoa(noun, person);
+
+  if (idx % 3 === 1) {
+    const pluralSubjects: Array<{
+      sub: VerbSubject;
+      label: string;
+    }> = [
+      { sub: "1pl-incl", label: "nós (incl.)" },
+      { sub: "1pl-excl", label: "nós (excl.)" },
+      { sub: "2pl", label: "vocês" },
+      { sub: "3pl", label: "eles(as)" },
+    ];
+    const picked = pluralSubjects[idx % pluralSubjects.length];
+    const verbs = COURSE_VERBS.filter((v) => v.unit <= maxUnit);
+    const verb = pickAdaptiveItem(verbs, memoryMap, rng);
+    const vForm = conjugateVerb(verb, "present", picked.sub);
+    const others = pluralSubjects
+      .filter((s) => s.sub !== picked.sub)
+      .map((s) => conjugateVerb(verb, "present", s.sub));
+    const { options, correctIndex } = buildChoiceOptions(vForm, others, rng);
+
+    return {
+      id: `dyn-plsubj-mc-${idx}-${verb.id}`,
+      type: "multiple-choice",
+      prompt: `Qual forma expressa «${picked.label}» com o verbo «${verb.ptInf}» (presente)?`,
+      options,
+      correctIndex,
+      explanation: `No presente com sujeito «${picked.label}», «${verb.word}» recebe sufixo plural → «${vForm}».`,
+      lookupWords: [verb.word],
+      lexemeIds: [verb.id],
+      grammarRules: ["rule:plural-pronouns"],
+      isDynamic: true,
+    };
+  }
+
+  const distractors = getPossessiveDistractors(noun.word, person, noun.stem);
+  if (idx % 3 === 2) {
+    return {
+      id: `dyn-poss-type-${idx}-${noun.id}-${person}`,
+      type: "typing",
+      prompt: `Traduza para Quenya: «${ptLabel}»`,
+      acceptedAnswers: [form],
+      placeholder: "Digite em Quenya...",
+      explanation: `Sufixo possessivo anexado a «${noun.word}» → «${form}».`,
+      lookupWords: [noun.word],
+      lexemeIds: [noun.id],
+      grammarRules: ["rule:possessive-suffix"],
+      isDynamic: true,
+    };
+  }
+
+  const { options, correctIndex } = buildChoiceOptions(form, distractors, rng);
+  return {
+    id: `dyn-poss-mc-${idx}-${noun.id}-${person}`,
+    type: "multiple-choice",
+    prompt: `Como se diz «${ptLabel}» em Quenya?`,
+    options,
+    correctIndex,
+    explanation: `«${noun.word}» + sufixo possessivo → «${form}».`,
+    lookupWords: [noun.word],
+    lexemeIds: [noun.id],
+    grammarRules: ["rule:possessive-suffix"],
+    isDynamic: true,
+  };
+}
+
 function generateDynamicForLessonId(
   lessonId: string,
   idx: number,
@@ -758,6 +1177,42 @@ function generateDynamicForLessonId(
         rng
       );
     }
+    case "licao-11-dativo-possessivo":
+      return buildComplementaryCaseExercise(
+        idx,
+        idx % 2 === 0 ? "dative" : "possessive",
+        7,
+        memoryMap,
+        rng
+      );
+    case "licao-12-instrumental-preposicoes":
+      return idx % 2 === 0
+        ? buildComplementaryCaseExercise(idx, "instrumental", 7, memoryMap, rng)
+        : buildPrepositionExercise(idx, 7, memoryMap, rng);
+    case "licao-13-dual-partitivo":
+      return buildDualPartitiveExercise(idx, 8, memoryMap, rng);
+    case "licao-14-numerais-comparacao":
+      return buildNumeralComparisonExercise(idx, 8, memoryMap, rng);
+    case "licao-15-negacao-perguntas-imperativo":
+      return buildNegationQuestionImperativeExercise(idx, 9, memoryMap, rng);
+    case "licao-16-possessivos-pronomes-plurais":
+      return buildPossessivePronounExercise(idx, 9, memoryMap, rng);
+    case "revisao-bloco-3": {
+      const pool = [
+        "licao-11-dativo-possessivo",
+        "licao-12-instrumental-preposicoes",
+        "licao-13-dual-partitivo",
+        "licao-14-numerais-comparacao",
+        "licao-15-negacao-perguntas-imperativo",
+        "licao-16-possessivos-pronomes-plurais",
+      ];
+      return generateDynamicForLessonId(
+        pool[idx % pool.length],
+        idx,
+        memoryMap,
+        rng
+      );
+    }
     default:
       return buildVerbSentenceExercise(idx, "present", 6, true, memoryMap, rng);
   }
@@ -825,6 +1280,12 @@ export function generatePersonalizedReviewExercises(
     { unit: 5, lessonId: "licao-8-casos-espaciais" },
     { unit: 6, lessonId: "licao-9-passado" },
     { unit: 6, lessonId: "licao-10-futuro" },
+    { unit: 7, lessonId: "licao-11-dativo-possessivo" },
+    { unit: 7, lessonId: "licao-12-instrumental-preposicoes" },
+    { unit: 8, lessonId: "licao-13-dual-partitivo" },
+    { unit: 8, lessonId: "licao-14-numerais-comparacao" },
+    { unit: 9, lessonId: "licao-15-negacao-perguntas-imperativo" },
+    { unit: 9, lessonId: "licao-16-possessivos-pronomes-plurais" },
   ];
 
   const eligible = lessonIdsByUnit
@@ -844,6 +1305,195 @@ export function generatePersonalizedReviewExercises(
       result.push({
         ...ex,
         id: `rev-${ex.id}-${result.length}`,
+      });
+    }
+  }
+
+  return result;
+}
+
+export type ReviewTopicId =
+  | "cases"
+  | "verbs"
+  | "plurals"
+  | "pronouns"
+  | "negation-questions";
+
+export interface ReviewTopicConfig {
+  id: ReviewTopicId;
+  title: string;
+  description: string;
+  minUnit: number;
+  lessonIds: string[];
+}
+
+export const REVIEW_TOPICS: readonly ReviewTopicConfig[] = [
+  {
+    id: "cases",
+    title: "Casos Nominais",
+    description: "Genitivo, alativo, locativo, ablativo, dativo, possessivo e instrumental.",
+    minUnit: 3,
+    lessonIds: [
+      "licao-4-casos-basicos",
+      "licao-8-casos-espaciais",
+      "licao-11-dativo-possessivo",
+      "licao-12-instrumental-preposicoes",
+    ],
+  },
+  {
+    id: "verbs",
+    title: "Verbos e Tempos",
+    description: "Aoristo, presente contínuo, passado e futuro (-uva).",
+    minUnit: 4,
+    lessonIds: [
+      "licao-5-verbos-presente",
+      "licao-9-passado",
+      "licao-10-futuro",
+    ],
+  },
+  {
+    id: "plurals",
+    title: "Plurais, Dual e Partitivo",
+    description: "Número regular (-r/-i), dual (-u/-t), partitivo (-li) e numerais.",
+    minUnit: 2,
+    lessonIds: [
+      "licao-3-plurais",
+      "licao-13-dual-partitivo",
+      "licao-14-numerais-comparacao",
+    ],
+  },
+  {
+    id: "pronouns",
+    title: "Pronomes e Possessivos",
+    description: "Sufixos verbais (-n/-l/-lmë/-ntë) e possessivos (-nya/-lya/-rya).",
+    minUnit: 4,
+    lessonIds: [
+      "licao-6-pronomes-frases",
+      "licao-16-possessivos-pronomes-plurais",
+    ],
+  },
+  {
+    id: "negation-questions",
+    title: "Negação, Perguntas e Imperativo",
+    description: "Ma, man, mana, massë, manen, lá, á e áva.",
+    minUnit: 9,
+    lessonIds: ["licao-15-negacao-perguntas-imperativo"],
+  },
+];
+
+const LESSON_UNIT_MAP: Record<string, number> = {
+  "licao-1-saudacoes": 1,
+  "licao-2-substantivos-artigo": 1,
+  "licao-3-plurais": 2,
+  "licao-4-casos-basicos": 3,
+  "licao-5-verbos-presente": 4,
+  "licao-6-pronomes-frases": 4,
+  "licao-7-adjetivos": 5,
+  "licao-8-casos-espaciais": 5,
+  "licao-9-passado": 6,
+  "licao-10-futuro": 6,
+  "licao-11-dativo-possessivo": 7,
+  "licao-12-instrumental-preposicoes": 7,
+  "licao-13-dual-partitivo": 8,
+  "licao-14-numerais-comparacao": 8,
+  "licao-15-negacao-perguntas-imperativo": 9,
+  "licao-16-possessivos-pronomes-plurais": 9,
+};
+
+export function generateTopicReviewExercises(
+  topicId: ReviewTopicId,
+  memoryMap: Record<string, LexemeMemoryRecord>,
+  maxUnit: number,
+  count: number,
+  seed: number
+): Exercise[] {
+  const topic = REVIEW_TOPICS.find((t) => t.id === topicId);
+  if (!topic) return [];
+
+  const eligible = topic.lessonIds.filter(
+    (id) => (LESSON_UNIT_MAP[id] ?? 1) <= Math.max(1, maxUnit)
+  );
+  const pool = eligible.length > 0 ? eligible : topic.lessonIds;
+  const rng = createRng(seed);
+  const seenPrompts = new Set<string>();
+  const result: Exercise[] = [];
+  let attempts = 0;
+
+  while (result.length < count && attempts < count * 6) {
+    const lessonId = pool[attempts % pool.length];
+    const ex = generateDynamicForLessonId(lessonId, attempts, memoryMap, rng);
+    attempts++;
+    if (!seenPrompts.has(ex.prompt)) {
+      seenPrompts.add(ex.prompt);
+      result.push({
+        ...ex,
+        id: `topic-${topicId}-${ex.id}-${result.length}`,
+      });
+    }
+  }
+
+  return result;
+}
+
+/**
+ * Gera exercícios priorizando as lições/regras com menor domínio ou mais erros
+ * na memória granular do usuário.
+ */
+export function generateWeakPointsReviewExercises(
+  memoryMap: Record<string, LexemeMemoryRecord>,
+  maxUnit: number,
+  count: number,
+  seed: number
+): Exercise[] {
+  const ruleToLesson: Record<string, string> = {
+    "rule:greetings": "licao-1-saudacoes",
+    "rule:article-i": "licao-2-substantivos-artigo",
+    "rule:plural": "licao-3-plurais",
+    "rule:case-genitive": "licao-4-casos-basicos",
+    "rule:case-allative": "licao-4-casos-basicos",
+    "rule:case-locative": "licao-8-casos-espaciais",
+    "rule:case-ablative": "licao-8-casos-espaciais",
+    "rule:case-dative": "licao-11-dativo-possessivo",
+    "rule:case-possessive": "licao-11-dativo-possessivo",
+    "rule:case-instrumental": "licao-12-instrumental-preposicoes",
+    "rule:prepositions": "licao-12-instrumental-preposicoes",
+    "rule:dual": "licao-13-dual-partitivo",
+    "rule:partitive": "licao-13-dual-partitivo",
+    "rule:numerals": "licao-14-numerais-comparacao",
+    "rule:comparative": "licao-14-numerais-comparacao",
+    "rule:negation": "licao-15-negacao-perguntas-imperativo",
+    "rule:questions": "licao-15-negacao-perguntas-imperativo",
+    "rule:imperative": "licao-15-negacao-perguntas-imperativo",
+    "rule:possessive-suffix": "licao-16-possessivos-pronomes-plurais",
+    "rule:plural-pronouns": "licao-16-possessivos-pronomes-plurais",
+    "rule:adj-agreement": "licao-7-adjetivos",
+  };
+
+  const weakLessons = Object.values(memoryMap)
+    .filter((rec) => rec.kind === "rule" && ruleToLesson[rec.id])
+    .filter((rec) => (LESSON_UNIT_MAP[ruleToLesson[rec.id]] ?? 1) <= maxUnit)
+    .sort((a, b) => a.mastery - b.mastery || b.wrongCount - a.wrongCount)
+    .map((rec) => ruleToLesson[rec.id]);
+
+  const uniqueWeak = Array.from(new Set(weakLessons));
+  if (uniqueWeak.length === 0) {
+    return generatePersonalizedReviewExercises(memoryMap, maxUnit, count, seed);
+  }
+
+  const rng = createRng(seed);
+  const seenPrompts = new Set<string>();
+  const result: Exercise[] = [];
+  let attempts = 0;
+
+  while (result.length < count && attempts < count * 6) {
+    const lessonId = uniqueWeak[attempts % uniqueWeak.length];
+    const ex = generateDynamicForLessonId(lessonId, attempts, memoryMap, rng);
+    attempts++;
+    if (!seenPrompts.has(ex.prompt)) {
+      seenPrompts.add(ex.prompt);
+      result.push({
+        ...ex,
+        id: `weak-${ex.id}-${result.length}`,
       });
     }
   }
