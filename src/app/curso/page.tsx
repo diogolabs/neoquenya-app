@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { CourseProgressMap, Unit } from "@/lib/curriculum";
+import { warmOfflineVoiceIfCached } from "@/lib/audio";
 import AuthGate from "@/components/AuthGate";
 import { useAuth } from "@/components/AuthProvider";
 import ShareProgressCardModal from "@/components/ShareProgressCardModal";
@@ -55,6 +56,7 @@ export default function CursoPage() {
     }
     setStats(getUserStats());
     setDueCount(getDueReviewExercises(LESSONS, 20).length);
+    warmOfflineVoiceIfCached();
   }, []);
 
   const totalXp = Math.max(

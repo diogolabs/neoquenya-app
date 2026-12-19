@@ -10,9 +10,14 @@ import {
   Volume2,
   XCircle,
 } from "lucide-react";
-import { speakQuenya } from "@/lib/audio";
+import {
+  prefetchQuenyaAudio,
+  speakQuenya,
+  warmOfflineVoiceIfCached,
+} from "@/lib/audio";
 import {
   CourseProgressMap,
+  Exercise,
   isAnswerMatch,
   Lesson,
   MatchingExercise,
@@ -61,6 +66,37 @@ function shouldSpeakChoiceOption(prompt: string, option: string): boolean {
     return option.split(/\s+/).length <= 4;
   }
   return false;
+}
+
+function collectExerciseAudioItems(
+  ex: Exercise | undefined,
+  includeSlow: boolean
+): Array<{ text: string; slow?: boolean }> {
+  if (!ex) return [];
+  const items: Array<{ text: string; slow?: boolean }> = [];
+  if (ex.type === "listening") {
+    items.push({ text: ex.audioText, slow: false });
+    if (includeSlow) {
+      items.push({ text: ex.audioText, slow: true });
+    }
+  } else if (ex.type === "matching") {
+    for (const pair of ex.pairs) {
+      items.push({ text: pair.quenya, slow: false });
+    }
+  } else {
+    const quoted = extractPromptQuenya(ex.prompt);
+    if (quoted) {
+      items.push({ text: quoted, slow: false });
+    }
+    if (ex.type === "multiple-choice" || ex.type === "fill-blank") {
+      for (const opt of ex.options) {
+        if (shouldSpeakChoiceOption(ex.prompt, opt)) {
+          items.push({ text: opt, slow: false });
+        }
+      }
+    }
+  }
+  return items;
 }
 
 function shuffleArray<T>(items: T[]): T[] {
@@ -130,6 +166,17 @@ export default function LessonPlayer({
   }>(null);
 
   const exercise = activeExercises[index];
+
+  useEffect(() => {
+    if (finished || !exercise) return;
+    warmOfflineVoiceIfCached();
+    const nextExercise = activeExercises[index + 1];
+    const items = [
+      ...collectExerciseAudioItems(exercise, true),
+      ...collectExerciseAudioItems(nextExercise, false),
+    ];
+    prefetchQuenyaAudio(items);
+  }, [activeExercises, exercise, finished, index]);
 
   // Embaralha opções, banco de palavras e colunas de pareamento a cada questão/tentativa
   const shuffledOptions = useMemo(() => {

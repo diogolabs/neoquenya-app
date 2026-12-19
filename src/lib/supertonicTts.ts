@@ -464,16 +464,27 @@ async function fetchAssetWithProgress(
   return new Blob(chunks, { type: contentType });
 }
 
+export async function hasAllSupertonicAssetsCached(): Promise<boolean> {
+  const results = await Promise.all(
+    SUPERTONIC_ASSETS.map((asset) => readAssetFromStorage(asset))
+  );
+  return results.every((blob) => blob !== null);
+}
+
 async function ensureSupertonicAssets(
   onProgress?: (event: SupertonicProgressEvent) => void
 ): Promise<Map<SupertonicAssetKey, Blob>> {
   void cleanupLegacyPiperCache();
 
+  const cachedResults = await Promise.all(
+    SUPERTONIC_ASSETS.map((asset) => readAssetFromStorage(asset))
+  );
   const resolved = new Map<SupertonicAssetKey, Blob>();
   const missing: SupertonicAsset[] = [];
 
-  for (const asset of SUPERTONIC_ASSETS) {
-    const cached = await readAssetFromStorage(asset);
+  for (let i = 0; i < SUPERTONIC_ASSETS.length; i += 1) {
+    const asset = SUPERTONIC_ASSETS[i];
+    const cached = cachedResults[i];
     if (cached) {
       resolved.set(asset.key, cached);
     } else {
@@ -554,6 +565,14 @@ function sampleStandardNormal(): number {
   return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
 }
 
+function disposeTensor(tensor: { dispose?: () => void } | undefined): void {
+  try {
+    tensor?.dispose?.();
+  } catch {
+    // Ignora falha ao liberar tensor já descartado
+  }
+}
+
 export class SupertonicEngine {
   private readonly ort: OrtModule;
   private readonly cfgs: SupertonicConfig;
@@ -625,7 +644,7 @@ export class SupertonicEngine {
     options?: { speed?: number; totalStep?: number }
   ): Promise<Blob> {
     const speed = options?.speed ?? 1.0;
-    const totalStep = options?.totalStep ?? 5;
+    const totalStep = options?.totalStep ?? 3;
     const sampleRate = this.cfgs.ae.sample_rate;
     const chunkSize =
       this.cfgs.ae.base_chunk_size * this.cfgs.ttl.chunk_compress_factor;
@@ -633,83 +652,110 @@ export class SupertonicEngine {
       this.cfgs.ttl.latent_dim * this.cfgs.ttl.chunk_compress_factor;
 
     const { textIdsTensor, textMaskTensor } = this.encodeText(text);
+    let durationTensor: OrtTensor | undefined;
+    let textEmb: OrtTensor | undefined;
+    let latentMaskTensor: OrtTensor | undefined;
+    let totalStepTensor: OrtTensor | undefined;
+    let finalXtTensor: OrtTensor | undefined;
+    let vocoderWavTensor: OrtTensor | undefined;
 
-    const dpOutputs = await this.dpOrt.run({
-      text_ids: textIdsTensor,
-      style_dp: this.styleDp,
-      text_mask: textMaskTensor,
-    });
-    const rawDuration = Number(dpOutputs.duration.data[0] ?? 0.5);
-    const duration = Math.max(0.15, rawDuration / speed);
+    try {
+      const dpOutputs = await this.dpOrt.run({
+        text_ids: textIdsTensor,
+        style_dp: this.styleDp,
+        text_mask: textMaskTensor,
+      });
+      durationTensor = dpOutputs.duration;
+      const rawDuration = Number(durationTensor.data[0] ?? 0.5);
+      const duration = Math.max(0.15, rawDuration / speed);
 
-    const textEncOutputs = await this.textEncOrt.run({
-      text_ids: textIdsTensor,
-      style_ttl: this.styleTtl,
-      text_mask: textMaskTensor,
-    });
-    const textEmb = textEncOutputs.text_emb;
+      const textEncOutputs = await this.textEncOrt.run({
+        text_ids: textIdsTensor,
+        style_ttl: this.styleTtl,
+        text_mask: textMaskTensor,
+      });
+      textEmb = textEncOutputs.text_emb;
 
-    const wavLenMax = Math.max(chunkSize, Math.floor(duration * sampleRate));
-    const latentLen = Math.max(
-      1,
-      Math.floor((wavLenMax + chunkSize - 1) / chunkSize)
-    );
-    const latentSize = latentDimVal * latentLen;
-    let xtFlat = new Float32Array(latentSize);
-    for (let i = 0; i < latentSize; i += 1) {
-      xtFlat[i] = sampleStandardNormal();
-    }
+      const wavLenMax = Math.max(chunkSize, Math.floor(duration * sampleRate));
+      const latentLen = Math.max(
+        1,
+        Math.floor((wavLenMax + chunkSize - 1) / chunkSize)
+      );
+      const latentSize = latentDimVal * latentLen;
+      let xtFlat = new Float32Array(latentSize);
+      for (let i = 0; i < latentSize; i += 1) {
+        xtFlat[i] = sampleStandardNormal();
+      }
 
-    const latentMaskTensor = new this.ort.Tensor(
-      "float32",
-      new Float32Array(latentLen).fill(1.0),
-      [1, 1, latentLen]
-    );
-    const totalStepTensor = new this.ort.Tensor(
-      "float32",
-      new Float32Array([totalStep]),
-      [1]
-    );
-
-    for (let step = 0; step < totalStep; step += 1) {
-      const currentStepTensor = new this.ort.Tensor(
+      latentMaskTensor = new this.ort.Tensor(
         "float32",
-        new Float32Array([step]),
+        new Float32Array(latentLen).fill(1.0),
+        [1, 1, latentLen]
+      );
+      totalStepTensor = new this.ort.Tensor(
+        "float32",
+        new Float32Array([totalStep]),
         [1]
       );
-      const xtTensor = new this.ort.Tensor("float32", xtFlat, [
+
+      for (let step = 0; step < totalStep; step += 1) {
+        const currentStepTensor = new this.ort.Tensor(
+          "float32",
+          new Float32Array([step]),
+          [1]
+        );
+        const xtTensor = new this.ort.Tensor("float32", xtFlat, [
+          1,
+          latentDimVal,
+          latentLen,
+        ]);
+        let denoisedTensor: OrtTensor | undefined;
+        try {
+          const estOutputs = await this.vectorEstOrt.run({
+            noisy_latent: xtTensor,
+            text_emb: textEmb,
+            style_ttl: this.styleTtl,
+            latent_mask: latentMaskTensor,
+            text_mask: textMaskTensor,
+            current_step: currentStepTensor,
+            total_step: totalStepTensor,
+          });
+          denoisedTensor = estOutputs.denoised_latent;
+          xtFlat = new Float32Array(denoisedTensor.data as Float32Array);
+        } finally {
+          disposeTensor(denoisedTensor);
+          disposeTensor(xtTensor);
+          disposeTensor(currentStepTensor);
+        }
+      }
+
+      finalXtTensor = new this.ort.Tensor("float32", xtFlat, [
         1,
         latentDimVal,
         latentLen,
       ]);
-      const estOutputs = await this.vectorEstOrt.run({
-        noisy_latent: xtTensor,
-        text_emb: textEmb,
-        style_ttl: this.styleTtl,
-        latent_mask: latentMaskTensor,
-        text_mask: textMaskTensor,
-        current_step: currentStepTensor,
-        total_step: totalStepTensor,
+      const vocoderOutputs = await this.vocoderOrt.run({
+        latent: finalXtTensor,
       });
-      xtFlat = new Float32Array(estOutputs.denoised_latent.data as Float32Array);
+      vocoderWavTensor = vocoderOutputs.wav_tts;
+      const rawWav = vocoderWavTensor.data as Float32Array;
+      const targetLen = Math.min(
+        rawWav.length,
+        Math.max(1, Math.floor(duration * sampleRate))
+      );
+      const trimmed = rawWav.subarray(0, targetLen);
+      const wavBuffer = encodePcm16Wav(trimmed, sampleRate);
+      return new Blob([wavBuffer], { type: "audio/wav" });
+    } finally {
+      disposeTensor(vocoderWavTensor);
+      disposeTensor(finalXtTensor);
+      disposeTensor(totalStepTensor);
+      disposeTensor(latentMaskTensor);
+      disposeTensor(textEmb);
+      disposeTensor(durationTensor);
+      disposeTensor(textMaskTensor);
+      disposeTensor(textIdsTensor);
     }
-
-    const finalXtTensor = new this.ort.Tensor("float32", xtFlat, [
-      1,
-      latentDimVal,
-      latentLen,
-    ]);
-    const vocoderOutputs = await this.vocoderOrt.run({
-      latent: finalXtTensor,
-    });
-    const rawWav = vocoderOutputs.wav_tts.data as Float32Array;
-    const targetLen = Math.min(
-      rawWav.length,
-      Math.max(1, Math.floor(duration * sampleRate))
-    );
-    const trimmed = rawWav.subarray(0, targetLen);
-    const wavBuffer = encodePcm16Wav(trimmed, sampleRate);
-    return new Blob([wavBuffer], { type: "audio/wav" });
   }
 }
 
@@ -729,6 +775,7 @@ export async function createOrGetSupertonicEngine(
     if (ort.env?.wasm) {
       ort.env.wasm.wasmPaths = ONNX_WASM_BASE;
       ort.env.wasm.numThreads = 1;
+      ort.env.wasm.simd = true;
     }
 
     const ttsJson = JSON.parse(
@@ -758,7 +805,10 @@ export async function createOrGetSupertonicEngine(
       voiceStyle.style_dp.dims
     );
 
-    const sessionOptions = { executionProviders: ["wasm"] as const };
+    const sessionOptions = {
+      executionProviders: ["wasm"] as const,
+      graphOptimizationLevel: "all" as const,
+    };
 
     // Carrega sequencialmente para evitar pico excessivo de RAM em dispositivos móveis
     const dpOrt = await ort.InferenceSession.create(

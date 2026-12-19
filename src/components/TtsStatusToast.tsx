@@ -25,6 +25,7 @@ export default function TtsStatusToast() {
   const { locale } = useLanguage();
   const [status, setStatus] = useState<TtsStatus | null>(null);
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const synthDelayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const clearHideTimer = () => {
@@ -34,16 +35,45 @@ export default function TtsStatusToast() {
       }
     };
 
+    const clearSynthDelayTimer = () => {
+      if (synthDelayTimerRef.current) {
+        clearTimeout(synthDelayTimerRef.current);
+        synthDelayTimerRef.current = null;
+      }
+    };
+
     const handleStatus = (event: Event) => {
       const detail = (event as CustomEvent<TtsStatus>).detail;
       if (!detail) return;
 
+      if (detail.state === "idle") {
+        clearSynthDelayTimer();
+        setStatus((prev) => (prev?.state === "ready" ? prev : null));
+        return;
+      }
+
       if (detail.state === "synthesizing") {
-        setStatus((prev) => (prev?.state === "error" ? null : prev));
+        clearSynthDelayTimer();
+        setStatus((prev) =>
+          prev?.state === "error" || prev?.state === "initializing"
+            ? null
+            : prev
+        );
+        // Mostra indicador discreto apenas se a síntese demorar mais de 350 ms
+        synthDelayTimerRef.current = setTimeout(() => {
+          setStatus((prev) =>
+            prev?.state === "downloading" ||
+            prev?.state === "initializing" ||
+            prev?.state === "ready"
+              ? prev
+              : detail
+          );
+        }, 350);
         return;
       }
 
       clearHideTimer();
+      clearSynthDelayTimer();
       setStatus(detail);
 
       if (detail.state === "ready") {
@@ -56,6 +86,7 @@ export default function TtsStatusToast() {
     window.addEventListener(TTS_STATUS_EVENT, handleStatus);
     return () => {
       clearHideTimer();
+      clearSynthDelayTimer();
       window.removeEventListener(TTS_STATUS_EVENT, handleStatus);
     };
   }, []);
@@ -79,7 +110,8 @@ export default function TtsStatusToast() {
             {status.state === "downloading" && (
               <Download className="mt-0.5 h-4 w-4 shrink-0 animate-pulse text-amber-300" />
             )}
-            {status.state === "initializing" && (
+            {(status.state === "initializing" ||
+              status.state === "synthesizing") && (
               <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-amber-300" />
             )}
             {status.state === "ready" && (
@@ -109,6 +141,11 @@ export default function TtsStatusToast() {
                   {isEn
                     ? "Preparing offline voice engine..."
                     : "Preparando motor de voz offline..."}
+                </p>
+              )}
+              {status.state === "synthesizing" && (
+                <p className="font-medium text-amber-100">
+                  {isEn ? "Generating audio..." : "Gerando áudio..."}
                 </p>
               )}
               {status.state === "ready" && (

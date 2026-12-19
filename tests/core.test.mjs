@@ -260,3 +260,13 @@ test("src/lib/audio.ts não referencia vozes masculinas ou piper-tts-web", () =>
     "não deve referenciar piper-tts-web"
   );
 });
+
+test("warmOfflineVoiceIfCached e prefetchQuenyaAudio são seguros sem DOM", async () => {
+  const audio = await import("../src/lib/audio.ts");
+  assert.equal(typeof audio.warmOfflineVoiceIfCached, "function");
+  assert.equal(typeof audio.prefetchQuenyaAudio, "function");
+  assert.doesNotThrow(() => audio.warmOfflineVoiceIfCached());
+  assert.doesNotThrow(() =>
+    audio.prefetchQuenyaAudio([{ text: "elen" }, { text: "namárië", slow: true }])
+  );
+});

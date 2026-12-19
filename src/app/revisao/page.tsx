@@ -24,6 +24,7 @@ import {
   VocabularyPack,
 } from "@/data/reviewBank";
 import { CourseProgressMap, Exercise, Lesson } from "@/lib/curriculum";
+import { warmOfflineVoiceIfCached } from "@/lib/audio";
 import {
   getDueReviewExercises,
   getLevelInfo,
@@ -71,6 +72,7 @@ export default function RevisaoPage() {
 
   useEffect(() => {
     refreshData();
+    warmOfflineVoiceIfCached();
   }, [refreshData]);
 
   const levelInfo = getLevelInfo(stats.totalXp);
