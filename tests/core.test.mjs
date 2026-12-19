@@ -136,3 +136,83 @@ test("memória granular atualiza domínio, streak e probabilidade de lembrança"
   assert.ok(Math.abs(p0 - 1) < 1e-6);
   assert.ok(Math.abs(pLater - 0.5) < 1e-6);
 });
+
+test("adaptação fonética Quenya funciona para perfis FI e PT-BR", async () => {
+  const audio = await import("../src/lib/audio.ts");
+
+  assert.equal(audio.quenyaToFinnishTTS("Namárië!"), "namaarije");
+  assert.equal(audio.quenyaToFinnishTTS("elen"), "elen");
+  assert.equal(audio.quenyaToFinnishTTS("Quenya"), "kuenja");
+  assert.equal(audio.quenyaToFinnishTTS("lómë"), "loome");
+
+  assert.equal(audio.quenyaToPtBrTTS("Namárië!"), "namáriê");
+  assert.equal(audio.quenyaToPtBrTTS("elen"), "elen");
+  assert.equal(audio.quenyaToPtBrTTS("Quenya"), "cuenia");
+  assert.equal(audio.quenyaToPtBrTTS("lómë"), "lômê");
+});
+
+test("isPiperConfigBlobValid rejeita configs vazios/truncados e aceita JSON válido", async () => {
+  const audio = await import("../src/lib/audio.ts");
+
+  assert.equal(await audio.isPiperConfigBlobValid(new Blob([""])), false);
+  assert.equal(await audio.isPiperConfigBlobValid(new Blob(["{"])), false);
+  assert.equal(
+    await audio.isPiperConfigBlobValid(
+      new Blob([JSON.stringify({ audio: {}, espeak: {} })])
+    ),
+    false
+  );
+  assert.equal(
+    await audio.isPiperConfigBlobValid(
+      new Blob([
+        JSON.stringify({
+          audio: { sample_rate: 22050, quality: "medium" },
+          espeak: { voice: "fi" },
+        }),
+      ])
+    ),
+    true
+  );
+});
+
+test("setTtsVoiceProfile e getTtsVoiceProfile persistem e notificam troca de voz", async () => {
+  const audio = await import("../src/lib/audio.ts");
+  const originalWindow = globalThis.window;
+  const store = new Map();
+  const events = [];
+
+  globalThis.window = {
+    localStorage: {
+      getItem: (key) => (store.has(key) ? store.get(key) : null),
+      setItem: (key, value) => {
+        store.set(key, String(value));
+      },
+    },
+    dispatchEvent: (event) => {
+      events.push(event);
+      return true;
+    },
+  };
+
+  try {
+    assert.equal(audio.getTtsVoiceProfile(), "fi");
+
+    audio.setTtsVoiceProfile("pt-BR");
+    assert.equal(audio.getTtsVoiceProfile(), "pt-BR");
+    assert.equal(store.get("neoquenya_tts_voice"), "pt-BR");
+    assert.equal(events.at(-1)?.type, audio.TTS_VOICE_CHANGE_EVENT);
+    assert.equal(events.at(-1)?.detail, "pt-BR");
+
+    audio.setTtsVoiceProfile("fi");
+    assert.equal(audio.getTtsVoiceProfile(), "fi");
+    assert.equal(store.get("neoquenya_tts_voice"), "fi");
+    assert.equal(events.at(-1)?.type, audio.TTS_VOICE_CHANGE_EVENT);
+    assert.equal(events.at(-1)?.detail, "fi");
+  } finally {
+    if (originalWindow === undefined) {
+      delete globalThis.window;
+    } else {
+      globalThis.window = originalWindow;
+    }
+  }
+});

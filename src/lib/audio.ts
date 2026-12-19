@@ -14,6 +14,8 @@ export const PIPER_VOICE_ID = PIPER_VOICES.fi;
 const TTS_VOICE_STORAGE_KEY = "neoquenya_tts_voice";
 const ONNX_WASM_BASE =
   "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
+const MIN_ONNX_MODEL_BYTES = 1_000_000;
+const LEGACY_PIPER_VOICES = ["fi_FI-harri-low"] as const;
 
 export type PiperTtsStatus = {
   state: "downloading" | "synthesizing" | "ready" | "error";
@@ -26,6 +28,20 @@ type PiperTtsModule = typeof import("@mintplex-labs/piper-tts-web");
 type PiperSession = Awaited<
   ReturnType<PiperTtsModule["TtsSession"]["create"]>
 >;
+type WritableOpfsFileHandle = FileSystemFileHandle & {
+  createWritable?: () => Promise<{
+    write: (data: Blob) => Promise<void>;
+    close: () => Promise<void>;
+    abort?: () => Promise<void>;
+  }>;
+};
+
+class VoiceSwitchedError extends Error {
+  constructor() {
+    super("Voz TTS alterada durante o carregamento.");
+    this.name = "VoiceSwitchedError";
+  }
+}
 
 let cachedVoices: SpeechSynthesisVoice[] = [];
 let voicesListenerAttached = false;
@@ -34,12 +50,24 @@ let activeUtterance: SpeechSynthesisUtterance | null = null;
 let pendingTimer: ReturnType<typeof setTimeout> | null = null;
 
 let piperModulePromise: Promise<PiperTtsModule> | null = null;
+let resolvedPiperModule: PiperTtsModule | null = null;
 let piperSessionPromise: Promise<PiperSession> | null = null;
 let piperSessionProfile: TtsVoiceProfile | null = null;
 let modelLoadPromise: Promise<void> | null = null;
-let loadedProfile: TtsVoiceProfile | null = null;
+let loadingProfile: TtsVoiceProfile | null = null;
+const loadedProfiles = new Set<TtsVoiceProfile>();
+let voiceGeneration = 0;
+let speakRequestSeq = 0;
+let predictQueue: Promise<void> = Promise.resolve();
+let legacyCleanupDone = false;
 const audioUrlCache = new Map<string, string>();
 let activeAudio: HTMLAudioElement | null = null;
+
+function resetPiperSingleton(tts: PiperTtsModule | null): void {
+  if (tts?.TtsSession) {
+    tts.TtsSession._instance = null;
+  }
+}
 
 export function getTtsVoiceProfile(): TtsVoiceProfile {
   if (typeof window === "undefined") return "fi";
@@ -58,11 +86,27 @@ export function setTtsVoiceProfile(profile: TtsVoiceProfile): void {
   } catch {
     // Ignora falha de storage em modo privado
   }
+  voiceGeneration += 1;
   stopActiveAudio();
+  if (pendingTimer) {
+    clearTimeout(pendingTimer);
+    pendingTimer = null;
+  }
+  try {
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+  } catch {
+    // Ignora falha de cancelamento da Web Speech API
+  }
   piperSessionPromise = null;
   piperSessionProfile = null;
   modelLoadPromise = null;
-  loadedProfile = null;
+  loadingProfile = null;
+  resetPiperSingleton(resolvedPiperModule);
+  if (piperModulePromise) {
+    void piperModulePromise.then(resetPiperSingleton).catch(() => {});
+  }
   window.dispatchEvent(
     new CustomEvent<TtsVoiceProfile>(TTS_VOICE_CHANGE_EVENT, { detail: profile })
   );
@@ -262,79 +306,378 @@ function emitPiperStatus(status: PiperTtsStatus): void {
 
 async function getPiperModule(): Promise<PiperTtsModule> {
   if (!piperModulePromise) {
-    piperModulePromise = import("@mintplex-labs/piper-tts-web");
+    piperModulePromise = import("@mintplex-labs/piper-tts-web").then((mod) => {
+      resolvedPiperModule = mod;
+      return mod;
+    });
   }
   return piperModulePromise;
 }
 
+async function getPiperOpfsDir(): Promise<FileSystemDirectoryHandle | null> {
+  if (
+    typeof navigator === "undefined" ||
+    !navigator.storage ||
+    typeof navigator.storage.getDirectory !== "function"
+  ) {
+    return null;
+  }
+  try {
+    const root = await navigator.storage.getDirectory();
+    return await root.getDirectoryHandle("piper", { create: true });
+  } catch {
+    return null;
+  }
+}
+
+function getVoiceAssets(
+  tts: PiperTtsModule,
+  voiceId: string
+): {
+  onnxUrl: string;
+  configUrl: string;
+  onnxName: string;
+  configName: string;
+} {
+  const path = tts.PATH_MAP[voiceId];
+  if (!path) {
+    throw new Error(`Modelo Piper desconhecido: ${voiceId}`);
+  }
+  const onnxUrl = `${tts.HF_BASE}/${path}`;
+  const configUrl = `${tts.HF_BASE}/${path}.json`;
+  const onnxName = path.split("/").at(-1) ?? `${voiceId}.onnx`;
+  const configName = `${onnxName}.json`;
+  return { onnxUrl, configUrl, onnxName, configName };
+}
+
+export async function isPiperConfigBlobValid(blob: Blob): Promise<boolean> {
+  if (blob.size <= 50) return false;
+  try {
+    const parsed = JSON.parse(await blob.text()) as {
+      audio?: { sample_rate?: unknown };
+      espeak?: { voice?: unknown };
+    };
+    return (
+      typeof parsed?.audio?.sample_rate === "number" &&
+      typeof parsed?.espeak?.voice === "string" &&
+      parsed.espeak.voice.length > 0
+    );
+  } catch {
+    return false;
+  }
+}
+
+async function removeOpfsEntries(
+  dir: FileSystemDirectoryHandle | null,
+  names: string[]
+): Promise<void> {
+  if (!dir) return;
+  await Promise.all(
+    names.map(async (name) => {
+      try {
+        await dir.removeEntry(name);
+      } catch {
+        // Arquivo inexistente ou OPFS indisponível
+      }
+    })
+  );
+}
+
+async function hasValidCachedVoice(
+  dir: FileSystemDirectoryHandle,
+  onnxName: string,
+  configName: string
+): Promise<boolean> {
+  try {
+    const [onnxHandle, configHandle] = await Promise.all([
+      dir.getFileHandle(onnxName),
+      dir.getFileHandle(configName),
+    ]);
+    const [onnxFile, configFile] = await Promise.all([
+      onnxHandle.getFile(),
+      configHandle.getFile(),
+    ]);
+    if (
+      onnxFile.size >= MIN_ONNX_MODEL_BYTES &&
+      (await isPiperConfigBlobValid(configFile))
+    ) {
+      return true;
+    }
+  } catch {
+    // Algum arquivo não existe ainda ou falhou a leitura
+  }
+  await removeOpfsEntries(dir, [onnxName, configName]);
+  return false;
+}
+
+async function writeBlobToOpfs(
+  dir: FileSystemDirectoryHandle,
+  fileName: string,
+  blob: Blob
+): Promise<boolean> {
+  let writable:
+    | {
+        write: (data: Blob) => Promise<void>;
+        close: () => Promise<void>;
+        abort?: () => Promise<void>;
+      }
+    | undefined;
+  try {
+    const handle = (await dir.getFileHandle(fileName, {
+      create: true,
+    })) as WritableOpfsFileHandle;
+    if (typeof handle.createWritable !== "function") {
+      await removeOpfsEntries(dir, [fileName]);
+      return false;
+    }
+    writable = await handle.createWritable();
+    await writable.write(blob);
+    await writable.close();
+    return true;
+  } catch {
+    try {
+      await writable?.abort?.();
+    } catch {
+      // Ignora falha ao abortar stream
+    }
+    await removeOpfsEntries(dir, [fileName]);
+    return false;
+  }
+}
+
+async function fetchBlobWithProgress(
+  url: string,
+  onProgress?: (p: { loaded: number; total: number }) => void
+): Promise<Blob> {
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status} ao baixar ${url}`);
+  }
+  const contentType = res.headers.get("Content-Type") ?? undefined;
+  const reader = res.body?.getReader();
+  if (!reader) {
+    return await res.blob();
+  }
+  const total = Number(res.headers.get("Content-Length") ?? 0);
+  let loaded = 0;
+  const chunks: BlobPart[] = [];
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (value) {
+      chunks.push(value);
+      loaded += value.length;
+      onProgress?.({ loaded, total });
+    }
+  }
+  return new Blob(chunks, { type: contentType });
+}
+
+async function cleanupLegacyVoices(
+  dir: FileSystemDirectoryHandle | null
+): Promise<void> {
+  if (legacyCleanupDone || !dir) return;
+  legacyCleanupDone = true;
+  const names = LEGACY_PIPER_VOICES.flatMap((id) => [
+    `${id}.onnx`,
+    `${id}.onnx.json`,
+  ]);
+  await removeOpfsEntries(dir, names);
+}
+
+async function purgeCachedVoice(
+  tts: PiperTtsModule | null,
+  voiceId: string
+): Promise<void> {
+  const dir = await getPiperOpfsDir();
+  if (!dir) return;
+  if (tts) {
+    try {
+      const { onnxName, configName } = getVoiceAssets(tts, voiceId);
+      await removeOpfsEntries(dir, [onnxName, configName]);
+      return;
+    } catch {
+      // Fallback para nomes padrão
+    }
+  }
+  await removeOpfsEntries(dir, [`${voiceId}.onnx`, `${voiceId}.onnx.json`]);
+}
+
 export async function ensurePiperModelLoaded(
-  profile: TtsVoiceProfile = getTtsVoiceProfile()
+  profile: TtsVoiceProfile = getTtsVoiceProfile(),
+  expectedGeneration: number = voiceGeneration
 ): Promise<PiperTtsModule> {
   const tts = await getPiperModule();
+  if (expectedGeneration !== voiceGeneration) {
+    throw new VoiceSwitchedError();
+  }
   const voiceId = PIPER_VOICES[profile];
 
-  if (loadedProfile === profile && modelLoadPromise) {
-    await modelLoadPromise;
+  if (loadedProfiles.has(profile)) {
     return tts;
   }
 
-  modelLoadPromise = (async () => {
-    const storedVoices = await tts.stored();
-    if (!storedVoices.includes(voiceId)) {
+  if (modelLoadPromise && loadingProfile === profile) {
+    await modelLoadPromise;
+    if (expectedGeneration !== voiceGeneration) {
+      throw new VoiceSwitchedError();
+    }
+    return tts;
+  }
+
+  loadingProfile = profile;
+  const loadTask = (async () => {
+    const dir = await getPiperOpfsDir();
+    void cleanupLegacyVoices(dir);
+    const { onnxUrl, configUrl, onnxName, configName } = getVoiceAssets(
+      tts,
+      voiceId
+    );
+
+    if (!dir) {
+      return;
+    }
+
+    if (await hasValidCachedVoice(dir, onnxName, configName)) {
+      loadedProfiles.add(profile);
+      return;
+    }
+
+    if (expectedGeneration === voiceGeneration) {
       emitPiperStatus({
         state: "downloading",
         progress: 0,
         voiceProfile: profile,
       });
-      await tts.download(voiceId, (p) => {
+    }
+
+    const [configBlob, onnxBlob] = await Promise.all([
+      fetchBlobWithProgress(configUrl),
+      fetchBlobWithProgress(onnxUrl, (p) => {
+        if (expectedGeneration !== voiceGeneration) return;
         const progress =
           p.total > 0
-            ? Math.min(100, Math.round((p.loaded / p.total) * 100))
+            ? Math.min(99, Math.round((p.loaded / p.total) * 100))
             : undefined;
         emitPiperStatus({
           state: "downloading",
           progress,
           voiceProfile: profile,
         });
-      });
+      }),
+    ]);
+
+    if (
+      onnxBlob.size < MIN_ONNX_MODEL_BYTES ||
+      !(await isPiperConfigBlobValid(configBlob))
+    ) {
+      throw new Error(`Arquivos inválidos recebidos para a voz ${voiceId}`);
+    }
+
+    const [configSaved, onnxSaved] = await Promise.all([
+      writeBlobToOpfs(dir, configName, configBlob),
+      writeBlobToOpfs(dir, onnxName, onnxBlob),
+    ]);
+
+    if (configSaved && onnxSaved) {
+      const verified = await hasValidCachedVoice(dir, onnxName, configName);
+      if (verified) {
+        loadedProfiles.add(profile);
+      }
+    } else {
+      await removeOpfsEntries(dir, [onnxName, configName]);
+    }
+
+    if (expectedGeneration === voiceGeneration) {
       emitPiperStatus({
         state: "ready",
         progress: 100,
         voiceProfile: profile,
       });
     }
-    loadedProfile = profile;
-  })().catch((error) => {
-    modelLoadPromise = null;
-    loadedProfile = null;
-    throw error;
-  });
+  })();
 
-  await modelLoadPromise;
+  modelLoadPromise = loadTask;
+
+  try {
+    await loadTask;
+  } finally {
+    if (modelLoadPromise === loadTask) {
+      modelLoadPromise = null;
+      loadingProfile = null;
+    }
+  }
+
+  if (expectedGeneration !== voiceGeneration) {
+    throw new VoiceSwitchedError();
+  }
   return tts;
 }
 
 async function getPiperSession(
   tts: PiperTtsModule,
-  profile: TtsVoiceProfile
+  profile: TtsVoiceProfile,
+  expectedGeneration: number
 ): Promise<PiperSession> {
   const voiceId = PIPER_VOICES[profile];
-  if (!piperSessionPromise || piperSessionProfile !== profile) {
-    piperSessionProfile = profile;
-    piperSessionPromise = tts.TtsSession.create({
-      voiceId,
-      wasmPaths: {
-        onnxWasm: ONNX_WASM_BASE,
-        piperData: `${tts.WASM_BASE}.data`,
-        piperWasm: `${tts.WASM_BASE}.wasm`,
-      },
-    }).catch((error) => {
+  const existingInstance = tts.TtsSession._instance;
+  if (
+    piperSessionPromise &&
+    piperSessionProfile === profile &&
+    existingInstance?.voiceId === voiceId
+  ) {
+    return piperSessionPromise;
+  }
+
+  // O TtsSession de @mintplex-labs/piper-tts-web@1.0.5 é um singleton que não
+  // recarrega o modelo quando voiceId muda; limpá-lo garante a voz correta.
+  resetPiperSingleton(tts);
+  piperSessionProfile = profile;
+  const sessionPromise = tts.TtsSession.create({
+    voiceId,
+    wasmPaths: {
+      onnxWasm: ONNX_WASM_BASE,
+      piperData: `${tts.WASM_BASE}.data`,
+      piperWasm: `${tts.WASM_BASE}.wasm`,
+    },
+    progress: (p) => {
+      if (expectedGeneration !== voiceGeneration) return;
+      if (p.url === tts.INFERENCE_PROGRESS_URL) return;
+      const progress =
+        p.total > 0
+          ? Math.min(99, Math.round((p.loaded / p.total) * 100))
+          : undefined;
+      emitPiperStatus({
+        state: "downloading",
+        progress,
+        voiceProfile: profile,
+      });
+    },
+  }).then((session) => {
+    if (expectedGeneration !== voiceGeneration || session.voiceId !== voiceId) {
+      resetPiperSingleton(tts);
+      if (piperSessionPromise === sessionPromise) {
+        piperSessionPromise = null;
+        piperSessionProfile = null;
+      }
+      throw new VoiceSwitchedError();
+    }
+    return session;
+  });
+
+  piperSessionPromise = sessionPromise;
+
+  sessionPromise.catch(() => {
+    if (tts.TtsSession._instance?.voiceId === voiceId || !tts.TtsSession._instance) {
+      resetPiperSingleton(tts);
+    }
+    if (piperSessionPromise === sessionPromise) {
       piperSessionPromise = null;
       piperSessionProfile = null;
-      throw error;
-    });
-  }
-  return piperSessionPromise;
+    }
+  });
+
+  return sessionPromise;
 }
 
 function stopActiveAudio(): void {
@@ -420,39 +763,83 @@ function speakWithNativeTts(
   }
 }
 
+function runSerializedPredict(
+  session: PiperSession,
+  text: string
+): Promise<Blob> {
+  const next = predictQueue.then(
+    () => session.predict(text),
+    () => session.predict(text)
+  );
+  predictQueue = next.then(
+    () => undefined,
+    () => undefined
+  );
+  return next;
+}
+
+async function playGeneratedAudio(
+  url: string,
+  playbackRate: number
+): Promise<void> {
+  try {
+    await playAudioUrl(url, playbackRate);
+  } catch (error) {
+    console.warn("[PiperTTS] Falha ao reproduzir áudio gerado:", error);
+  }
+}
+
 async function speakWithPiper(text: string, slow: boolean): Promise<void> {
+  const requestSeq = ++speakRequestSeq;
+  const generation = voiceGeneration;
   const profile = getTtsVoiceProfile();
+  const voiceId = PIPER_VOICES[profile];
   const clean = convertQuenyaForProfile(text, profile);
   if (!clean) return;
 
   const playbackRate = slow ? 0.75 : 1.0;
-  const cacheKey = `${profile}:${clean}`;
+  const cacheKey = `${voiceId}:${clean}`;
   const cachedUrl = audioUrlCache.get(cacheKey);
   if (cachedUrl) {
-    await playAudioUrl(cachedUrl, playbackRate);
+    await playGeneratedAudio(cachedUrl, playbackRate);
     return;
   }
 
+  let url: string;
   try {
-    const tts = await ensurePiperModelLoaded(profile);
+    const tts = await ensurePiperModelLoaded(profile, generation);
+    if (generation !== voiceGeneration || requestSeq !== speakRequestSeq) return;
     emitPiperStatus({ state: "synthesizing", voiceProfile: profile });
-    const session = await getPiperSession(tts, profile);
+    const session = await getPiperSession(tts, profile, generation);
+    if (generation !== voiceGeneration || requestSeq !== speakRequestSeq) return;
     const piperText = /[.!?]$/.test(clean) ? clean : `${clean}.`;
-    const wav = await session.predict(piperText);
-    const url = URL.createObjectURL(wav);
+    const wav = await runSerializedPredict(session, piperText);
+    if (generation !== voiceGeneration || requestSeq !== speakRequestSeq) return;
+    url = URL.createObjectURL(wav);
     audioUrlCache.set(cacheKey, url);
-    await playAudioUrl(url, playbackRate);
   } catch (error) {
+    if (error instanceof VoiceSwitchedError || generation !== voiceGeneration) {
+      return;
+    }
     piperSessionPromise = null;
     piperSessionProfile = null;
+    loadedProfiles.delete(profile);
+    resetPiperSingleton(resolvedPiperModule);
+    void purgeCachedVoice(resolvedPiperModule, voiceId);
     console.error("[PiperTTS]", error);
-    emitPiperStatus({
-      state: "error",
-      message: error instanceof Error ? error.message : String(error),
-      voiceProfile: profile,
-    });
-    speakWithNativeTts(text, slow, profile);
+    if (requestSeq === speakRequestSeq) {
+      emitPiperStatus({
+        state: "error",
+        message: error instanceof Error ? error.message : String(error),
+        voiceProfile: profile,
+      });
+      speakWithNativeTts(text, slow, profile);
+    }
+    return;
   }
+
+  if (generation !== voiceGeneration || requestSeq !== speakRequestSeq) return;
+  await playGeneratedAudio(url, playbackRate);
 }
 
 /**
