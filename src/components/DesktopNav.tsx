@@ -14,7 +14,6 @@ import { useAuth } from "@/components/AuthProvider";
 import AuthButton from "@/components/AuthButton";
 import { useLanguage } from "@/components/LanguageProvider";
 import LanguageToggle from "@/components/LanguageToggle";
-import TtsVoiceToggle from "@/components/TtsVoiceToggle";
 
 export default function DesktopNav() {
   const { user } = useAuth();
@@ -64,7 +63,6 @@ export default function DesktopNav() {
         <Info className="h-4 w-4" />
         <span>{strings.nav.credits}</span>
       </Link>
-      <TtsVoiceToggle />
       <LanguageToggle />
       <AuthButton />
     </nav>

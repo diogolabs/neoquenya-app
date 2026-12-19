@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Scale } from "lucide-react";
+import { ArrowLeft, BookOpen, Scale, Volume2 } from "lucide-react";
 
 export default function CreditosPage() {
   return (
@@ -53,6 +53,48 @@ export default function CreditosPage() {
             </li>
           </ul>
         </div>
+      </section>
+
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+        <div className="flex items-center gap-2.5 text-emerald-900">
+          <Volume2 className="h-5 w-5" />
+          <h2 className="text-lg font-bold">
+            Síntese de Voz Offline (Supertonic 3)
+          </h2>
+        </div>
+        <p className="text-sm leading-relaxed text-slate-700">
+          A pronúncia em voz feminina finlandesa offline é gerada localmente no
+          navegador com o modelo{" "}
+          <strong>Supertonic 3</strong> (Supertone, pesos quantizados INT8),
+          executado via <strong>ONNX Runtime Web (WebAssembly)</strong>, sem
+          envio de texto para servidores externos.
+        </p>
+        <ul className="list-disc pl-5 space-y-1 text-sm text-slate-700">
+          <li>
+            Modelo:{" "}
+            <a
+              href="https://huggingface.co/Supertone/supertonic-3"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-emerald-700 underline"
+            >
+              Supertone/supertonic-3
+            </a>{" "}
+            — Licença <strong>BigScience Open RAIL-M</strong>.
+          </li>
+          <li>
+            Runtime local:{" "}
+            <a
+              href="https://onnxruntime.ai/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-emerald-700 underline"
+            >
+              ONNX Runtime Web
+            </a>{" "}
+            (MIT License).
+          </li>
+        </ul>
       </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">

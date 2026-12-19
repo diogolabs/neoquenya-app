@@ -1,13 +1,29 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AlertCircle, CheckCircle2, Download, X } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Download,
+  Loader2,
+  RefreshCw,
+  X,
+} from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
-import { PIPER_TTS_STATUS_EVENT, type PiperTtsStatus } from "@/lib/audio";
+import {
+  retryLastOfflineSpeech,
+  TTS_STATUS_EVENT,
+  type TtsStatus,
+} from "@/lib/audio";
 
-export default function PiperTtsStatusToast() {
+function formatMb(bytes?: number): string | null {
+  if (typeof bytes !== "number" || bytes <= 0) return null;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+export default function TtsStatusToast() {
   const { locale } = useLanguage();
-  const [status, setStatus] = useState<PiperTtsStatus | null>(null);
+  const [status, setStatus] = useState<TtsStatus | null>(null);
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -19,8 +35,13 @@ export default function PiperTtsStatusToast() {
     };
 
     const handleStatus = (event: Event) => {
-      const detail = (event as CustomEvent<PiperTtsStatus>).detail;
-      if (!detail || detail.state === "synthesizing") return;
+      const detail = (event as CustomEvent<TtsStatus>).detail;
+      if (!detail) return;
+
+      if (detail.state === "synthesizing") {
+        setStatus((prev) => (prev?.state === "error" ? null : prev));
+        return;
+      }
 
       clearHideTimer();
       setStatus(detail);
@@ -28,24 +49,23 @@ export default function PiperTtsStatusToast() {
       if (detail.state === "ready") {
         hideTimerRef.current = setTimeout(() => {
           setStatus(null);
-        }, 2000);
+        }, 2500);
       }
     };
 
-    window.addEventListener(PIPER_TTS_STATUS_EVENT, handleStatus);
+    window.addEventListener(TTS_STATUS_EVENT, handleStatus);
     return () => {
       clearHideTimer();
-      window.removeEventListener(PIPER_TTS_STATUS_EVENT, handleStatus);
+      window.removeEventListener(TTS_STATUS_EVENT, handleStatus);
     };
   }, []);
 
   if (!status) return null;
 
   const isEn = locale === "en-GB";
-  const isPtBrVoice = status.voiceProfile === "pt-BR";
-  const voiceLabelPt = isPtBrVoice ? "voz PT-BR" : "voz finlandesa";
-  const voiceLabelEn = isPtBrVoice ? "PT-BR voice" : "Finnish voice";
   const progress = typeof status.progress === "number" ? status.progress : 0;
+  const loadedMb = formatMb(status.loadedBytes);
+  const totalMb = formatMb(status.totalBytes);
 
   return (
     <div
@@ -59,6 +79,9 @@ export default function PiperTtsStatusToast() {
             {status.state === "downloading" && (
               <Download className="mt-0.5 h-4 w-4 shrink-0 animate-pulse text-amber-300" />
             )}
+            {status.state === "initializing" && (
+              <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-amber-300" />
+            )}
             {status.state === "ready" && (
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
             )}
@@ -68,25 +91,49 @@ export default function PiperTtsStatusToast() {
 
             <div className="min-w-0 text-xs leading-relaxed">
               {status.state === "downloading" && (
+                <>
+                  <p className="font-medium text-amber-100">
+                    {isEn
+                      ? `Downloading Finnish female voice (${progress}%) — first use only...`
+                      : `Baixando voz finlandesa feminina (${progress}%) — apenas no primeiro uso...`}
+                  </p>
+                  {loadedMb && totalMb && (
+                    <p className="mt-0.5 text-[11px] text-amber-200/75">
+                      {loadedMb} / {totalMb}
+                    </p>
+                  )}
+                </>
+              )}
+              {status.state === "initializing" && (
                 <p className="font-medium text-amber-100">
                   {isEn
-                    ? `Downloading ${voiceLabelEn} (${progress}%) — first use only...`
-                    : `Baixando ${voiceLabelPt} (${progress}%) — apenas no primeiro uso...`}
+                    ? "Preparing offline voice engine..."
+                    : "Preparando motor de voz offline..."}
                 </p>
               )}
               {status.state === "ready" && (
                 <p className="font-medium text-emerald-200">
                   {isEn
-                    ? `${isPtBrVoice ? "PT-BR" : "Finnish"} voice ready and saved in cache`
-                    : `${isPtBrVoice ? "Voz PT-BR" : "Voz finlandesa"} pronta e salva em cache`}
+                    ? "Finnish female voice ready and saved offline"
+                    : "Voz finlandesa feminina pronta e salva offline"}
                 </p>
               )}
               {status.state === "error" && (
-                <p className="font-medium text-rose-200">
-                  {isEn
-                    ? "Could not load offline voice; trying system voice."
-                    : "Não foi possível carregar a voz offline; tentando voz do sistema."}
-                </p>
+                <div className="space-y-2">
+                  <p className="font-medium text-rose-200">
+                    {isEn
+                      ? "Could not download or load the offline Finnish female voice."
+                      : "Não foi possível baixar ou carregar a voz finlandesa feminina offline."}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => retryLastOfflineSpeech()}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400/20 px-2.5 py-1 text-[11px] font-semibold text-amber-200 border border-amber-300/35 hover:bg-amber-400/30 transition"
+                  >
+                    <RefreshCw className="h-3 w-3" />
+                    <span>{isEn ? "Try again" : "Tentar novamente"}</span>
+                  </button>
+                </div>
               )}
             </div>
           </div>
