@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen, Info, Lock, LogIn } from "lucide-react";
+import { BookOpen, Lock, LogIn } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { useLanguage } from "@/components/LanguageProvider";
 
@@ -59,18 +59,6 @@ export default function AuthGate({
             <BookOpen className="h-4 w-4" />
             <span>{strings.authGate.goDictionary}</span>
           </Link>
-        </div>
-
-        <div className="mt-2 rounded-xl border border-amber-800/15 bg-[#fbf7ee] p-4 text-left text-xs leading-relaxed text-slate-700 space-y-2">
-          <div className="flex items-center gap-1.5 font-semibold text-[#10261e]">
-            <Info className="h-3.5 w-3.5 shrink-0 text-emerald-800" />
-            <span>{strings.authGate.systemReqTitle}</span>
-          </div>
-          <ul className="list-disc pl-4 space-y-1 marker:text-emerald-700">
-            {strings.authGate.systemReqItems.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
         </div>
       </div>
     );

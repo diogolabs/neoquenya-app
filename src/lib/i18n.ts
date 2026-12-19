@@ -25,12 +25,6 @@ export const UI_STRINGS = {
         "Entre com sua conta Google para acessar o curso, salvar seu progresso, fazer revisões espaçadas e participar do ranking.",
       signInGoogle: "Entrar com Google",
       goDictionary: "Ir para o Dicionário",
-      systemReqTitle: "Requisitos de sistema do curso",
-      systemReqItems: [
-        "Navegador moderno atualizado com suporte a WebAssembly (Chrome, Edge, Firefox ou Safari).",
-        "Conexão com a internet no primeiro uso para baixar a voz finlandesa feminina offline (~145 MB, baixada uma única vez).",
-        "Pelo menos ~200 MB livres no armazenamento do navegador (evite modo anônimo/privado para manter o áudio salvo).",
-      ],
     },
     dictionary: {
       title: "Dicionário de Quenya & Neo-Quenya",
@@ -101,12 +95,6 @@ export const UI_STRINGS = {
         "Sign in with your Google account to access the course, save your progress, practise spaced repetition, and join the leaderboard.",
       signInGoogle: "Sign in with Google",
       goDictionary: "Go to Dictionary",
-      systemReqTitle: "Course system requirements",
-      systemReqItems: [
-        "Up-to-date modern browser with WebAssembly support (Chrome, Edge, Firefox, or Safari).",
-        "Internet connection on first use to download the offline Finnish female voice (~145 MB, downloaded once).",
-        "At least ~200 MB of free browser storage (avoid incognito/private mode so audio stays saved).",
-      ],
     },
     dictionary: {
       title: "Quenya & Neo-Quenya Dictionary",
