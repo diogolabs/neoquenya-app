@@ -1,5 +1,9 @@
 import {
   COURSE_ADJECTIVES,
+  COURSE_ADVERBS,
+  COURSE_AUXILIARIES,
+  COURSE_CONJUNCTIONS_RELATIVES,
+  COURSE_DERIVATIONS,
   COURSE_GREETINGS,
   COURSE_INTERROGATIVES,
   COURSE_NOUNS,
@@ -26,10 +30,15 @@ import {
 import { Exercise, Lesson } from "@/lib/curriculum";
 import { LexemeMemoryRecord } from "@/lib/lexemeMemory";
 import {
+  buildActiveParticiple,
+  buildGerund,
   buildImperative,
+  buildOptative,
+  buildPassiveParticiple,
   conjugateVerb,
   getCaseDistractors,
   getDualPartitiveDistractors,
+  getParticipleDistractors,
   getPluralDistractors,
   getPossessiveDistractors,
   getVerbDistractors,
@@ -1101,6 +1110,384 @@ function buildPossessivePronounExercise(
   };
 }
 
+function buildPerfectAndUVerbExercise(
+  idx: number,
+  maxUnit: number,
+  memoryMap: Record<string, LexemeMemoryRecord>,
+  rng: () => number
+): Exercise {
+  const verbs = COURSE_VERBS.filter((v) => v.unit <= maxUnit);
+  const uVerbs = verbs.filter((v) => v.type === "u-stem");
+  const isUVerbTense = idx % 2 === 1 && uVerbs.length > 0;
+
+  if (isUVerbTense) {
+    const verb = pickAdaptiveItem(uVerbs, memoryMap, rng);
+    const tenses: VerbTense[] = ["present", "past", "future", "perfect"];
+    const tense = tenses[idx % tenses.length];
+    const form = conjugateVerb(verb, tense, "3sg");
+    const distractors = getVerbDistractors(verb, tense, "3sg");
+    const tenseLabel =
+      tense === "present"
+        ? "presente contínuo"
+        : tense === "past"
+        ? "passado"
+        : tense === "future"
+        ? "futuro (-úva)"
+        : "perfeito";
+    const { options, correctIndex } = buildChoiceOptions(form, distractors, rng);
+    return {
+      id: `dyn-uverb-mc-${idx}-${verb.id}-${tense}`,
+      type: "multiple-choice",
+      prompt: `Qual é o ${tenseLabel} (3ª sg.) do verbo em -u «${verb.word}» (${verb.ptInf})?`,
+      options,
+      correctIndex,
+      explanation: `Para verbos em -u como «${verb.word}», o ${tenseLabel} é «${form}».`,
+      lookupWords: [verb.word.replace(/-$/, "")],
+      lexemeIds: [verb.id],
+      grammarRules: ["rule:u-stem-verbs"],
+      isDynamic: true,
+    };
+  }
+
+  const verb = pickAdaptiveItem(verbs, memoryMap, rng);
+  const subject: VerbSubject = idx % 3 === 0 ? "1sg" : idx % 3 === 1 ? "2sg" : "3sg";
+  const form = conjugateVerb(verb, "perfect", subject);
+  const subLabel = subject === "1sg" ? "1ª sg. (eu)" : subject === "2sg" ? "2ª sg. (você)" : "3ª sg.";
+  if (idx % 4 === 2) {
+    return {
+      id: `dyn-perf-type-${idx}-${verb.id}-${subject}`,
+      type: "typing",
+      prompt: `Digite o tempo perfeito (${subLabel}) de «${verb.word}» (${verb.ptInf}):`,
+      acceptedAnswers: [form],
+      placeholder: "Digite em Quenya...",
+      explanation: `O perfeito de «${verb.word}» (${subLabel}) é «${form}».`,
+      lookupWords: [verb.word.replace(/-$/, "")],
+      lexemeIds: [verb.id],
+      grammarRules: ["rule:tense-perfect"],
+      isDynamic: true,
+    };
+  }
+  const distractors = getVerbDistractors(verb, "perfect", subject);
+  const { options, correctIndex } = buildChoiceOptions(form, distractors, rng);
+  return {
+    id: `dyn-perf-mc-${idx}-${verb.id}-${subject}`,
+    type: "multiple-choice",
+    prompt: `Qual forma está no perfeito (${subLabel}) de «${verb.word}» (${verb.ptInf})?`,
+    options,
+    correctIndex,
+    explanation: `O perfeito de «${verb.word}» (${subLabel}) é «${form}».`,
+    lookupWords: [verb.word.replace(/-$/, "")],
+    lexemeIds: [verb.id],
+    grammarRules: ["rule:tense-perfect"],
+    isDynamic: true,
+  };
+}
+
+function buildOptativeConditionalExercise(
+  idx: number,
+  maxUnit: number,
+  memoryMap: Record<string, LexemeMemoryRecord>,
+  rng: () => number
+): Exercise {
+  if (idx % 3 === 0) {
+    const verbs = COURSE_VERBS.filter((v) => v.unit <= maxUnit);
+    const verb = pickAdaptiveItem(verbs, memoryMap, rng);
+    const noun = pickCompatibleNounForVerb(verb, maxUnit, memoryMap, rng);
+    const opt = buildOptative(verb, "2sg");
+    const obj = verb.requiresAllative
+      ? inflectAllative(noun.word, noun.stem)
+      : noun.word;
+    const answerTokens = [...opt.split(" "), "i", obj];
+    return {
+      id: `dyn-opt-wb-${idx}-${verb.id}-${noun.id}`,
+      type: "word-bank",
+      prompt: `Monte o desejo optativo: «que ${verb.ptFuture2sg} ${verb.requiresAllative ? ptParaSg(noun) : ptDefSg(noun)}!»`,
+      bank: shuffleWithRng([...answerTokens, "qui", "lá"], rng),
+      answerTokens,
+      explanation: `O modo optativo usa «nai» + futuro: ${answerTokens.join(" ")}.`,
+      lookupWords: ["nai", verb.word.replace(/-$/, ""), noun.word],
+      lexemeIds: [verb.id, noun.id],
+      grammarRules: ["rule:optative"],
+      isDynamic: true,
+    };
+  }
+
+  const moodPairs = [
+    { quenya: "nai", pt: "possa ser que / tomara" },
+    { quenya: "qui", pt: "se (condicional)" },
+    { quenya: "laqui", pt: "a menos que" },
+    { quenya: "cé", pt: "talvez / caso" },
+  ];
+  if (idx % 3 === 1) {
+    return {
+      id: `dyn-mood-match-${idx}`,
+      type: "matching",
+      prompt: "Relacione as partículas de optativo e condição:",
+      pairs: moodPairs,
+      explanation: "Partículas fundamentais para desejos e hipóteses.",
+      lookupWords: moodPairs.map((p) => p.quenya),
+      lexemeIds: moodPairs.map((p) => `mood:${p.quenya}`),
+      grammarRules: ["rule:conditional"],
+      isDynamic: true,
+    };
+  }
+
+  const target = pickRandom(moodPairs, rng);
+  const { options, correctIndex } = buildChoiceOptions(
+    target.pt,
+    moodPairs.filter((p) => p.quenya !== target.quenya).map((p) => p.pt),
+    rng
+  );
+  return {
+    id: `dyn-mood-mc-${idx}-${target.quenya}`,
+    type: "multiple-choice",
+    prompt: `Qual é o significado da partícula «${target.quenya}»?`,
+    options,
+    correctIndex,
+    explanation: `«${target.quenya}» significa «${target.pt}».`,
+    lookupWords: [target.quenya],
+    lexemeIds: [`mood:${target.quenya}`],
+    grammarRules: ["rule:conditional"],
+    isDynamic: true,
+  };
+}
+
+function buildDemonstrativeRelativeExercise(
+  idx: number,
+  maxUnit: number,
+  memoryMap: Record<string, LexemeMemoryRecord>,
+  rng: () => number
+): Exercise {
+  if (idx % 3 === 0) {
+    const picked = shuffleWithRng(COURSE_CONJUNCTIONS_RELATIVES, rng).slice(0, 4);
+    return {
+      id: `dyn-cl-match-${idx}`,
+      type: "matching",
+      prompt: "Relacione os demonstrativos, relativos e conjunções:",
+      pairs: picked.map((p) => ({ quenya: p.quenya, pt: p.pt })),
+      explanation: "Conectores essenciais para orações subordinadas e complexas.",
+      lookupWords: picked.map((p) => p.quenya),
+      lexemeIds: picked.map((p) => p.id),
+      grammarRules: ["rule:relatives"],
+      isDynamic: true,
+    };
+  }
+
+  if (idx % 3 === 1) {
+    const item = pickAdaptiveItem(COURSE_CONJUNCTIONS_RELATIVES, memoryMap, rng);
+    const others = COURSE_CONJUNCTIONS_RELATIVES.filter(
+      (c) => c.id !== item.id
+    ).map((c) => c.quenya);
+    const { options, correctIndex } = buildChoiceOptions(
+      item.quenya,
+      others,
+      rng
+    );
+    return {
+      id: `dyn-cl-mc-${idx}-${item.id}`,
+      type: "multiple-choice",
+      prompt: `Qual termo em Quenya significa «${item.pt}»?`,
+      options,
+      correctIndex,
+      explanation: `«${item.quenya}» = ${item.pt}. ${item.note}`,
+      lookupWords: [item.quenya],
+      lexemeIds: [item.id],
+      grammarRules: ["rule:relatives"],
+      isDynamic: true,
+    };
+  }
+
+  const demo = pickRandom(
+    COURSE_CONJUNCTIONS_RELATIVES.filter((c) => c.category === "demonstrative"),
+    rng
+  );
+  const nouns = COURSE_NOUNS.filter((n) => n.unit <= maxUnit);
+  const noun = pickAdaptiveItem(nouns, memoryMap, rng);
+  const answerTokens = [demo.quenya, noun.word];
+  return {
+    id: `dyn-demo-wb-${idx}-${demo.id}-${noun.id}`,
+    type: "word-bank",
+    prompt: `Monte em Quenya: «${demo.pt} ${noun.ptSg}»`,
+    bank: shuffleWithRng([...answerTokens, "ar", "yá"], rng),
+    answerTokens,
+    explanation: `«${demo.quenya}» (${demo.pt}) + «${noun.word}» (${noun.ptSg}).`,
+    lookupWords: [demo.quenya, noun.word],
+    lexemeIds: [demo.id, noun.id],
+    grammarRules: ["rule:demonstratives"],
+    isDynamic: true,
+  };
+}
+
+function buildAdverbAuxiliaryExercise(
+  idx: number,
+  maxUnit: number,
+  memoryMap: Record<string, LexemeMemoryRecord>,
+  rng: () => number
+): Exercise {
+  if (idx % 3 === 0) {
+    return {
+      id: `dyn-aux-match-${idx}`,
+      type: "matching",
+      prompt: "Conecte os verbos auxiliares em Quenya:",
+      pairs: COURSE_AUXILIARIES.map((a) => ({ quenya: a.quenya, pt: a.pt })),
+      explanation: "Auxiliares são seguidos pelo verbo principal no aoristo/infinitivo.",
+      lookupWords: COURSE_AUXILIARIES.map((a) => a.stem),
+      lexemeIds: COURSE_AUXILIARIES.map((a) => a.id),
+      grammarRules: ["rule:auxiliaries"],
+      isDynamic: true,
+    };
+  }
+
+  if (idx % 3 === 1) {
+    const adv = pickAdaptiveItem(COURSE_ADVERBS, memoryMap, rng);
+    const others = [
+      ...COURSE_ADVERBS.filter((a) => a.id !== adv.id).map((a) => a.pt),
+      "ontem",
+      "debaixo",
+    ];
+    const { options, correctIndex } = buildChoiceOptions(adv.pt, others, rng);
+    return {
+      id: `dyn-adv-mc-${idx}-${adv.id}`,
+      type: "multiple-choice",
+      prompt: `Qual é o significado do advérbio «${adv.quenya}»?`,
+      options,
+      correctIndex,
+      explanation: `«${adv.quenya}» = ${adv.pt}. ${adv.note}`,
+      lookupWords: [adv.quenya],
+      lexemeIds: [adv.id],
+      grammarRules: ["rule:adverbs"],
+      isDynamic: true,
+    };
+  }
+
+  const aux = pickAdaptiveItem(COURSE_AUXILIARIES, memoryMap, rng);
+  const verbs = COURSE_VERBS.filter((v) => v.unit <= maxUnit && v.type === "primary");
+  const verb = pickAdaptiveItem(verbs, memoryMap, rng);
+  const aux1sg = `${aux.stem}${aux.quenya.endsWith("a-") ? "n" : "in"}`;
+  const vAor = conjugateVerb(verb, "aorist", "3sg");
+  const answerTokens = [aux1sg, vAor];
+  return {
+    id: `dyn-aux-wb-${idx}-${aux.id}-${verb.id}`,
+    type: "word-bank",
+    prompt: `Monte em Quenya: «eu consigo/posso ${verb.ptInf}» (usando ${aux.quenya})`,
+    bank: shuffleWithRng([...answerTokens, "lá", "sí"], rng),
+    answerTokens,
+    explanation: `Auxiliar conjugado («${aux1sg}») + aoristo («${vAor}»). ${aux.note}`,
+    lookupWords: [aux.stem, verb.word.replace(/-$/, "")],
+    lexemeIds: [aux.id, verb.id],
+    grammarRules: ["rule:auxiliaries"],
+    isDynamic: true,
+  };
+}
+
+function buildParticipleGerundExercise(
+  idx: number,
+  maxUnit: number,
+  memoryMap: Record<string, LexemeMemoryRecord>,
+  rng: () => number
+): Exercise {
+  const verbs = COURSE_VERBS.filter((v) => v.unit <= maxUnit);
+  const verb = pickAdaptiveItem(verbs, memoryMap, rng);
+  const mode = idx % 3 === 0 ? "active" : idx % 3 === 1 ? "passive" : "gerund";
+  const form =
+    mode === "active"
+      ? buildActiveParticiple(verb)
+      : mode === "passive"
+      ? buildPassiveParticiple(verb)
+      : buildGerund(verb);
+  const label =
+    mode === "active"
+      ? "particípio ativo"
+      : mode === "passive"
+      ? "particípio passivo"
+      : "gerúndio";
+  const ruleId = mode === "gerund" ? "rule:gerund" : "rule:participles";
+
+  if (idx % 4 === 3) {
+    return {
+      id: `dyn-part-type-${idx}-${verb.id}-${mode}`,
+      type: "typing",
+      prompt: `Digite o ${label} de «${verb.word}» (${verb.ptInf}):`,
+      acceptedAnswers: [form],
+      placeholder: "Digite em Quenya...",
+      explanation: `O ${label} de «${verb.word}» é «${form}».`,
+      lookupWords: [verb.word.replace(/-$/, "")],
+      lexemeIds: [verb.id],
+      grammarRules: [ruleId],
+      isDynamic: true,
+    };
+  }
+
+  const distractors = getParticipleDistractors(verb, form);
+  const { options, correctIndex } = buildChoiceOptions(form, distractors, rng);
+  return {
+    id: `dyn-part-mc-${idx}-${verb.id}-${mode}`,
+    type: "multiple-choice",
+    prompt: `Qual forma é o ${label} de «${verb.word}» (${verb.ptInf})?`,
+    options,
+    correctIndex,
+    explanation: `O ${label} regular de «${verb.word}» é «${form}».`,
+    lookupWords: [verb.word.replace(/-$/, "")],
+    lexemeIds: [verb.id],
+    grammarRules: [ruleId],
+    isDynamic: true,
+  };
+}
+
+function buildDerivationExercise(
+  idx: number,
+  memoryMap: Record<string, LexemeMemoryRecord>,
+  rng: () => number
+): Exercise {
+  if (idx % 3 === 0) {
+    const picked = shuffleWithRng(COURSE_DERIVATIONS, rng).slice(0, 4);
+    return {
+      id: `dyn-der-match-${idx}`,
+      type: "matching",
+      prompt: "Relacione as palavras derivadas aos seus significados:",
+      pairs: picked.map((d) => ({ quenya: d.derived, pt: d.pt })),
+      explanation: "Afixos produtivos (-ima, -inqua, ú-, -indo, -nwa) ampliam o léxico.",
+      lookupWords: picked.map((d) => d.derived),
+      lexemeIds: picked.map((d) => d.id),
+      grammarRules: ["rule:derivation"],
+      isDynamic: true,
+    };
+  }
+
+  const item = pickAdaptiveItem(COURSE_DERIVATIONS, memoryMap, rng);
+  if (idx % 3 === 1) {
+    const others = COURSE_DERIVATIONS.filter((d) => d.id !== item.id).map(
+      (d) => d.pt
+    );
+    const { options, correctIndex } = buildChoiceOptions(item.pt, others, rng);
+    return {
+      id: `dyn-der-mc-${idx}-${item.id}`,
+      type: "multiple-choice",
+      prompt: `A partir de «${item.base}» + afixo «${item.affix}», o que significa «${item.derived}»?`,
+      options,
+      correctIndex,
+      explanation: item.note,
+      lookupWords: [item.derived],
+      lexemeIds: [item.id],
+      grammarRules: ["rule:derivation"],
+      isDynamic: true,
+    };
+  }
+
+  return {
+    id: `dyn-der-type-${idx}-${item.id}`,
+    type: "typing",
+    prompt: `Traduza para o Quenya (derivado de «${item.base}»): «${item.pt}»`,
+    acceptedAnswers: [item.derived],
+    placeholder: "Digite em Quenya...",
+    explanation: `${item.derived} = ${item.pt}. ${item.note}`,
+    lookupWords: [item.derived],
+    lexemeIds: [item.id],
+    grammarRules: ["rule:derivation"],
+    isDynamic: true,
+  };
+}
+
 function generateDynamicForLessonId(
   lessonId: string,
   idx: number,
@@ -1213,6 +1600,34 @@ function generateDynamicForLessonId(
         rng
       );
     }
+    case "licao-17-perfeito-verbos-u":
+      return buildPerfectAndUVerbExercise(idx, 10, memoryMap, rng);
+    case "licao-18-optativo-condicional":
+      return buildOptativeConditionalExercise(idx, 10, memoryMap, rng);
+    case "licao-19-demonstrativos-relativos-conjuncoes":
+      return buildDemonstrativeRelativeExercise(idx, 11, memoryMap, rng);
+    case "licao-20-adverbios-auxiliares":
+      return buildAdverbAuxiliaryExercise(idx, 11, memoryMap, rng);
+    case "licao-21-participios-gerundios":
+      return buildParticipleGerundExercise(idx, 12, memoryMap, rng);
+    case "licao-22-derivacao-frases-classicas":
+      return buildDerivationExercise(idx, memoryMap, rng);
+    case "revisao-bloco-4": {
+      const pool = [
+        "licao-17-perfeito-verbos-u",
+        "licao-18-optativo-condicional",
+        "licao-19-demonstrativos-relativos-conjuncoes",
+        "licao-20-adverbios-auxiliares",
+        "licao-21-participios-gerundios",
+        "licao-22-derivacao-frases-classicas",
+      ];
+      return generateDynamicForLessonId(
+        pool[idx % pool.length],
+        idx,
+        memoryMap,
+        rng
+      );
+    }
     default:
       return buildVerbSentenceExercise(idx, "present", 6, true, memoryMap, rng);
   }
@@ -1286,6 +1701,12 @@ export function generatePersonalizedReviewExercises(
     { unit: 8, lessonId: "licao-14-numerais-comparacao" },
     { unit: 9, lessonId: "licao-15-negacao-perguntas-imperativo" },
     { unit: 9, lessonId: "licao-16-possessivos-pronomes-plurais" },
+    { unit: 10, lessonId: "licao-17-perfeito-verbos-u" },
+    { unit: 10, lessonId: "licao-18-optativo-condicional" },
+    { unit: 11, lessonId: "licao-19-demonstrativos-relativos-conjuncoes" },
+    { unit: 11, lessonId: "licao-20-adverbios-auxiliares" },
+    { unit: 12, lessonId: "licao-21-participios-gerundios" },
+    { unit: 12, lessonId: "licao-22-derivacao-frases-classicas" },
   ];
 
   const eligible = lessonIdsByUnit
@@ -1317,7 +1738,9 @@ export type ReviewTopicId =
   | "verbs"
   | "plurals"
   | "pronouns"
-  | "negation-questions";
+  | "negation-questions"
+  | "perfect-moods"
+  | "clauses-participles";
 
 export interface ReviewTopicConfig {
   id: ReviewTopicId;
@@ -1379,6 +1802,28 @@ export const REVIEW_TOPICS: readonly ReviewTopicConfig[] = [
     minUnit: 9,
     lessonIds: ["licao-15-negacao-perguntas-imperativo"],
   },
+  {
+    id: "perfect-moods",
+    title: "Perfeito e Modos",
+    description: "Tempo perfeito, verbos em -u (turu-, kelu-), optativo (nai) e condicionais (qui/laqui).",
+    minUnit: 10,
+    lessonIds: [
+      "licao-17-perfeito-verbos-u",
+      "licao-18-optativo-condicional",
+    ],
+  },
+  {
+    id: "clauses-participles",
+    title: "Relativos, Particípios e Derivação",
+    description: "Demonstrativos, relativos, advérbios, auxiliares, particípios e afixos.",
+    minUnit: 11,
+    lessonIds: [
+      "licao-19-demonstrativos-relativos-conjuncoes",
+      "licao-20-adverbios-auxiliares",
+      "licao-21-participios-gerundios",
+      "licao-22-derivacao-frases-classicas",
+    ],
+  },
 ];
 
 const LESSON_UNIT_MAP: Record<string, number> = {
@@ -1398,6 +1843,12 @@ const LESSON_UNIT_MAP: Record<string, number> = {
   "licao-14-numerais-comparacao": 8,
   "licao-15-negacao-perguntas-imperativo": 9,
   "licao-16-possessivos-pronomes-plurais": 9,
+  "licao-17-perfeito-verbos-u": 10,
+  "licao-18-optativo-condicional": 10,
+  "licao-19-demonstrativos-relativos-conjuncoes": 11,
+  "licao-20-adverbios-auxiliares": 11,
+  "licao-21-participios-gerundios": 12,
+  "licao-22-derivacao-frases-classicas": 12,
 };
 
 export function generateTopicReviewExercises(
@@ -1467,6 +1918,17 @@ export function generateWeakPointsReviewExercises(
     "rule:possessive-suffix": "licao-16-possessivos-pronomes-plurais",
     "rule:plural-pronouns": "licao-16-possessivos-pronomes-plurais",
     "rule:adj-agreement": "licao-7-adjetivos",
+    "rule:tense-perfect": "licao-17-perfeito-verbos-u",
+    "rule:u-stem-verbs": "licao-17-perfeito-verbos-u",
+    "rule:optative": "licao-18-optativo-condicional",
+    "rule:conditional": "licao-18-optativo-condicional",
+    "rule:demonstratives": "licao-19-demonstrativos-relativos-conjuncoes",
+    "rule:relatives": "licao-19-demonstrativos-relativos-conjuncoes",
+    "rule:adverbs": "licao-20-adverbios-auxiliares",
+    "rule:auxiliaries": "licao-20-adverbios-auxiliares",
+    "rule:participles": "licao-21-participios-gerundios",
+    "rule:gerund": "licao-21-participios-gerundios",
+    "rule:derivation": "licao-22-derivacao-frases-classicas",
   };
 
   const weakLessons = Object.values(memoryMap)

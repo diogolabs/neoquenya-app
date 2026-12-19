@@ -7,7 +7,7 @@ export type NominalCase =
   | "dative"
   | "possessive"
   | "instrumental";
-export type VerbTense = "aorist" | "present" | "past" | "future";
+export type VerbTense = "aorist" | "present" | "past" | "future" | "perfect";
 export type VerbSubject =
   | "1sg"
   | "2sg"
@@ -21,11 +21,12 @@ export type PossessivePerson = "1sg" | "2sg" | "3sg" | "1pl-excl" | "3pl";
 export interface MorphVerbSpec {
   word: string;
   stem: string;
-  type: "primary" | "a-stem";
+  type: "primary" | "a-stem" | "u-stem";
   aorist?: string;
   present?: string;
   past?: string;
   future?: string;
+  perfect?: string;
 }
 
 const VOWEL_END_RE = /[aeiouáéíóúë]$/i;
@@ -39,6 +40,15 @@ function lengthenFirstVowel(stem: string): string {
     u: "ú",
   };
   return stem.replace(/[aeiou]/i, (ch) => map[ch.toLowerCase()] ?? ch);
+}
+
+function extractFirstVowel(stem: string): string {
+  const plain = stem
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+  const match = plain.match(/[aeiou]/);
+  return match ? match[0] : "a";
 }
 
 /**
@@ -241,7 +251,7 @@ export function conjugateVerb(
   const cleanStem = verb.stem.replace(/-$/, "");
 
   if (tense === "aorist") {
-    if (verb.type === "a-stem") {
+    if (verb.type === "a-stem" || verb.type === "u-stem") {
       const base = verb.aorist ?? cleanStem;
       return base + suffix;
     }
@@ -259,6 +269,8 @@ export function conjugateVerb(
       verb.present ??
       (verb.type === "a-stem"
         ? lengthenFirstVowel(cleanStem)
+        : verb.type === "u-stem"
+        ? `${cleanStem}a`
         : `${lengthenFirstVowel(cleanStem)}a`);
     return base + suffix;
   }
@@ -266,7 +278,7 @@ export function conjugateVerb(
   if (tense === "past") {
     let base = verb.past;
     if (!base) {
-      if (verb.type === "a-stem") {
+      if (verb.type === "a-stem" || verb.type === "u-stem") {
         base = `${cleanStem}në`;
       } else {
         base = `${lengthenFirstVowel(cleanStem)}ë`;
@@ -278,7 +290,30 @@ export function conjugateVerb(
     return base + suffix;
   }
 
-  // future (-uva)
+  if (tense === "perfect") {
+    let base = verb.perfect;
+    if (!base) {
+      const stemRoot =
+        verb.type === "a-stem"
+          ? cleanStem.replace(/a$/i, "")
+          : verb.type === "u-stem"
+          ? cleanStem.replace(/u$/i, "")
+          : cleanStem;
+      const prefix = extractFirstVowel(stemRoot);
+      base = `${prefix}${lengthenFirstVowel(stemRoot)}ië`;
+    }
+    if (suffix && /ë$/i.test(base)) {
+      return base.slice(0, -1) + "e" + suffix;
+    }
+    return base + suffix;
+  }
+
+  // future (-uva / -úva)
+  if (verb.type === "u-stem") {
+    const baseRoot = cleanStem.replace(/u$/i, "");
+    const futureBase = verb.future ?? `${baseRoot}úva`;
+    return futureBase + suffix;
+  }
   const baseRoot =
     verb.type === "a-stem" ? cleanStem.replace(/a$/i, "") : cleanStem;
   const futureBase = verb.future ?? `${baseRoot}uva`;
@@ -292,6 +327,60 @@ export function buildImperative(
 ): string {
   const aorist = conjugateVerb(verb, "aorist", "3sg");
   return `${negative ? "áva" : "á"} ${aorist}`;
+}
+
+/** Optativo (desejo): nai + futuro. */
+export function buildOptative(
+  verb: MorphVerbSpec,
+  subject: VerbSubject = "3sg"
+): string {
+  return `nai ${conjugateVerb(verb, "future", subject)}`;
+}
+
+/** Particípio ativo: primário (radical alongado + -ila), -a (+ -ila), -u (+ -la). */
+export function buildActiveParticiple(verb: MorphVerbSpec): string {
+  const cleanStem = verb.stem.replace(/-$/, "");
+  if (verb.type === "u-stem") {
+    return `${cleanStem}la`;
+  }
+  if (verb.type === "a-stem") {
+    return `${cleanStem}ila`;
+  }
+  return `${lengthenFirstVowel(cleanStem)}ila`;
+}
+
+/** Particípio passivo regular (-ina). */
+export function buildPassiveParticiple(verb: MorphVerbSpec): string {
+  const cleanStem = verb.stem.replace(/-$/, "");
+  return `${cleanStem}ina`;
+}
+
+/** Gerúndio regular: primário (-ië), -a (-rë), -u (-yë). */
+export function buildGerund(verb: MorphVerbSpec): string {
+  const cleanStem = verb.stem.replace(/-$/, "");
+  if (verb.type === "u-stem") {
+    return `${cleanStem}yë`;
+  }
+  if (verb.type === "a-stem") {
+    return `${cleanStem}rë`;
+  }
+  return `${cleanStem}ië`;
+}
+
+/** Gera distratores plausíveis para particípios e gerúndio. */
+export function getParticipleDistractors(
+  verb: MorphVerbSpec,
+  correct: string
+): string[] {
+  const candidates = [
+    buildActiveParticiple(verb),
+    buildPassiveParticiple(verb),
+    buildGerund(verb),
+    conjugateVerb(verb, "aorist", "3sg"),
+    conjugateVerb(verb, "present", "3sg"),
+    conjugateVerb(verb, "future", "3sg"),
+  ];
+  return Array.from(new Set(candidates)).filter((c) => c !== correct);
 }
 
 /** Gera distratores plausíveis para plural de substantivos. */
@@ -374,7 +463,10 @@ export function getVerbDistractors(
   subject: VerbSubject
 ): string[] {
   const correct = conjugateVerb(verb, tense, subject);
-  const tenses: VerbTense[] = ["aorist", "present", "past", "future"];
+  const tenses: VerbTense[] =
+    tense === "perfect"
+      ? ["aorist", "present", "past", "future", "perfect"]
+      : ["aorist", "present", "past", "future"];
   const subjects: VerbSubject[] = ["1sg", "2sg", "3sg"];
   const candidates: string[] = [];
 

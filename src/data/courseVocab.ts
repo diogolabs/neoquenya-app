@@ -52,6 +52,38 @@ export interface CourseInterrogative {
   note: string;
 }
 
+export interface CourseAuxiliary {
+  id: string;
+  quenya: string;
+  stem: string;
+  pt: string;
+  note: string;
+}
+
+export interface CourseClauseWord {
+  id: string;
+  quenya: string;
+  pt: string;
+  category: "demonstrative" | "relative" | "conjunction";
+  note: string;
+}
+
+export interface CourseAdverb {
+  id: string;
+  quenya: string;
+  pt: string;
+  note: string;
+}
+
+export interface CourseDerivation {
+  id: string;
+  base: string;
+  derived: string;
+  affix: string;
+  pt: string;
+  note: string;
+}
+
 export interface CourseAdjective {
   id: string;
   word: string;
@@ -161,6 +193,12 @@ export const COURSE_NOUNS: CourseNoun[] = [
   { id: "lex:oma", word: "óma", unit: 8, ptSg: "voz", ptPl: "vozes", ptGender: "f", tags: ["body", "song", "abstract"] },
   { id: "lex:ohta", word: "ohta", unit: 9, ptSg: "guerra", ptPl: "guerras", ptGender: "f", tags: ["abstract"] },
   { id: "lex:sive", word: "sívë", unit: 9, ptSg: "paz", ptPl: "pazes", ptGender: "f", tags: ["abstract"] },
+
+  // Unidade 10, 11 & 12 (Bloco 4 — validados no Eldamo)
+  { id: "lex:nore", word: "nórë", unit: 10, ptSg: "terra / país", ptPl: "terras / países", ptGender: "f", tags: ["place"] },
+  { id: "lex:arda", word: "arda", unit: 10, ptSg: "região / reino", ptPl: "regiões / reinos", ptGender: "m", tags: ["place"] },
+  { id: "lex:alcar", word: "alcar", unit: 11, ptSg: "glória / esplendor", ptPl: "glórias", ptGender: "f", tags: ["abstract"] },
+  { id: "lex:hina", word: "hína", unit: 12, ptSg: "criança", ptPl: "crianças", ptGender: "f", tags: ["person", "family"] },
 ];
 
 export const COURSE_PREPOSITIONS: CoursePreposition[] = [
@@ -191,6 +229,41 @@ export const COURSE_INTERROGATIVES: CourseInterrogative[] = [
   { id: "int:mana", quenya: "mana", pt: "o quê / qual", note: "Pergunta sobre coisas ou definições." },
   { id: "int:masse", quenya: "massë", pt: "onde", note: "Equivale a 'em que lugar'." },
   { id: "int:manen", quenya: "manen", pt: "como", note: "Pergunta sobre modo ou estado (ex.: Manen nályë?)." },
+];
+
+export const COURSE_AUXILIARIES: CourseAuxiliary[] = [
+  { id: "aux:pol", quenya: "pol-", stem: "pol", pt: "poder (ser fisicamente capaz)", note: "Usado com aoristo/infinitivo: polin lenda (posso ir)." },
+  { id: "aux:ista", quenya: "ista-", stem: "ista", pt: "saber (fazer algo)", note: "Expressa habilidade aprendida ou conhecimento." },
+  { id: "aux:mer", quenya: "mer-", stem: "mer", pt: "desejar / querer", note: "No Eldamo também aparece como 'esperar / desejar'." },
+  { id: "aux:lerta", quenya: "lerta-", stem: "lerta", pt: "ter liberdade / permissão para", note: "Indica que não há impedimento para agir." },
+];
+
+export const COURSE_CONJUNCTIONS_RELATIVES: CourseClauseWord[] = [
+  { id: "cl:sina", quenya: "sina", pt: "este / esta", category: "demonstrative", note: "Demonstrativo de proximidade (ao falante)." },
+  { id: "cl:tana", quenya: "tana", pt: "esse / aquele", category: "demonstrative", note: "Demonstrativo de distância média (no Atanquesta: tana/tane)." },
+  { id: "cl:enta", quenya: "enta", pt: "aquele lá / outro", category: "demonstrative", note: "Demonstrativo distante (no Eldamo: 'outro / além')." },
+  { id: "cl:ya", quenya: "ya", pt: "que / o qual", category: "relative", note: "Pronome relativo para coisas; aceita declinação." },
+  { id: "cl:yasse", quenya: "yassë", pt: "onde / no qual", category: "relative", note: "Relativo 'ya' no caso locativo (-ssë)." },
+  { id: "cl:ar", quenya: "ar", pt: "e", category: "conjunction", note: "Conjunção aditiva mais comum em Quenya." },
+  { id: "cl:an", quenya: "an", pt: "pois / porque", category: "conjunction", note: "Introduz justificativa ou causa." },
+  { id: "cl:ya-when", quenya: "yá", pt: "quando", category: "conjunction", note: "Conjunção temporal (vogal longa á diferencia de 'ya')." },
+  { id: "cl:qui", quenya: "qui", pt: "se", category: "conjunction", note: "Introduz oração condicional." },
+  { id: "cl:laqui", quenya: "laqui", pt: "a menos que", category: "conjunction", note: "Condicional negativa (lá + qui)." },
+];
+
+export const COURSE_ADVERBS: CourseAdverb[] = [
+  { id: "adv:si", quenya: "sí", pt: "agora", note: "Advérbio de tempo presente." },
+  { id: "adv:oiale", quenya: "oialë", pt: "para sempre", note: "Advérbio temporal poético (como em Namárië)." },
+  { id: "adv:andave", quenya: "andavë", pt: "por muito tempo / longamente", note: "Derivado de 'anda' (longo) + sufixo adverbial -vë." },
+];
+
+export const COURSE_DERIVATIONS: CourseDerivation[] = [
+  { id: "der:cenima", base: "cen- (ver)", derived: "cénima", affix: "-ima", pt: "visível", note: "Sufixo -(l)ima forma adjetivos com sentido '-ável / -ível'." },
+  { id: "der:melima", base: "mel- (amar)", derived: "melima", affix: "-ima", pt: "amável / adorável", note: "Raiz verbal + -ima → qualidade possível ou digna." },
+  { id: "der:alcarinqua", base: "alcar (glória)", derived: "alcarinqua", affix: "-inqua", pt: "glorioso", note: "Sufixo -inqua significa 'cheio de / abundante em'." },
+  { id: "der:ucalima", base: "calima (brilhante)", derived: "úcalima", affix: "ú-", pt: "escuro / não brilhante", note: "Prefixo ú- indica negação ou ausência (como 'in- / des-')." },
+  { id: "der:vanwa", base: "auta- (partir)", derived: "vanwa", affix: "-nwa", pt: "ido / perdido / passado", note: "Forma perfectiva/particípio em -nwa (como em Namárië)." },
+  { id: "der:carindo", base: "car- (fazer)", derived: "carindo", affix: "-indo", pt: "fazedor / artesão", note: "Sufixo -indo designa o agente masculino/geral de uma ação." },
 ];
 
 export const COURSE_ADJECTIVES: CourseAdjective[] = [
@@ -548,6 +621,84 @@ export const COURSE_VERBS: CourseVerb[] = [
     ptFuture2sg: "você amará",
     ptFuture3sg: "amará",
     objectTags: ["person", "animal", "nature", "food"],
+  },
+  {
+    id: "lex:turu",
+    word: "turu-",
+    stem: "turu",
+    type: "u-stem",
+    aorist: "turu",
+    present: "turua",
+    past: "turunë",
+    future: "turúva",
+    perfect: "utúrië",
+    unit: 10,
+    ptInf: "dominar / governar",
+    ptAorist1sg: "domino",
+    ptAorist2sg: "você domina",
+    ptAorist3sg: "domina",
+    ptPresent1sg: "estou dominando",
+    ptPresent2sg: "você está dominando",
+    ptPresent3sg: "está dominando",
+    ptPast1sg: "dominei",
+    ptPast2sg: "você dominou",
+    ptPast3sg: "dominou",
+    ptFuture1sg: "dominarei",
+    ptFuture2sg: "você dominará",
+    ptFuture3sg: "dominará",
+    objectTags: ["place", "abstract"],
+  },
+  {
+    id: "lex:celu",
+    word: "kelu-",
+    stem: "kelu",
+    type: "u-stem",
+    aorist: "kelu",
+    present: "kelua",
+    past: "kelunë",
+    future: "kelúva",
+    perfect: "ekélië",
+    unit: 10,
+    ptInf: "fluir / jorrar",
+    ptAorist1sg: "fluo",
+    ptAorist2sg: "você flui",
+    ptAorist3sg: "flui",
+    ptPresent1sg: "estou fluindo",
+    ptPresent2sg: "você está fluindo",
+    ptPresent3sg: "está fluindo",
+    ptPast1sg: "fluí",
+    ptPast2sg: "você fluiu",
+    ptPast3sg: "fluiu",
+    ptFuture1sg: "fluirei",
+    ptFuture2sg: "você fluirá",
+    ptFuture3sg: "fluirá",
+    objectTags: ["place", "drink"],
+  },
+  {
+    id: "lex:car",
+    word: "car-",
+    stem: "car",
+    type: "primary",
+    aorist: "carë",
+    present: "cára",
+    past: "carnë",
+    future: "caruva",
+    perfect: "acárië",
+    unit: 10,
+    ptInf: "fazer / construir",
+    ptAorist1sg: "faço",
+    ptAorist2sg: "você faz",
+    ptAorist3sg: "faz",
+    ptPresent1sg: "estou fazendo",
+    ptPresent2sg: "você está fazendo",
+    ptPresent3sg: "está fazendo",
+    ptPast1sg: "fiz",
+    ptPast2sg: "você fez",
+    ptPast3sg: "fez",
+    ptFuture1sg: "farei",
+    ptFuture2sg: "você fará",
+    ptFuture3sg: "fará",
+    objectTags: ["object", "place", "text", "song"],
   },
 ];
 

@@ -182,23 +182,70 @@ test("motor morfológico suporta casos complementares, dual, partitivo, possessi
   );
 });
 
-test("currículo do Bloco 3 tem 9 unidades, 3 blocos e IDs únicos em LESSONS", () => {
+test("motor morfológico suporta verbos em -u, perfeito, optativo, particípios e gerúndio", async () => {
+  const morph = await import("../src/lib/morphology.ts");
+
+  const turu = { word: "turu-", stem: "turu", type: "u-stem" };
+  assert.equal(morph.conjugateVerb(turu, "aorist", "3sg"), "turu");
+  assert.equal(morph.conjugateVerb(turu, "present", "3sg"), "turua");
+  assert.equal(morph.conjugateVerb(turu, "past", "3sg"), "turunë");
+  assert.equal(morph.conjugateVerb(turu, "future", "3sg"), "turúva");
+  assert.equal(morph.conjugateVerb(turu, "perfect", "1sg"), "utúrien");
+
+  const tul = { word: "tul-", stem: "tul", type: "primary" };
+  assert.equal(morph.conjugateVerb(tul, "perfect", "3sg"), "utúlië");
+  assert.equal(morph.conjugateVerb(tul, "perfect", "1sg"), "utúlien");
+
+  const hir = { word: "hir-", stem: "hir", type: "primary" };
+  assert.equal(morph.buildOptative(hir, "2sg"), "nai hiruval");
+
+  const mat = { word: "mat-", stem: "mat", type: "primary" };
+  assert.equal(morph.buildActiveParticiple(mat), "mátila");
+  assert.equal(morph.buildPassiveParticiple(mat), "matina");
+  assert.equal(morph.buildGerund(mat), "matië");
+
+  assert.equal(morph.buildActiveParticiple(turu), "turula");
+  assert.equal(morph.buildPassiveParticiple(turu), "turuina");
+  assert.equal(morph.buildGerund(turu), "turuyë");
+
+  const linda = { word: "linda-", stem: "linda", type: "a-stem" };
+  assert.equal(morph.buildActiveParticiple(linda), "lindaila");
+  assert.equal(morph.buildGerund(linda), "lindarë");
+});
+
+test("currículo dos Blocos 3 e 4 tem 12 unidades, 4 blocos e 26 IDs únicos em LESSONS", () => {
   const lessonsSrc = fs.readFileSync(
     path.join(ROOT, "src", "data", "lessons.ts"),
     "utf8"
   );
-  assert.ok(lessonsSrc.includes("licao-11-dativo-possessivo"));
-  assert.ok(lessonsSrc.includes("licao-12-instrumental-preposicoes"));
-  assert.ok(lessonsSrc.includes("licao-13-dual-partitivo"));
-  assert.ok(lessonsSrc.includes("licao-14-numerais-comparacao"));
-  assert.ok(lessonsSrc.includes("licao-15-negacao-perguntas-imperativo"));
-  assert.ok(lessonsSrc.includes("licao-16-possessivos-pronomes-plurais"));
-  assert.ok(lessonsSrc.includes("revisao-bloco-3"));
+  for (const id of [
+    "licao-11-dativo-possessivo",
+    "licao-12-instrumental-preposicoes",
+    "licao-13-dual-partitivo",
+    "licao-14-numerais-comparacao",
+    "licao-15-negacao-perguntas-imperativo",
+    "licao-16-possessivos-pronomes-plurais",
+    "revisao-bloco-3",
+    "licao-17-perfeito-verbos-u",
+    "licao-18-optativo-condicional",
+    "licao-19-demonstrativos-relativos-conjuncoes",
+    "licao-20-adverbios-auxiliares",
+    "licao-21-participios-gerundios",
+    "licao-22-derivacao-frases-classicas",
+    "revisao-bloco-4",
+  ]) {
+    assert.ok(lessonsSrc.includes(id), `deve conter '${id}'`);
+  }
   assert.ok(lessonsSrc.includes("export const COURSE_BLOCKS"));
+
+  const unitIds = [...lessonsSrc.matchAll(/\n\s{4}id:\s*(\d+),\n\s{4}title:\s*"Unidade /g)].map(
+    (m) => Number(m[1])
+  );
+  assert.equal(unitIds.length, 12, "deve haver 12 unidades");
 
   const lessonIds = [
     ...lessonsSrc.matchAll(/\n\s{4}id:\s*"([^"]+)",\n\s{4}unit:\s*\d+/g),
   ].map((m) => m[1]);
-  assert.equal(lessonIds.length, 19, "16 lições + 3 revisões de bloco = 19");
+  assert.equal(lessonIds.length, 26, "22 lições + 4 revisões de bloco = 26");
   assert.equal(new Set(lessonIds).size, lessonIds.length, "IDs devem ser únicos");
 });

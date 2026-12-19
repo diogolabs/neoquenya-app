@@ -487,6 +487,140 @@ export const GRAMMAR_GROUPS: GrammarUnitGroup[] = [
     ],
   },
   {
+    id: "unidade-10",
+    unitNumber: 10,
+    badge: "Unidade 10",
+    title: "Perfeito, Verbos em -U e Modos",
+    subtitle:
+      "Tempo perfeito (utúlië, acárië), verbos em -u (turu-, kelu-), optativo (nai) e condicionais (qui/laqui).",
+    lessons: [
+      {
+        id: "licao-17-perfeito-verbos-u",
+        label: "Lição 17: Perfeito e Verbos em -U",
+      },
+      {
+        id: "licao-18-optativo-condicional",
+        label: "Lição 18: Optativo e Condicionais",
+      },
+    ],
+    sections: [
+      {
+        id: "u10-perfeito-u",
+        title: "Tempo Perfeito e Conjugação em -U",
+        summary:
+          "O perfeito descreve ação concluída com resultado presente; verbos em -u seguem paradigma próprio.",
+        points: [
+          "Perfeito: prefixo com a 1ª vogal do radical + vogal alongada + -ië (-e antes de sufixo), ex.: tul- → utúlië / utúlien.",
+          "Verbos em -u (turu-, kelu-): aoristo turu, presente turua, passado turunë, futuro turúva, perfeito utúrië.",
+        ],
+        examples: [
+          { quenya: "acárien i parma", pt: "eu fiz / tenho feito o livro" },
+          { quenya: "turúva i nórë", pt: "ele dominará a terra" },
+        ],
+      },
+      {
+        id: "u10-optativo-condicional",
+        title: "Optativo (nai) e Condicionais (qui / laqui)",
+        summary:
+          "Expresse desejos, possibilidades e condições.",
+        points: [
+          "Optativo: nai + verbo no futuro ('possa acontecer que...'). Ex.: Nai hiruvalyë Valimar!.",
+          "Condicionais: qui ('se'), laqui ('a menos que'), cé ('talvez / caso').",
+        ],
+      },
+    ],
+  },
+  {
+    id: "unidade-11",
+    unitNumber: 11,
+    badge: "Unidade 11",
+    title: "Orações Complexas, Advérbios e Auxiliares",
+    subtitle:
+      "Demonstrativos (sina/tana/enta), relativos (ya/yassë), conjunções, advérbios e verbos auxiliares.",
+    lessons: [
+      {
+        id: "licao-19-demonstrativos-relativos-conjuncoes",
+        label: "Lição 19: Demonstrativos, Relativos e Conjunções",
+      },
+      {
+        id: "licao-20-adverbios-auxiliares",
+        label: "Lição 20: Advérbios e Verbos Auxiliares",
+      },
+    ],
+    sections: [
+      {
+        id: "u11-demonstrativos-relativos",
+        title: "Demonstrativos, Relativos e Conjunções",
+        summary:
+          "Conecte orações subordinadas e aponte objetos em três graus de distância.",
+        points: [
+          "Demonstrativos: sina (este), tana (esse/aquele), enta (aquele lá / outro).",
+          "Relativos: ya (que / o qual) e sua forma locativa yassë (onde / no qual).",
+          "Conjunções: ar (e), an (pois / porque), yá (quando — diferente de ya).",
+        ],
+        examples: [
+          { quenya: "sina coa yassë cénan", pt: "esta casa onde eu vejo" },
+          { quenya: "Anar ar Isil", pt: "o Sol e a Lua" },
+        ],
+      },
+      {
+        id: "u11-adverbios-auxiliares",
+        title: "Advérbios Temporais e Auxiliares",
+        summary:
+          "Situe ações no tempo e expresse capacidade, saber, desejo ou permissão.",
+        points: [
+          "Advérbios: sí (agora), oialë (para sempre), andavë (por muito tempo).",
+          "Auxiliares: pol- (poder físico), ista- (saber fazer), mer- (desejar/querer), lerta- (ter permissão).",
+        ],
+        examples: [
+          { quenya: "polin tulë", pt: "eu posso vir" },
+          { quenya: "sí cénan i elen", pt: "agora vejo a estrela" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "unidade-12",
+    unitNumber: 12,
+    badge: "Unidade 12",
+    title: "Particípios, Gerúndio, Derivação e Leitura Clássica",
+    subtitle:
+      "Particípios ativos/passivos, gerúndios, afixos produtivos e versos célebres de Tolkien.",
+    lessons: [
+      {
+        id: "licao-21-participios-gerundios",
+        label: "Lição 21: Particípios e Gerúndios",
+      },
+      {
+        id: "licao-22-derivacao-frases-classicas",
+        label: "Lição 22: Derivação e Frases Clássicas",
+      },
+    ],
+    sections: [
+      {
+        id: "u12-participios-gerundio",
+        title: "Particípios (-ila / -la / -ina) e Gerúndio (-ië / -rë / -yë)",
+        summary:
+          "Transforme verbos em adjetivos e substantivos de ação.",
+        points: [
+          "Particípio Ativo: primários (radical alongado + -ila, ex.: mátila), -a (+ -ila, ex.: kiryaila), -u (+ -la, ex.: turula).",
+          "Particípio Passivo: -ina (matina, cenina, turuina).",
+          "Gerúndio: -ië (primários: matië), -rë (-a: lindarë), -yë (-u: turuyë).",
+        ],
+      },
+      {
+        id: "u12-derivacao-classicas",
+        title: "Afixos Derivacionais e Frases Clássicas",
+        summary:
+          "Amplie seu vocabulário com prefixos/sufixos e leia expressões reais da Terra-média.",
+        points: [
+          "Afixos: -ima ('-ável/-ível', cénima, melima), -inqua ('cheio de', alcarinqua), ú- (negação, úcalima), -indo (agente, carindo), -nwa (perfectivo, vanwa).",
+          "Frases clássicas: Aurë entuluva! ('O dia virá novamente!'), Utúlie'n aurë! ('O dia chegou!').",
+        ],
+      },
+    ],
+  },
+  {
     id: "avancado-tabelas",
     unitNumber: null,
     badge: "Referência Avançada",

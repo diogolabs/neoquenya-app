@@ -296,6 +296,13 @@ export function computeAchievements(params: {
       unlocked: Boolean(params.progress["revisao-bloco-3"]?.completed),
     },
     {
+      id: "mestre-bloco-4",
+      title: "Sábio de Valinor",
+      description: "Conclua a Revisão do Bloco 4 (Unidades 10 a 12) e domine o curso.",
+      icon: "🌟",
+      unlocked: Boolean(params.progress["revisao-bloco-4"]?.completed),
+    },
+    {
       id: "colecionador",
       title: "Colecionador de Palavras",
       description: "Favorite pelo menos 5 palavras no dicionário.",
@@ -336,6 +343,8 @@ const LEVELS: { level: number; title: string; minXp: number }[] = [
   { level: 6, title: "Mestre de Valinor", minXp: 520 },
   { level: 7, title: "Erudito de Eldamar", minXp: 720 },
   { level: 8, title: "Guardião de Valinor", minXp: 950 },
+  { level: 9, title: "Mestre de Tirion", minXp: 1200 },
+  { level: 10, title: "Lenda de Valinor", minXp: 1500 },
 ];
 
 export function getLevelInfo(totalXp: number): LevelInfo {

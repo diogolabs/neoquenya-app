@@ -85,7 +85,9 @@ export default function RevisaoPage() {
   const levelInfo = getLevelInfo(stats.totalXp);
   const completedBlocksCount = getCompletedBlocksCount(progress);
   const journeyXpReward =
-    completedBlocksCount >= 3
+    completedBlocksCount >= 4
+      ? 50
+      : completedBlocksCount === 3
       ? 40
       : completedBlocksCount === 2
       ? 30
