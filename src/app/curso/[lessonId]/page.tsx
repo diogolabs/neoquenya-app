@@ -22,7 +22,7 @@ export default async function LessonPage({
   }
 
   return (
-    <AuthGate title="Lição de Neo-Quenya">
+    <AuthGate title="Lição de Neo-Quenya" titleEn="Neo-Quenya Lesson">
       <LessonPlayer lesson={lesson} />
     </AuthGate>
   );

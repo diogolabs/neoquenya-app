@@ -117,7 +117,7 @@ export default function DictionaryView() {
           fetch("/data/lexicon-meta.json"),
         ]);
         if (!lexRes.ok) {
-          throw new Error("Não foi possível carregar o léxico.");
+          throw new Error(d.loadError);
         }
         const lexData: LexiconEntry[] = await lexRes.json();
         const metaData: LexiconMeta | null = metaRes.ok
@@ -130,9 +130,7 @@ export default function DictionaryView() {
         }
       } catch (err) {
         if (active) {
-          setError(
-            err instanceof Error ? err.message : "Erro ao carregar o dicionário."
-          );
+          setError(err instanceof Error ? err.message : d.genericError);
           setLoading(false);
         }
       }
@@ -276,7 +274,7 @@ export default function DictionaryView() {
             <button
               type="button"
               onClick={() => setQuery("")}
-              aria-label="Limpar busca"
+              aria-label={d.clearSearch}
               className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
             >
               <X className="h-4 w-4" />

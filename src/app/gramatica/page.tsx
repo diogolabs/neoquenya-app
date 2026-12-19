@@ -11,7 +11,10 @@ import {
   Search,
   Sparkles,
 } from "lucide-react";
-import { GRAMMAR_GROUPS, GrammarSection } from "@/data/grammar";
+import { useLanguage } from "@/components/LanguageProvider";
+import { GrammarSection } from "@/data/grammar";
+import { getGrammarGroups } from "@/data/grammarEn";
+import { localizeGrammarGroupMeta } from "@/lib/i18nCatalog";
 
 function matchesQuery(section: GrammarSection, query: string): boolean {
   if (!query) return true;
@@ -44,6 +47,8 @@ function matchesQuery(section: GrammarSection, query: string): boolean {
 }
 
 export default function GramaticaPage() {
+  const { locale, strings } = useLanguage();
+  const g = strings.grammar;
   const [selectedGroup, setSelectedGroup] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [collapsedIds, setCollapsedIds] = useState<Record<string, boolean>>({});
@@ -52,17 +57,30 @@ export default function GramaticaPage() {
     setCollapsedIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const grammarGroups = useMemo(() => getGrammarGroups(locale), [locale]);
+
   const filteredGroups = useMemo(() => {
     const q = searchQuery.trim();
-    return GRAMMAR_GROUPS.filter(
-      (g) => selectedGroup === "all" || g.id === selectedGroup
-    )
-      .map((group) => ({
-        ...group,
-        sections: group.sections.filter((s) => matchesQuery(s, q)),
-      }))
+    const ql = q.toLowerCase();
+    return grammarGroups
+      .filter((grp) => selectedGroup === "all" || grp.id === selectedGroup)
+      .map((group) => {
+        const meta = localizeGrammarGroupMeta(group, locale);
+        const groupMatches =
+          Boolean(ql) &&
+          (meta.title.toLowerCase().includes(ql) ||
+            meta.subtitle.toLowerCase().includes(ql) ||
+            meta.badge.toLowerCase().includes(ql));
+        return {
+          ...group,
+          meta,
+          sections: groupMatches
+            ? group.sections
+            : group.sections.filter((s) => matchesQuery(s, q)),
+        };
+      })
       .filter((group) => group.sections.length > 0);
-  }, [selectedGroup, searchQuery]);
+  }, [grammarGroups, selectedGroup, searchQuery, locale]);
 
   return (
     <div className="space-y-6">
@@ -71,14 +89,13 @@ export default function GramaticaPage() {
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/30 bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-200 mb-2">
               <ScrollText className="h-3.5 w-3.5" />
-              <span>Guia de Referência por Unidade</span>
+              <span>{g.badge}</span>
             </div>
             <h1 className="font-elvish text-2xl sm:text-3xl font-bold tracking-wide text-amber-100">
-              Gramática do Neo-Quenya
+              {g.title}
             </h1>
             <p className="mt-1.5 max-w-2xl text-sm text-stone-300">
-              Tópicos gramaticais organizados de acordo com as unidades e lições
-              do curso, com tabelas de declinação, conjugação e pronomes.
+              {g.subtitle}
             </p>
           </div>
           <Link
@@ -86,7 +103,7 @@ export default function GramaticaPage() {
             className="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-amber-300/35 bg-amber-400/20 px-4 py-2.5 text-sm font-semibold text-amber-100 hover:bg-amber-400/30 transition"
           >
             <GraduationCap className="h-4 w-4" />
-            <span>Ir para o Curso</span>
+            <span>{g.goToCourse}</span>
           </Link>
         </div>
 
@@ -96,14 +113,14 @@ export default function GramaticaPage() {
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Buscar regra ou termo (ex.: plural, genitivo, aoristo, -uva, pronome)..."
+            placeholder={g.searchPlaceholder}
             className="w-full rounded-xl border border-amber-300/25 bg-[#0c1d17]/80 py-2.5 pl-10 pr-4 text-sm text-stone-100 placeholder:text-stone-400 focus:border-amber-300/60 focus:outline-none"
           />
         </div>
       </section>
 
       <nav
-        aria-label="Filtrar gramática por unidade"
+        aria-label={g.filterAria}
         className="flex gap-2 overflow-x-auto pb-1"
       >
         <button
@@ -115,9 +132,9 @@ export default function GramaticaPage() {
               : "border-amber-900/15 bg-white/80 text-stone-700 hover:bg-amber-50"
           }`}
         >
-          Todas as Unidades
+          {g.allUnits}
         </button>
-        {GRAMMAR_GROUPS.map((group) => (
+        {grammarGroups.map((group) => (
           <button
             key={group.id}
             type="button"
@@ -128,7 +145,7 @@ export default function GramaticaPage() {
                 : "border-amber-900/15 bg-white/80 text-stone-700 hover:bg-amber-50"
             }`}
           >
-            {group.badge}
+            {localizeGrammarGroupMeta(group, locale).badge}
           </button>
         ))}
       </nav>
@@ -137,11 +154,9 @@ export default function GramaticaPage() {
         <div className="rounded-2xl border border-amber-900/15 bg-white/80 p-8 text-center text-stone-600">
           <BookOpen className="mx-auto h-8 w-8 text-stone-400 mb-2" />
           <p className="font-semibold text-stone-800">
-            Nenhum tópico encontrado para &ldquo;{searchQuery}&rdquo;
+            {g.emptyTitle} &ldquo;{searchQuery}&rdquo;
           </p>
-          <p className="text-sm mt-1">
-            Tente buscar outro termo ou limpar o filtro de unidade.
-          </p>
+          <p className="text-sm mt-1">{g.emptyHint}</p>
         </div>
       ) : (
         <div className="space-y-8">
@@ -151,13 +166,15 @@ export default function GramaticaPage() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-900/10 px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-emerald-900">
                     <Sparkles className="h-3 w-3" />
-                    {group.badge}
+                    {group.meta.badge}
                   </span>
                 </div>
                 <h2 className="mt-2 font-elvish text-xl sm:text-2xl font-bold text-emerald-950">
-                  {group.title}
+                  {group.meta.title}
                 </h2>
-                <p className="mt-1 text-sm text-stone-700">{group.subtitle}</p>
+                <p className="mt-1 text-sm text-stone-700">
+                  {group.meta.subtitle}
+                </p>
 
                 {group.lessons.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -168,7 +185,9 @@ export default function GramaticaPage() {
                         className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-800/25 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-50 transition"
                       >
                         <GraduationCap className="h-3.5 w-3.5 text-emerald-700" />
-                        <span>{lesson.label}</span>
+                        <span>
+                          {group.meta.lessonLabels[lesson.id] ?? lesson.label}
+                        </span>
                       </Link>
                     ))}
                   </div>
@@ -218,7 +237,7 @@ export default function GramaticaPage() {
                           {section.examples && section.examples.length > 0 && (
                             <div className="rounded-xl border border-emerald-900/15 bg-emerald-950/[0.03] p-3.5 space-y-2">
                               <div className="text-xs font-bold uppercase tracking-wider text-emerald-900">
-                                Exemplos
+                                {g.examples}
                               </div>
                               <div className="grid gap-2 sm:grid-cols-2">
                                 {section.examples.map((ex, idx) => (
@@ -293,24 +312,21 @@ export default function GramaticaPage() {
       )}
 
       <footer className="rounded-2xl border border-amber-900/15 bg-[#f7f2e7] p-5 text-xs sm:text-sm text-stone-700 space-y-1.5">
-        <p className="font-bold text-stone-900">
-          Créditos e Licença do Guia Gramatical
+        <p className="font-bold text-stone-900">{g.creditsTitle}</p>
+        <p>
+          {g.creditsBodyBefore}{" "}
+          <em>Atanquesta: A NeoQuenya Primer (v1.0)</em>
+          {g.creditsBodyAfter} <strong>Tamas Ferencz</strong>.
         </p>
         <p>
-          Conteúdo sintetizado e traduzido a partir da obra{" "}
-          <em>Atanquesta: A NeoQuenya Primer (v1.0)</em>, de{" "}
-          <strong>Tamas Ferencz</strong>.
-        </p>
-        <p>
-          Distribuído sob a licença{" "}
+          {g.licenceBefore}{" "}
           <a
-            href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br"
+            href={g.licenceUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="font-semibold text-emerald-800 underline hover:text-emerald-950"
           >
-            Creative Commons Atribuição-NãoComercial-CompartilhaIgual 4.0
-            Internacional (CC BY-NC-SA 4.0)
+            {g.licenceLabel}
           </a>
           .
         </p>

@@ -10,6 +10,7 @@ import {
   Volume2,
   XCircle,
 } from "lucide-react";
+import { useLanguage } from "@/components/LanguageProvider";
 import { speakQuenya } from "@/lib/audio";
 import {
   CourseProgressMap,
@@ -17,6 +18,7 @@ import {
   Lesson,
   MatchingExercise,
 } from "@/lib/curriculum";
+import { localizeLessonMeta } from "@/lib/i18nCatalog";
 import {
   recordExerciseResult,
   recordPracticeSession,
@@ -24,6 +26,7 @@ import {
 import { notifyDataChanged } from "@/lib/cloudSync";
 import { buildLessonSession } from "@/lib/exerciseGenerator";
 import { getLexemeMemoryMap, recordLexemeAttempt } from "@/lib/lexemeMemory";
+import { localizeExercises } from "@/lib/localizeExercise";
 
 const PROGRESS_KEY = "neoquenya:progress:v1";
 
@@ -34,7 +37,14 @@ function extractPromptQuenya(prompt: string): string | null {
     p.includes("o que significa «") ||
     p.includes("plural de «") ||
     p.includes("presente contínuo de «") ||
-    p.includes("genitiva de «");
+    p.includes("genitiva de «") ||
+    p.includes("meaning of «") ||
+    p.includes("what does «") ||
+    p.includes("plural of «") ||
+    p.includes("present continuous of «") ||
+    p.includes("genitive form of «") ||
+    p.includes("future of «") ||
+    p.includes("participle of «");
   if (!isQuenyaQuote) {
     return null;
   }
@@ -47,7 +57,10 @@ function shouldSpeakChoiceOption(prompt: string, option: string): boolean {
   if (
     p.includes("significado") ||
     p.includes("o que significa") ||
-    p.includes("qual afirmação")
+    p.includes("qual afirmação") ||
+    p.includes("meaning") ||
+    p.includes("what does") ||
+    p.includes("which statement")
   ) {
     return false;
   }
@@ -56,7 +69,14 @@ function shouldSpeakChoiceOption(prompt: string, option: string): boolean {
     p.includes("qual palavra significa") ||
     p.includes("plural de") ||
     p.includes("presente contínuo") ||
-    p.includes("sufixo curto")
+    p.includes("sufixo curto") ||
+    p.includes("how do you say") ||
+    p.includes("which word means") ||
+    p.includes("plural of") ||
+    p.includes("present continuous") ||
+    p.includes("short suffix") ||
+    p.includes("which form") ||
+    p.includes("which phrase")
   ) {
     return option.split(/\s+/).length <= 4;
   }
@@ -81,6 +101,9 @@ export default function LessonPlayer({
   mode?: "lesson" | "review";
   onExit?: () => void;
 }) {
+  const { locale, strings } = useLanguage();
+  const lp = strings.lessonPlayer;
+  const lessonMeta = localizeLessonMeta(lesson, locale);
   const [index, setIndex] = useState(0);
   const [sessionSeed, setSessionSeed] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
@@ -93,15 +116,15 @@ export default function LessonPlayer({
 
   const activeExercises = useMemo(() => {
     if (mode !== "lesson") {
-      return lesson.exercises;
+      return localizeExercises(lesson.exercises, locale);
     }
     const seed = sessionSeed > 0 ? sessionSeed : 1;
     const memoryMap =
       typeof window !== "undefined" && sessionSeed > 0
         ? getLexemeMemoryMap()
         : {};
-    return buildLessonSession(lesson, memoryMap, seed);
-  }, [lesson, mode, sessionSeed]);
+    return buildLessonSession(lesson, memoryMap, seed, locale);
+  }, [lesson, mode, sessionSeed, locale]);
   const [combo, setCombo] = useState(0);
   const [finished, setFinished] = useState(false);
   const [completionSummary, setCompletionSummary] = useState<{
@@ -378,38 +401,39 @@ export default function LessonPlayer({
 
         <div>
           <h1 className="text-2xl font-bold text-emerald-950">
-            Lição concluída!
+            {lp.completedTitle}
           </h1>
-          <p className="mt-1 text-sm text-slate-600">{lesson.title}</p>
+          <p className="mt-1 text-sm text-slate-600">{lessonMeta.title}</p>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
             <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
-              XP ganho
+              {lp.xpEarned}
             </p>
             <p className="mt-1 text-2xl font-bold text-emerald-900">
               {earnedXp === 0 ? "0 XP" : `+${earnedXp} XP`}
             </p>
             {earnedXp === 0 && (
               <p className="mt-0.5 text-[11px] font-medium text-slate-600">
-                Modo Treino (conclua todos os blocos para liberar XP)
+                {lp.trainingModeHint}
               </p>
             )}
             {perfectBonus > 0 && (
               <p className="mt-0.5 text-[11px] font-semibold text-amber-700">
-                Inclui +{perfectBonus} XP Bônus Perfeito!
+                {lp.perfectBonusPrefix}
+                {perfectBonus} {lp.perfectBonusSuffix}
               </p>
             )}
             {isRepeat && (
               <p className="mt-0.5 text-[11px] font-medium text-slate-600">
-                Repetição (10% do XP original)
+                {lp.repeatHint}
               </p>
             )}
           </div>
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Precisão
+              {lp.accuracy}
             </p>
             <p className="mt-1 text-2xl font-bold text-slate-900">
               {accuracy}%
@@ -424,7 +448,7 @@ export default function LessonPlayer({
             className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
           >
             <RotateCcw className="h-4 w-4" />
-            <span>Refazer lição</span>
+            <span>{lp.retryLesson}</span>
           </button>
           {onExit ? (
             <button
@@ -432,14 +456,14 @@ export default function LessonPlayer({
               onClick={onExit}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800"
             >
-              <span>Voltar à Revisão</span>
+              <span>{lp.backToReview}</span>
             </button>
           ) : (
             <Link
               href="/curso"
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800"
             >
-              <span>Voltar ao Curso</span>
+              <span>{lp.backToCourse}</span>
             </Link>
           )}
         </div>
@@ -459,7 +483,7 @@ export default function LessonPlayer({
           <button
             type="button"
             onClick={onExit}
-            aria-label="Sair da sessão"
+            aria-label={lp.exitSessionAria}
             className="rounded-xl p-2 text-slate-500 hover:bg-slate-200/70 hover:text-slate-800"
           >
             <ArrowLeft className="h-5 w-5" />
@@ -467,7 +491,7 @@ export default function LessonPlayer({
         ) : (
           <Link
             href="/curso"
-            aria-label="Sair da lição"
+            aria-label={lp.exitLessonAria}
             className="rounded-xl p-2 text-slate-500 hover:bg-slate-200/70 hover:text-slate-800"
           >
             <ArrowLeft className="h-5 w-5" />
@@ -484,7 +508,7 @@ export default function LessonPlayer({
         </span>
         {combo >= 2 && (
           <span className="rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-bold text-orange-800 border border-orange-200">
-            🔥 {combo} seguidas!
+            🔥 {combo} {lp.comboSuffix}
           </span>
         )}
       </div>
@@ -494,7 +518,7 @@ export default function LessonPlayer({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 border border-emerald-200">
-              {lesson.title}
+              {lessonMeta.title}
             </span>
             {mode === "lesson" && (
               <span
@@ -504,13 +528,13 @@ export default function LessonPlayer({
                     : "bg-amber-50 text-amber-800 border-amber-200"
                 }`}
               >
-                {exercise.isDynamic ? "Dinâmico" : "Introdução"}
+                {exercise.isDynamic ? lp.dynamicBadge : lp.introBadge}
               </span>
             )}
           </div>
           <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
             <Volume2 className="h-3.5 w-3.5 text-emerald-700" />
-            <span>Toque em palavras Quenya para ouvir</span>
+            <span>{lp.tapToListen}</span>
           </span>
         </div>
 
@@ -522,7 +546,7 @@ export default function LessonPlayer({
             <button
               type="button"
               onClick={() => speakQuenya(extractPromptQuenya(exercise.prompt)!)}
-              aria-label="Ouvir palavra do enunciado"
+              aria-label={lp.listenPromptAria}
               className="shrink-0 rounded-xl border border-emerald-200 bg-emerald-50 p-2 text-emerald-800 hover:bg-emerald-100 transition"
             >
               <Volume2 className="h-4 w-4" />
@@ -575,7 +599,7 @@ export default function LessonPlayer({
             <div className="min-h-[60px] rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/70 p-3 flex flex-wrap gap-2 items-center">
               {bankSelection.length === 0 ? (
                 <span className="text-xs text-slate-400">
-                  Toque nas palavras abaixo para montar a frase...
+                  {lp.wordBankHint}
                 </span>
               ) : (
                 bankSelection.map((bankIdx, pos) => (
@@ -697,12 +721,13 @@ export default function LessonPlayer({
                   else if (checked) handleContinue();
                 }
               }}
-              placeholder={exercise.placeholder ?? "Digite sua resposta..."}
+              placeholder={exercise.placeholder ?? lp.typingPlaceholder}
               className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-base text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
             />
             <p className="text-xs text-slate-500">
-              Dica: acentos e tremas (como <code>á</code>, <code>ë</code>) são
-              opcionais na digitação.
+              {lp.diacriticsTipPrefix} <code>á</code> {lp.diacriticsTipMid}{" "}
+              <code>ë</code>
+              {lp.diacriticsTipSuffix}
             </p>
           </div>
         )}
@@ -767,7 +792,7 @@ export default function LessonPlayer({
                 className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 active:scale-[0.98] transition"
               >
                 <Volume2 className="h-5 w-5" />
-                <span>Ouvir em Quenya</span>
+                <span>{lp.listenQuenya}</span>
               </button>
               <button
                 type="button"
@@ -779,7 +804,7 @@ export default function LessonPlayer({
                 }
                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition"
               >
-                <span>🐢 Devagar</span>
+                <span>🐢 {lp.slow}</span>
               </button>
             </div>
 
@@ -826,7 +851,7 @@ export default function LessonPlayer({
                     else if (checked) handleContinue();
                   }
                 }}
-                placeholder={exercise.placeholder ?? "Digite o que você ouviu..."}
+                placeholder={exercise.placeholder ?? lp.listeningPlaceholder}
                 className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-base text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
               />
             )}
@@ -843,7 +868,7 @@ export default function LessonPlayer({
                 onClick={handleCheck}
                 className="w-full sm:w-auto rounded-xl bg-emerald-700 px-6 py-3.5 sm:py-3 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
               >
-                Verificar
+                {lp.check}
               </button>
             </div>
           )
@@ -864,8 +889,8 @@ export default function LessonPlayer({
               <div className="space-y-1 text-sm">
                 <p className="font-bold">
                   {checked.isCorrect
-                    ? "Correto!"
-                    : `Resposta esperada: ${checked.expectedText}`}
+                    ? lp.correct
+                    : `${lp.expectedAnswer} ${checked.expectedText}`}
                 </p>
                 <p className="text-xs leading-relaxed opacity-90">
                   {exercise.explanation}
@@ -884,8 +909,8 @@ export default function LessonPlayer({
                 }`}
               >
                 {index + 1 < activeExercises.length
-                  ? "Continuar"
-                  : "Finalizar lição"}
+                  ? lp.continue
+                  : lp.finishLesson}
               </button>
             </div>
           </div>

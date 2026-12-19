@@ -14,7 +14,12 @@ import {
   Zap,
 } from "lucide-react";
 import AuthGate from "@/components/AuthGate";
+import { useLanguage } from "@/components/LanguageProvider";
 import LessonPlayer from "@/components/LessonPlayer";
+import {
+  localizeReviewTopic,
+  localizeVocabPackMeta,
+} from "@/lib/i18nCatalog";
 import {
   getCompletedBlocksCount,
   LESSONS,
@@ -49,6 +54,8 @@ import {
 const PROGRESS_KEY = "neoquenya:progress:v1";
 
 export default function RevisaoPage() {
+  const { locale, strings } = useLanguage();
+  const r = strings.review;
   const [stats, setStats] = useState<UserStats>({
     streak: 0,
     lastPracticeDate: null,
@@ -82,7 +89,7 @@ export default function RevisaoPage() {
     refreshData();
   }, [refreshData]);
 
-  const levelInfo = getLevelInfo(stats.totalXp);
+  const levelInfo = getLevelInfo(stats.totalXp, locale);
   const completedBlocksCount = getCompletedBlocksCount(progress);
   const journeyXpReward =
     completedBlocksCount >= 4
@@ -115,7 +122,8 @@ export default function RevisaoPage() {
       memoryMap,
       maxUnlockedUnit,
       6,
-      Date.now()
+      Date.now(),
+      locale
     );
     const combined = [...dueExercises, ...dynamicExercises].slice(0, 10);
     if (combined.length === 0) return;
@@ -123,9 +131,8 @@ export default function RevisaoPage() {
       id: "srs-review",
       unit: 0,
       order: 0,
-      title: "Revisão Inteligente (SRS)",
-      description:
-        "Exercícios priorizados com base na sua memória granular de palavras e regras.",
+      title: r.srsSessionTitle,
+      description: r.srsSessionDesc,
       grammarTip: "",
       xpReward: 20,
       exercises: combined,
@@ -138,8 +145,8 @@ export default function RevisaoPage() {
       id: "quick-practice",
       unit: 0,
       order: 0,
-      title: "Prática Rápida (Banco Inédito)",
-      description: "Treino misto com questões distintas das lições principais.",
+      title: r.quickSessionTitle,
+      description: r.quickSessionDesc,
       grammarTip: "",
       xpReward: 15,
       exercises: picked,
@@ -152,9 +159,8 @@ export default function RevisaoPage() {
       id: "modo-jornada",
       unit: 0,
       order: 0,
-      title: "Modo Jornada (Revisão Progressiva)",
-      description:
-        "Exercícios mistos de todas as lições e vocabulários desbloqueados.",
+      title: r.journeySessionTitle,
+      description: r.journeySessionDesc,
       grammarTip: "",
       xpReward: journeyXpReward,
       exercises,
@@ -163,21 +169,23 @@ export default function RevisaoPage() {
 
   const startTopicReview = (topic: ReviewTopicConfig) => {
     if (maxUnlockedUnit < topic.minUnit) return;
+    const topicMeta = localizeReviewTopic(topic, locale);
     const memoryMap = getLexemeMemoryMap();
     const exercises = generateTopicReviewExercises(
       topic.id,
       memoryMap,
       maxUnlockedUnit,
       6,
-      Date.now()
+      Date.now(),
+      locale
     );
     if (exercises.length === 0) return;
     setActiveSession({
       id: `topic-${topic.id}`,
       unit: 0,
       order: 0,
-      title: `Foco: ${topic.title}`,
-      description: topic.description,
+      title: `${r.focusPrefix} ${topicMeta.title}`,
+      description: topicMeta.description,
       grammarTip: "",
       xpReward: 15,
       exercises,
@@ -190,16 +198,16 @@ export default function RevisaoPage() {
       memoryMap,
       maxUnlockedUnit,
       6,
-      Date.now()
+      Date.now(),
+      locale
     );
     if (exercises.length === 0) return;
     setActiveSession({
       id: "weak-points-review",
       unit: 0,
       order: 0,
-      title: "Reforço de Pontos Fracos",
-      description:
-        "Sessão direcionada às regras e palavras com menor domínio na sua memória granular.",
+      title: r.weakSessionTitle,
+      description: r.weakSessionDesc,
       grammarTip: "",
       xpReward: 20,
       exercises,
@@ -208,12 +216,13 @@ export default function RevisaoPage() {
 
   const startVocabPack = (pack: VocabularyPack) => {
     if (levelInfo.level < pack.minLevel) return;
+    const packMeta = localizeVocabPackMeta(pack, locale);
     setActiveSession({
       id: pack.id,
       unit: 0,
       order: 0,
-      title: pack.title,
-      description: pack.description,
+      title: packMeta.title,
+      description: packMeta.description,
       grammarTip: "",
       xpReward: pack.xpReward,
       exercises: pack.exercises,
@@ -222,7 +231,7 @@ export default function RevisaoPage() {
 
   if (activeSession) {
     return (
-      <AuthGate title="Revisão e Prática">
+      <AuthGate title="Revisão e Prática" titleEn="Review & Practice">
         <LessonPlayer
           lesson={activeSession}
           mode="review"
@@ -241,7 +250,7 @@ export default function RevisaoPage() {
   );
 
   return (
-    <AuthGate title="Revisão e Prática">
+    <AuthGate title="Revisão e Prática" titleEn="Review & Practice">
       <div className="space-y-6">
         {/* Resumo de Nível, Ofensiva e Meta Diária */}
         <section className="rounded-2xl border border-emerald-900/10 bg-white p-5 sm:p-6 shadow-sm space-y-5">
@@ -250,31 +259,28 @@ export default function RevisaoPage() {
               <div className="flex items-center gap-2 text-emerald-800">
                 <Brain className="h-5 w-5" />
                 <span className="text-xs font-bold uppercase tracking-wider">
-                  Nível {levelInfo.level} — {levelInfo.title}
+                  {r.levelPrefix} {levelInfo.level} — {levelInfo.title}
                 </span>
               </div>
               <h1 className="mt-1 text-2xl font-bold text-emerald-950">
-                Revisão e Vocabulário
+                {r.title}
               </h1>
-              <p className="mt-1 text-sm text-slate-600">
-                Pratique com questões inéditas de revisão, avance no Modo
-                Jornada e desbloqueie novos vocabulários por nível.
-              </p>
+              <p className="mt-1 text-sm text-slate-600">{r.subtitle}</p>
             </div>
 
             <div className="flex items-center gap-2.5 shrink-0">
               <div className="rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-center">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-700">
-                  Nível
+                  {r.level}
                 </p>
                 <p className="text-base font-bold text-indigo-900">
-                  Nv. {levelInfo.level}
+                  {r.levelShort} {levelInfo.level}
                 </p>
               </div>
               <div className="rounded-xl border border-orange-200 bg-orange-50 px-3.5 py-2 text-center">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-orange-700 flex items-center justify-center gap-1">
                   <Flame className="h-3.5 w-3.5" />
-                  <span>Ofensiva</span>
+                  <span>{r.streak}</span>
                 </p>
                 <p className="text-base font-bold text-orange-900">
                   {stats.streak}d
@@ -283,7 +289,7 @@ export default function RevisaoPage() {
               <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-center">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 flex items-center justify-center gap-1">
                   <Sparkles className="h-3.5 w-3.5" />
-                  <span>XP</span>
+                  <span>{r.xp}</span>
                 </p>
                 <p className="text-base font-bold text-emerald-900">
                   {stats.totalXp}
@@ -298,7 +304,7 @@ export default function RevisaoPage() {
               <div className="flex items-center justify-between text-xs font-semibold">
                 <span className="flex items-center gap-1.5 text-slate-700">
                   <Target className="h-4 w-4 text-emerald-700" />
-                  <span>Meta diária</span>
+                  <span>{r.dailyGoal}</span>
                 </span>
                 <span className="text-emerald-800">
                   {stats.dailyXp} / {stats.dailyGoal} XP ({goalPct}%)
@@ -315,11 +321,11 @@ export default function RevisaoPage() {
             {/* Barra de Próximo Nível */}
             <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3.5 space-y-2">
               <div className="flex items-center justify-between text-xs font-semibold">
-                <span className="text-indigo-900">Progresso de Nível</span>
+                <span className="text-indigo-900">{r.levelProgress}</span>
                 <span className="text-indigo-700">
                   {levelInfo.nextLevelXp
                     ? `${stats.totalXp} / ${levelInfo.nextLevelXp} XP`
-                    : "Nível máximo!"}
+                    : r.maxLevel}
                 </span>
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-indigo-100">
@@ -334,20 +340,18 @@ export default function RevisaoPage() {
           {/* Memória Granular do Usuário */}
           <div className="rounded-xl border border-emerald-100 bg-emerald-50/40 p-3.5 flex flex-wrap items-center justify-between gap-3">
             <div className="text-xs text-emerald-950">
-              <span className="font-bold">Memória Granular:</span>{" "}
-              <span className="text-slate-600">
-                acompanha individualmente cada palavra e regra gramatical.
-              </span>
+              <span className="font-bold">{r.granularMemoryTitle}</span>{" "}
+              <span className="text-slate-600">{r.granularMemoryDesc}</span>
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
               <span className="rounded-full bg-white px-2.5 py-1 text-slate-700 border border-slate-200">
-                {memorySummary.totalTracked} rastreados
+                {memorySummary.totalTracked} {r.tracked}
               </span>
               <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-emerald-800 border border-emerald-200">
-                {memorySummary.mastered} dominados
+                {memorySummary.mastered} {r.mastered}
               </span>
               <span className="rounded-full bg-amber-100 px-2.5 py-1 text-amber-800 border border-amber-200">
-                {memorySummary.weak} para reforçar
+                {memorySummary.weak} {r.toReinforce}
               </span>
             </div>
           </div>
@@ -359,7 +363,9 @@ export default function RevisaoPage() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 px-3 py-1 text-xs font-bold text-amber-200 border border-amber-300/30">
                 <Compass className="h-3.5 w-3.5" />
-                <span>Modo Jornada · {journeyTargetCount} exercícios</span>
+                <span>
+                  {r.journeyBadge} · {journeyTargetCount} {r.exercisesLabel}
+                </span>
               </span>
               <span
                 className={`rounded-full px-3 py-1 text-xs font-bold ${
@@ -369,19 +375,17 @@ export default function RevisaoPage() {
                 }`}
               >
                 {journeyXpReward > 0
-                  ? `+${journeyXpReward} XP liberado (${completedBlocksCount} bloco${completedBlocksCount === 1 ? "" : "s"})!`
-                  : "0 XP (conclua o Bloco 1 para liberar XP progressivo)"}
+                  ? `+${journeyXpReward} ${r.xpUnlocked} (${completedBlocksCount} ${completedBlocksCount === 1 ? r.blockSg : r.blockPl})!`
+                  : r.zeroXpHint}
               </span>
             </div>
 
             <h2 className="text-xl font-bold text-amber-100">
-              Revisão Progressiva da Jornada
+              {r.journeyTitle}
             </h2>
             <p className="text-xs sm:text-sm text-stone-300 max-w-2xl">
-              Mistura exercícios de todas as{" "}
-              <strong>{unlockedLessons.length}</strong> lições que você já
-              desbloqueou e dos vocabulários do seu nível. A quantidade cresce a
-              cada nível (+2 por nível).
+              {r.journeyDescBefore}{" "}
+              <strong>{unlockedLessons.length}</strong> {r.journeyDescAfter}
             </p>
           </div>
 
@@ -391,7 +395,7 @@ export default function RevisaoPage() {
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-3.5 text-sm font-bold text-[#10261e] hover:bg-amber-300 transition shadow-sm"
           >
             <Play className="h-4 w-4" />
-            <span>Iniciar Modo Jornada</span>
+            <span>{r.startJourney}</span>
           </button>
         </section>
 
@@ -401,23 +405,20 @@ export default function RevisaoPage() {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-800 border border-indigo-200">
-                  Revisão Inteligente (SRS)
+                  {r.srsBadge}
                 </span>
                 <span className="text-xs font-bold text-slate-600">
-                  {dueExercises.length + memorySummary.dueForReview} pendente
+                  {dueExercises.length + memorySummary.dueForReview}{" "}
                   {dueExercises.length + memorySummary.dueForReview === 1
-                    ? ""
-                    : "s"}
+                    ? r.pendingSg
+                    : r.pendingPl}
                 </span>
               </div>
 
               <h2 className="text-lg font-bold text-emerald-950">
-                Revisar pontos difíceis
+                {r.srsTitle}
               </h2>
-              <p className="text-sm text-slate-600">
-                Exercícios que você errou anteriormente voltam aqui com
-                prioridade para fixação espaçada.
-              </p>
+              <p className="text-sm text-slate-600">{r.srsDesc}</p>
             </div>
 
             {dueExercises.length > 0 || memorySummary.totalTracked > 0 ? (
@@ -427,12 +428,12 @@ export default function RevisaoPage() {
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700 transition"
               >
                 <Play className="h-4 w-4" />
-                <span>Iniciar revisão (+20 XP)</span>
+                <span>{r.startSrs}</span>
               </button>
             ) : (
               <div className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
                 <CheckCircle2 className="h-4 w-4" />
-                <span>Tudo em dia! Nenhum erro pendente.</span>
+                <span>{r.allCaughtUp}</span>
               </div>
             )}
           </article>
@@ -441,20 +442,17 @@ export default function RevisaoPage() {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 border border-amber-200">
-                  Prática Rápida
+                  {r.quickBadge}
                 </span>
                 <span className="text-xs font-bold text-slate-600">
-                  6 questões inéditas
+                  {r.quickCount}
                 </span>
               </div>
 
               <h2 className="text-lg font-bold text-emerald-950">
-                Treino misto diário
+                {r.quickTitle}
               </h2>
-              <p className="text-sm text-slate-600">
-                Seleção aleatória do banco de revisão (diferente das lições)
-                filtrada pelo seu nível atual.
-              </p>
+              <p className="text-sm text-slate-600">{r.quickDesc}</p>
             </div>
 
             <button
@@ -463,7 +461,7 @@ export default function RevisaoPage() {
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-800 transition"
             >
               <Zap className="h-4 w-4" />
-              <span>Começar prática rápida (+15 XP)</span>
+              <span>{r.startQuick}</span>
             </button>
           </article>
         </div>
@@ -473,10 +471,10 @@ export default function RevisaoPage() {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold text-emerald-950">
-                Foco em Regras (Treino por Tópico)
+                {r.focusTitle}
               </h2>
               <p className="text-xs sm:text-sm text-slate-600">
-                Pratique isoladamente casos, verbos, plurais/dual, pronomes ou negação/perguntas conforme avança nas unidades.
+                {r.focusDesc}
               </p>
             </div>
             {memorySummary.weak > 0 && (
@@ -486,7 +484,10 @@ export default function RevisaoPage() {
                 className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-bold text-[#10261e] hover:bg-amber-400 transition"
               >
                 <Target className="h-3.5 w-3.5" />
-                <span>Reforçar {memorySummary.weak} ponto{memorySummary.weak === 1 ? "" : "s"} fraco{memorySummary.weak === 1 ? "" : "s"} (+20 XP)</span>
+                <span>
+                  {r.reinforcePrefix} {memorySummary.weak}{" "}
+                  {memorySummary.weak === 1 ? r.weakSg : r.weakPl} (+20 XP)
+                </span>
               </button>
             )}
           </div>
@@ -494,6 +495,7 @@ export default function RevisaoPage() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {REVIEW_TOPICS.map((topic) => {
               const unlocked = maxUnlockedUnit >= topic.minUnit;
+              const topicMeta = localizeReviewTopic(topic, locale);
               return (
                 <div
                   key={topic.id}
@@ -512,13 +514,15 @@ export default function RevisaoPage() {
                             : "bg-slate-200 text-slate-600"
                         }`}
                       >
-                        Unidade {topic.minUnit}+ · +15 XP
+                        {r.unitLabel} {topic.minUnit}+ · +15 XP
                       </span>
                     </div>
                     <h3 className="text-sm font-bold text-emerald-950">
-                      {topic.title}
+                      {topicMeta.title}
                     </h3>
-                    <p className="text-xs text-slate-600">{topic.description}</p>
+                    <p className="text-xs text-slate-600">
+                      {topicMeta.description}
+                    </p>
                   </div>
 
                   {unlocked ? (
@@ -528,12 +532,14 @@ export default function RevisaoPage() {
                       className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-700 bg-white px-3.5 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 transition"
                     >
                       <Play className="h-3.5 w-3.5" />
-                      <span>Treinar tópico</span>
+                      <span>{r.trainTopic}</span>
                     </button>
                   ) : (
                     <div className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2 text-xs font-semibold text-slate-400">
                       <Lock className="h-3 w-3" />
-                      <span>Requer Unidade {topic.minUnit}</span>
+                      <span>
+                        {r.requiresUnit} {topic.minUnit}
+                      </span>
                     </div>
                   )}
                 </div>
@@ -547,16 +553,17 @@ export default function RevisaoPage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-emerald-950">
               <BookMarked className="h-5 w-5 text-emerald-700" />
-              <h2 className="text-lg font-bold">Vocabulário por Nível</h2>
+              <h2 className="text-lg font-bold">{r.vocabTitle}</h2>
             </div>
             <span className="text-xs font-semibold text-slate-500">
-              Seu nível: {levelInfo.level}
+              {r.yourLevel} {levelInfo.level}
             </span>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
             {VOCABULARY_PACKS.map((pack) => {
               const unlocked = levelInfo.level >= pack.minLevel;
+              const packMeta = localizeVocabPackMeta(pack, locale);
               return (
                 <div
                   key={pack.id}
@@ -575,19 +582,23 @@ export default function RevisaoPage() {
                             : "bg-slate-200 text-slate-600"
                         }`}
                       >
-                        Nível {pack.minLevel} · +{pack.xpReward} XP
+                        {r.levelBadge} {pack.minLevel} · +{pack.xpReward} XP
                       </span>
                       {!unlocked && (
                         <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
                           <Lock className="h-3 w-3" />
-                          <span>Requer Nv. {pack.minLevel}</span>
+                          <span>
+                            {r.requiresLevel} {pack.minLevel}
+                          </span>
                         </span>
                       )}
                     </div>
                     <h3 className="text-base font-bold text-emerald-950">
-                      {pack.title}
+                      {packMeta.title}
                     </h3>
-                    <p className="text-xs text-slate-600">{pack.description}</p>
+                    <p className="text-xs text-slate-600">
+                      {packMeta.description}
+                    </p>
                   </div>
 
                   {unlocked ? (
@@ -597,12 +608,14 @@ export default function RevisaoPage() {
                       className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#10261e] px-4 py-2.5 text-xs font-semibold text-amber-200 hover:bg-[#17362b] transition"
                     >
                       <Play className="h-3.5 w-3.5" />
-                      <span>Praticar vocabulário</span>
+                      <span>{r.practiseVocab}</span>
                     </button>
                   ) : (
                     <div className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 px-4 py-2.5 text-xs font-semibold text-slate-400">
                       <Lock className="h-3.5 w-3.5" />
-                      <span>Bloqueado (Nível {pack.minLevel})</span>
+                      <span>
+                        {r.lockedLevel} {pack.minLevel})
+                      </span>
                     </div>
                   )}
                 </div>

@@ -1,7 +1,13 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowLeft, BookOpen, Scale } from "lucide-react";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function CreditosPage() {
+  const { strings } = useLanguage();
+  const c = strings.credits;
+
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <Link
@@ -9,24 +15,25 @@ export default function CreditosPage() {
         className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-800 hover:underline"
       >
         <ArrowLeft className="h-4 w-4" />
-        <span>Voltar ao Dicionário</span>
+        <span>{c.back}</span>
       </Link>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
         <div className="flex items-center gap-2.5 text-emerald-900">
           <BookOpen className="h-5 w-5" />
-          <h1 className="text-xl font-bold">Créditos e Fontes de Dados</h1>
+          <h1 className="text-xl font-bold">{c.title}</h1>
         </div>
 
         <div className="space-y-3 text-sm leading-relaxed text-slate-700">
           <p>
-            O léxico deste aplicativo é gerado a partir do banco de dados{" "}
-            <strong>Eldamo (Elvish Data Model)</strong>, criado e mantido por{" "}
-            <strong>Paul Strack</strong>.
+            {c.introBeforeEldamo}{" "}
+            <strong>Eldamo (Elvish Data Model)</strong>
+            {c.introMid} <strong>Paul Strack</strong>
+            {c.introAfter}
           </p>
           <ul className="list-disc pl-5 space-y-1">
             <li>
-              Site oficial:{" "}
+              {c.officialSite}{" "}
               <a
                 href="https://eldamo.org/"
                 target="_blank"
@@ -37,7 +44,7 @@ export default function CreditosPage() {
               </a>
             </li>
             <li>
-              Repositório:{" "}
+              {c.repository}{" "}
               <a
                 href="https://github.com/pfstrack/eldamo"
                 target="_blank"
@@ -48,7 +55,7 @@ export default function CreditosPage() {
               </a>
             </li>
             <li>
-              Licença dos dados:{" "}
+              {c.dataLicence}{" "}
               <strong>Creative Commons Attribution 4.0 (CC BY 4.0)</strong>.
             </li>
           </ul>
@@ -58,15 +65,12 @@ export default function CreditosPage() {
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
         <div className="flex items-center gap-2.5 text-emerald-900">
           <Scale className="h-5 w-5" />
-          <h2 className="text-lg font-bold">
-            Aviso sobre Direitos Autorais (Tolkien Estate)
-          </h2>
+          <h2 className="text-lg font-bold">{c.copyrightTitle}</h2>
         </div>
         <p className="text-sm leading-relaxed text-slate-700">
-          As línguas construídas Quenya e Sindarin e seus sistemas de escrita
-          foram criados por <strong>J.R.R. Tolkien</strong>. Este projeto tem
-          caráter estritamente <strong>educacional, de estudo e sem fins
-          lucrativos</strong>, sem afiliação com o Tolkien Estate.
+          {c.copyrightBodyBefore} <strong>J.R.R. Tolkien</strong>
+          {c.copyrightBodyMid} <strong>{c.copyrightBodyHighlight}</strong>
+          {c.copyrightBodyAfter}
         </p>
       </section>
     </div>

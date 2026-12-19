@@ -1,4 +1,4 @@
-import { LeagueName } from "@/lib/gamification";
+import { getLeagueLabel, LeagueName } from "@/lib/gamification";
 
 export interface ShareCardData {
   displayName: string;
@@ -84,8 +84,13 @@ export async function renderShareCardBlob(data: ShareCardData): Promise<Blob> {
     throw new Error("Could not initialize 2D canvas context.");
   }
 
-  const isEn = data.locale === "en-GB";
+  const effectiveLocale = data.locale ?? "pt-BR";
+  const isEn = effectiveLocale === "en-GB";
   const palette = LEAGUE_PALETTE[data.leagueName] ?? LEAGUE_PALETTE.Bronze;
+  const leagueLabel = getLeagueLabel(data.leagueName, effectiveLocale);
+  const nextLeagueLabel = data.nextLeague
+    ? getLeagueLabel(data.nextLeague, effectiveLocale)
+    : null;
 
   // 1. Fundo esmeralda profundo
   const bgGrad = ctx.createLinearGradient(0, 0, size, size);
@@ -143,8 +148,8 @@ export async function renderShareCardBlob(data: ShareCardData): Promise<Blob> {
 
   // 6. Pílula da Liga
   const leaguePillText = isEn
-    ? `LEAGUE • ${palette.label.toUpperCase()}`
-    : `LIGA • ${palette.label.toUpperCase()}`;
+    ? `LEAGUE • ${leagueLabel.toUpperCase()}`
+    : `LIGA • ${leagueLabel.toUpperCase()}`;
   ctx.font = "700 24px system-ui, -apple-system, Segoe UI, sans-serif";
   const pillWidth = Math.max(300, ctx.measureText(leaguePillText).width + 76);
   const pillX = (size - pillWidth) / 2;
@@ -196,7 +201,7 @@ export async function renderShareCardBlob(data: ShareCardData): Promise<Blob> {
     },
     {
       label: isEn ? "LEAGUE" : "LIGA",
-      value: palette.label,
+      value: leagueLabel,
       color: palette.accent,
     },
     {
@@ -241,10 +246,10 @@ export async function renderShareCardBlob(data: ShareCardData): Promise<Blob> {
 
   ctx.fillStyle = "rgba(236, 253, 245, 0.75)";
   ctx.font = "600 22px system-ui, -apple-system, Segoe UI, sans-serif";
-  const progressText = data.nextLeague
+  const progressText = nextLeagueLabel
     ? isEn
-      ? `Next league: ${data.nextLeague} (${Math.round(data.leagueProgressPct)}%)`
-      : `Próxima liga: ${data.nextLeague} (${Math.round(data.leagueProgressPct)}%)`
+      ? `Next league: ${nextLeagueLabel} (${Math.round(data.leagueProgressPct)}%)`
+      : `Próxima liga: ${nextLeagueLabel} (${Math.round(data.leagueProgressPct)}%)`
     : isEn
       ? "Highest league of Valinor reached!"
       : "Liga máxima de Valinor alcançada!";

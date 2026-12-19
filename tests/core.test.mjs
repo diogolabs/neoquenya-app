@@ -249,3 +249,175 @@ test("currículo dos Blocos 3 e 4 tem 12 unidades, 4 blocos e 26 IDs únicos em 
   assert.equal(lessonIds.length, 26, "22 lições + 4 revisões de bloco = 26");
   assert.equal(new Set(lessonIds).size, lessonIds.length, "IDs devem ser únicos");
 });
+
+test("catálogo EN-UK cobre todos os blocos, unidades, lições, tópicos, pacotes e grupos gramaticais", () => {
+  const catSrc = fs.readFileSync(
+    path.join(ROOT, "src", "lib", "i18nCatalog.ts"),
+    "utf8"
+  );
+  const lessonsSrc = fs.readFileSync(
+    path.join(ROOT, "src", "data", "lessons.ts"),
+    "utf8"
+  );
+  const reviewSrc = fs.readFileSync(
+    path.join(ROOT, "src", "data", "reviewBank.ts"),
+    "utf8"
+  );
+  const grammarSrc = fs.readFileSync(
+    path.join(ROOT, "src", "data", "grammar.ts"),
+    "utf8"
+  );
+  const genSrc = fs.readFileSync(
+    path.join(ROOT, "src", "lib", "exerciseGenerator.ts"),
+    "utf8"
+  );
+  const gamSrc = fs.readFileSync(
+    path.join(ROOT, "src", "lib", "gamification.ts"),
+    "utf8"
+  );
+
+  // 4 blocks & 12 units
+  for (let b = 1; b <= 4; b++) {
+    assert.ok(catSrc.includes(`\n  ${b}: {`), `BLOCK_EN/UNIT_EN deve cobrir id ${b}`);
+  }
+  for (let u = 1; u <= 12; u++) {
+    assert.ok(
+      new RegExp(`UNIT_EN[\\s\\S]*?\\n  ${u}: \\{`).test(catSrc),
+      `UNIT_EN deve cobrir unidade ${u}`
+    );
+  }
+
+  // All 26 lesson IDs
+  const lessonIds = [
+    ...lessonsSrc.matchAll(/\n\s{4}id:\s*"([^"]+)",\n\s{4}unit:\s*\d+/g),
+  ].map((m) => m[1]);
+  assert.equal(lessonIds.length, 26);
+  for (const id of lessonIds) {
+    assert.ok(catSrc.includes(`"${id}": {`), `LESSON_EN deve cobrir '${id}'`);
+  }
+
+  // All 10 vocab packs
+  const packIds = [...reviewSrc.matchAll(/id:\s*"(pack-[^"]+)"/g)].map((m) => m[1]);
+  assert.equal(packIds.length, 10);
+  for (const id of packIds) {
+    assert.ok(catSrc.includes(`"${id}": {`), `VOCAB_PACK_EN deve cobrir '${id}'`);
+  }
+
+  // All 7 review topics
+  const topicBlock = genSrc.match(/export const REVIEW_TOPICS[\s\S]*?\n\];/)?.[0] ?? "";
+  const topicIds = [...topicBlock.matchAll(/^\s{4}id:\s*"([^"]+)",/gm)].map((m) => m[1]);
+  assert.equal(topicIds.length, 7);
+  for (const id of topicIds) {
+    assert.ok(
+      catSrc.includes(`"${id}": {`) || catSrc.includes(`\n  ${id}: {`),
+      `REVIEW_TOPIC_EN deve cobrir '${id}'`
+    );
+  }
+
+  // All 13 grammar groups
+  const groupIds = [...grammarSrc.matchAll(/\n  \{\n    id:\s*"([^"]+)",/g)].map(
+    (m) => m[1]
+  );
+  assert.equal(groupIds.length, 13);
+  for (const id of groupIds) {
+    assert.ok(catSrc.includes(`"${id}": {`), `GRAMMAR_GROUP_EN deve cobrir '${id}'`);
+  }
+
+  // Gamification EN-UK labels
+  assert.ok(gamSrc.includes('Prata: "Silver"'));
+  assert.ok(gamSrc.includes('Ouro: "Gold"'));
+  assert.ok(gamSrc.includes("export function getLeagueLabel"));
+  const titleEnCount = (gamSrc.match(/titleEn:\s*"[^"]+"/g) ?? []).length;
+  assert.equal(titleEnCount, 10, "todos os 10 níveis devem ter titleEn");
+});
+
+test("tradução EN-UK Etapa 2 cobre 100% da gramática, notas das unidades, exercícios curados e vocabulário", () => {
+  const grammarPt = fs.readFileSync(
+    path.join(ROOT, "src", "data", "grammar.ts"),
+    "utf8"
+  );
+  const grammarEn = fs.readFileSync(
+    path.join(ROOT, "src", "data", "grammarEn.ts"),
+    "utf8"
+  );
+  const unitNotesEn = fs.readFileSync(
+    path.join(ROOT, "src", "data", "unitNotesEn.ts"),
+    "utf8"
+  );
+  const lessonsSrc = fs.readFileSync(
+    path.join(ROOT, "src", "data", "lessons.ts"),
+    "utf8"
+  );
+  const lessonExEn = fs.readFileSync(
+    path.join(ROOT, "src", "data", "lessonExercisesEn.ts"),
+    "utf8"
+  );
+  const reviewSrc = fs.readFileSync(
+    path.join(ROOT, "src", "data", "reviewBank.ts"),
+    "utf8"
+  );
+  const reviewExEn = fs.readFileSync(
+    path.join(ROOT, "src", "data", "reviewExercisesEn.ts"),
+    "utf8"
+  );
+  const vocabSrc = fs.readFileSync(
+    path.join(ROOT, "src", "data", "courseVocab.ts"),
+    "utf8"
+  );
+
+  // All grammar section IDs match 1:1
+  const ptGroupIds = [...grammarPt.matchAll(/\n  \{\n    id:\s*"([^"]+)",/g)].map(
+    (m) => m[1]
+  );
+  const enGroupIds = [...grammarEn.matchAll(/\n  \{\n    id:\s*"([^"]+)",/g)].map(
+    (m) => m[1]
+  );
+  assert.deepEqual(enGroupIds, ptGroupIds, "GRAMMAR_GROUPS_EN deve ter os mesmos grupos");
+
+  const ptSecIds = [...grammarPt.matchAll(/\n      \{\n        id:\s*"([^"]+)",/g)].map(
+    (m) => m[1]
+  );
+  const enSecIds = [...grammarEn.matchAll(/\n      \{\n        id:\s*"([^"]+)",/g)].map(
+    (m) => m[1]
+  );
+  assert.deepEqual(enSecIds, ptSecIds, "GRAMMAR_GROUPS_EN deve cobrir todas as seções 1:1");
+
+  // All 12 unit grammar notes
+  for (let u = 1; u <= 12; u++) {
+    assert.ok(
+      new RegExp(`\\n  ${u}: \\[`).test(unitNotesEn),
+      `UNIT_NOTES_EN deve cobrir unidade ${u}`
+    );
+  }
+
+  // All 147 curated lesson exercises
+  const lessonExIds = [...lessonsSrc.matchAll(/id:\s*"(l\d+-ex\d+)"/g)].map(
+    (m) => m[1]
+  );
+  assert.equal(lessonExIds.length, 147);
+  for (const id of lessonExIds) {
+    assert.ok(lessonExEn.includes(`"${id}": {`), `LESSON_EXERCISES_EN deve cobrir '${id}'`);
+  }
+
+  // All 72 review & vocab pack exercises
+  const reviewExIds = [...reviewSrc.matchAll(/id:\s*"((?:rb|vn)\d+-ex\d+)"/g)].map(
+    (m) => m[1]
+  );
+  assert.equal(reviewExIds.length, 72);
+  for (const id of reviewExIds) {
+    assert.ok(reviewExEn.includes(`"${id}": {`), `REVIEW_EXERCISES_EN deve cobrir '${id}'`);
+  }
+
+  // EN glosses present on courseVocab catalogs
+  const nounCount = (vocabSrc.match(/ptSg:\s*"/g) ?? []).length;
+  const nounEnCount = (vocabSrc.match(/enSg:\s*"/g) ?? []).length;
+  assert.equal(nounEnCount, nounCount, "todos os substantivos devem ter enSg");
+
+  const verbCount = (vocabSrc.match(/ptInf:\s*"/g) ?? []).length;
+  const verbEnCount = (vocabSrc.match(/enInf:\s*"/g) ?? []).length;
+  assert.equal(verbEnCount, verbCount, "todos os verbos devem ter enInf");
+
+  const adjCount = (vocabSrc.match(/ptM:\s*"/g) ?? []).length;
+  const adjEnCount = (vocabSrc.match(/\ben:\s*"/g) ?? []).length;
+  assert.ok(adjEnCount >= adjCount, "adjetivos e catálogos devem ter glossa EN");
+});

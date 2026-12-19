@@ -3,7 +3,12 @@
 import { useEffect, useState } from "react";
 import { Download, Loader2, Share2, X } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
-import { getLeagueInfo, getLevelInfo, UserStats } from "@/lib/gamification";
+import {
+  getLeagueInfo,
+  getLeagueLabel,
+  getLevelInfo,
+  UserStats,
+} from "@/lib/gamification";
 import { renderShareCardBlob } from "@/lib/shareCard";
 
 interface ShareProgressCardModalProps {
@@ -25,8 +30,9 @@ export default function ShareProgressCardModal({
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const levelInfo = getLevelInfo(stats.totalXp);
+  const levelInfo = getLevelInfo(stats.totalXp, locale);
   const leagueInfo = getLeagueInfo(stats.totalXp);
+  const leagueLabel = getLeagueLabel(leagueInfo.name, locale);
   const isEn = locale === "en-GB";
 
   useEffect(() => {
@@ -91,7 +97,9 @@ export default function ShareProgressCardModal({
 
   if (!open) return null;
 
-  const filename = `neoquenya-nivel-${levelInfo.level}.png`;
+  const filename = isEn
+    ? `neoquenya-level-${levelInfo.level}.png`
+    : `neoquenya-nivel-${levelInfo.level}.png`;
 
   const handleDownload = () => {
     if (!previewUrl) return;
@@ -117,8 +125,8 @@ export default function ShareProgressCardModal({
           files: [file],
           title: isEn ? "My Neo-Quenya Progress" : "Meu progresso no Neo-Quenya",
           text: isEn
-            ? `Level ${levelInfo.level} (${levelInfo.title}) • ${stats.totalXp} XP • ${leagueInfo.name} League`
-            : `Nível ${levelInfo.level} (${levelInfo.title}) • ${stats.totalXp} XP • Liga ${leagueInfo.name}`,
+            ? `Level ${levelInfo.level} (${levelInfo.title}) • ${stats.totalXp} XP • ${leagueLabel} League`
+            : `Nível ${levelInfo.level} (${levelInfo.title}) • ${stats.totalXp} XP • Liga ${leagueLabel}`,
         });
         return;
       } catch (err) {

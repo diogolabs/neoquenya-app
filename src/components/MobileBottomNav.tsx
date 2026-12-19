@@ -31,7 +31,7 @@ export default function MobileBottomNav() {
 
   return (
     <nav
-      aria-label="Navegação principal mobile"
+      aria-label={strings.nav.mobileNavLabel}
       className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-amber-400/20 bg-[#10261e]/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
     >
       <div className="grid grid-cols-5 h-16">

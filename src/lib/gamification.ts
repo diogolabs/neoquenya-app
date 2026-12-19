@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/i18n";
 import { CourseProgressMap, Exercise, Lesson } from "@/lib/curriculum";
 
 export interface UserStats {
@@ -196,6 +197,21 @@ export function buildQuickPracticeExercises(
 
 export type LeagueName = "Bronze" | "Prata" | "Ouro" | "Mithril" | "Valinor";
 
+const LEAGUE_LABELS_EN: Record<LeagueName, string> = {
+  Bronze: "Bronze",
+  Prata: "Silver",
+  Ouro: "Gold",
+  Mithril: "Mithril",
+  Valinor: "Valinor",
+};
+
+export function getLeagueLabel(
+  name: LeagueName,
+  locale: Locale = "pt-BR"
+): string {
+  return locale === "en-GB" ? LEAGUE_LABELS_EN[name] : name;
+}
+
 export interface LeagueInfo {
   name: LeagueName;
   minXp: number;
@@ -253,7 +269,9 @@ export function computeAchievements(params: {
   stats: UserStats;
   progress: CourseProgressMap;
   favoritesCount: number;
+  locale?: Locale;
 }): Achievement[] {
+  const isEn = params.locale === "en-GB";
   const completedLessons = Object.values(params.progress).filter(
     (p) => p.completed
   );
@@ -262,64 +280,82 @@ export function computeAchievements(params: {
   return [
     {
       id: "primeira-estrela",
-      title: "Primeira Estrela",
-      description: "Conclua sua primeira lição de Neo-Quenya.",
+      title: isEn ? "First Star" : "Primeira Estrela",
+      description: isEn
+        ? "Complete your first Neo-Quenya lesson."
+        : "Conclua sua primeira lição de Neo-Quenya.",
       icon: "✦",
       unlocked: completedLessons.length >= 1,
     },
     {
       id: "perfeccionista",
-      title: "Perfeccionista",
-      description: "Finalize uma lição com 100% de precisão.",
+      title: isEn ? "Perfectionist" : "Perfeccionista",
+      description: isEn
+        ? "Finish a lesson with 100% accuracy."
+        : "Finalize uma lição com 100% de precisão.",
       icon: "🎯",
       unlocked: hasPerfect,
     },
     {
       id: "chama-viva",
-      title: "Chama Viva",
-      description: "Alcance 3 dias seguidos de ofensiva (streak).",
+      title: isEn ? "Living Flame" : "Chama Viva",
+      description: isEn
+        ? "Reach a 3-day practice streak."
+        : "Alcance 3 dias seguidos de ofensiva (streak).",
       icon: "🔥",
       unlocked: params.stats.streak >= 3,
     },
     {
       id: "estudante-dedicado",
-      title: "Estudante Dedicado",
-      description: "Conclua pelo menos 6 lições do curso.",
+      title: isEn ? "Dedicated Learner" : "Estudante Dedicado",
+      description: isEn
+        ? "Complete at least 6 course lessons."
+        : "Conclua pelo menos 6 lições do curso.",
       icon: "📚",
       unlocked: completedLessons.length >= 6,
     },
     {
       id: "mestre-bloco-3",
-      title: "Guardião Intermediário",
-      description: "Conclua a Revisão do Bloco 3 (Unidades 7 a 9).",
+      title: isEn ? "Intermediate Guardian" : "Guardião Intermediário",
+      description: isEn
+        ? "Complete the Block 3 Review (Units 7 to 9)."
+        : "Conclua a Revisão do Bloco 3 (Unidades 7 a 9).",
       icon: "⚔️",
       unlocked: Boolean(params.progress["revisao-bloco-3"]?.completed),
     },
     {
       id: "mestre-bloco-4",
-      title: "Sábio de Valinor",
-      description: "Conclua a Revisão do Bloco 4 (Unidades 10 a 12) e domine o curso.",
+      title: isEn ? "Sage of Valinor" : "Sábio de Valinor",
+      description: isEn
+        ? "Complete the Block 4 Review (Units 10 to 12) and master the course."
+        : "Conclua a Revisão do Bloco 4 (Unidades 10 a 12) e domine o curso.",
       icon: "🌟",
       unlocked: Boolean(params.progress["revisao-bloco-4"]?.completed),
     },
     {
       id: "colecionador",
-      title: "Colecionador de Palavras",
-      description: "Favorite pelo menos 5 palavras no dicionário.",
+      title: isEn ? "Word Collector" : "Colecionador de Palavras",
+      description: isEn
+        ? "Favourite at least 5 words in the dictionary."
+        : "Favorite pelo menos 5 palavras no dicionário.",
       icon: "⭐",
       unlocked: params.favoritesCount >= 5,
     },
     {
       id: "centuriao-xp",
-      title: "Centurião de XP",
-      description: "Acumule 100 XP ou mais no total.",
+      title: isEn ? "XP Centurion" : "Centurião de XP",
+      description: isEn
+        ? "Earn 100 XP or more in total."
+        : "Acumule 100 XP ou mais no total.",
       icon: "🏅",
       unlocked: params.stats.totalXp >= 100,
     },
     {
       id: "mestre-valinor",
-      title: "Mestre de Valinor",
-      description: "Alcance a liga Valinor (500 XP).",
+      title: isEn ? "Master of Valinor" : "Mestre de Valinor",
+      description: isEn
+        ? "Reach the Valinor league (500 XP)."
+        : "Alcance a liga Valinor (500 XP).",
       icon: "👑",
       unlocked: params.stats.totalXp >= 500,
     },
@@ -334,20 +370,23 @@ export interface LevelInfo {
   progressPct: number;
 }
 
-const LEVELS: { level: number; title: string; minXp: number }[] = [
-  { level: 1, title: "Aprendiz de Valfenda", minXp: 0 },
-  { level: 2, title: "Viajante das Estrelas", minXp: 50 },
-  { level: 3, title: "Escriba Noldorin", minXp: 120 },
-  { level: 4, title: "Guardião do Léxico", minXp: 220 },
-  { level: 5, title: "Sábio de Tirion", minXp: 350 },
-  { level: 6, title: "Mestre de Valinor", minXp: 520 },
-  { level: 7, title: "Erudito de Eldamar", minXp: 720 },
-  { level: 8, title: "Guardião de Valinor", minXp: 950 },
-  { level: 9, title: "Mestre de Tirion", minXp: 1200 },
-  { level: 10, title: "Lenda de Valinor", minXp: 1500 },
+const LEVELS: { level: number; title: string; titleEn: string; minXp: number }[] = [
+  { level: 1, title: "Aprendiz de Valfenda", titleEn: "Apprentice of Rivendell", minXp: 0 },
+  { level: 2, title: "Viajante das Estrelas", titleEn: "Star Traveller", minXp: 50 },
+  { level: 3, title: "Escriba Noldorin", titleEn: "Noldorin Scribe", minXp: 120 },
+  { level: 4, title: "Guardião do Léxico", titleEn: "Keeper of the Lexicon", minXp: 220 },
+  { level: 5, title: "Sábio de Tirion", titleEn: "Sage of Tirion", minXp: 350 },
+  { level: 6, title: "Mestre de Valinor", titleEn: "Master of Valinor", minXp: 520 },
+  { level: 7, title: "Erudito de Eldamar", titleEn: "Scholar of Eldamar", minXp: 720 },
+  { level: 8, title: "Guardião de Valinor", titleEn: "Guardian of Valinor", minXp: 950 },
+  { level: 9, title: "Mestre de Tirion", titleEn: "Master of Tirion", minXp: 1200 },
+  { level: 10, title: "Lenda de Valinor", titleEn: "Legend of Valinor", minXp: 1500 },
 ];
 
-export function getLevelInfo(totalXp: number): LevelInfo {
+export function getLevelInfo(
+  totalXp: number,
+  locale: Locale = "pt-BR"
+): LevelInfo {
   let idx = 0;
   for (let i = LEVELS.length - 1; i >= 0; i--) {
     if (totalXp >= LEVELS[i].minXp) {
@@ -367,7 +406,7 @@ export function getLevelInfo(totalXp: number): LevelInfo {
 
   return {
     level: current.level,
-    title: current.title,
+    title: locale === "en-GB" ? current.titleEn : current.title,
     minXp: current.minXp,
     nextLevelXp: next ? next.minXp : null,
     progressPct,

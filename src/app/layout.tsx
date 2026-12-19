@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cinzel, Inter } from "next/font/google";
 import Link from "next/link";
-import { Info, ScrollText } from "lucide-react";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { AuthProvider } from "@/components/AuthProvider";
 import AuthButton from "@/components/AuthButton";
@@ -12,6 +11,8 @@ import { LanguageProvider } from "@/components/LanguageProvider";
 import LanguageToggle from "@/components/LanguageToggle";
 import TtsVoiceToggle from "@/components/TtsVoiceToggle";
 import MobileBottomNav from "@/components/MobileBottomNav";
+import MobileHeaderLinks from "@/components/MobileHeaderLinks";
+import SiteFooter from "@/components/SiteFooter";
 import "./globals.css";
 
 const cinzel = Cinzel({
@@ -74,20 +75,7 @@ export default function RootLayout({
               <div className="flex md:hidden items-center gap-1.5">
                 <TtsVoiceToggle />
                 <LanguageToggle />
-                <Link
-                  href="/gramatica"
-                  aria-label="Gramática do Neo-Quenya"
-                  className="rounded-lg p-2 text-stone-300 hover:bg-white/10 transition"
-                >
-                  <ScrollText className="h-4 w-4" />
-                </Link>
-                <Link
-                  href="/creditos"
-                  aria-label="Créditos e Licenças"
-                  className="rounded-lg p-2 text-stone-300 hover:bg-white/10 transition"
-                >
-                  <Info className="h-4 w-4" />
-                </Link>
+                <MobileHeaderLinks />
                 <AuthButton />
               </div>
             </div>
@@ -97,26 +85,7 @@ export default function RootLayout({
             {children}
           </main>
 
-          <footer className="hidden md:block border-t border-amber-900/15 bg-[#efe9db]/80 py-4 text-center text-xs text-stone-600">
-            <div className="mx-auto max-w-5xl px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-              <span>
-                Projeto educacional e sem fins lucrativos para estudo de
-                Neo-Quenya.
-              </span>
-              <span>
-                Dados lexicais:{" "}
-                <a
-                  href="https://eldamo.org/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline hover:text-emerald-800"
-                >
-                  Eldamo (Paul Strack)
-                </a>{" "}
-                — Licença CC BY 4.0.
-              </span>
-            </div>
-          </footer>
+          <SiteFooter />
           <MobileBottomNav />
           <PiperTtsStatusToast />
           <FinnishVoiceModal />

@@ -8,14 +8,19 @@ import { useLanguage } from "@/components/LanguageProvider";
 export default function AuthGate({
   children,
   title,
+  titleEn,
   description,
+  descriptionEn,
 }: {
   children: React.ReactNode;
   title?: string;
+  titleEn?: string;
   description?: string;
+  descriptionEn?: string;
 }) {
   const { user, loading, configured, signInWithGoogle } = useAuth();
-  const { strings } = useLanguage();
+  const { locale, strings } = useLanguage();
+  const isEn = locale === "en-GB";
 
   if (loading) {
     return (
@@ -34,10 +39,11 @@ export default function AuthGate({
 
         <div className="space-y-2">
           <h1 className="text-xl sm:text-2xl font-bold text-[#10261e]">
-            {title ?? strings.authGate.defaultTitle}
+            {(isEn && titleEn ? titleEn : title) ?? strings.authGate.defaultTitle}
           </h1>
           <p className="text-sm leading-relaxed text-slate-600">
-            {description ?? strings.authGate.defaultDesc}
+            {(isEn && descriptionEn ? descriptionEn : description) ??
+              strings.authGate.defaultDesc}
           </p>
         </div>
 

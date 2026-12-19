@@ -13,6 +13,18 @@ import {
   CourseAdjective,
   CourseNoun,
   CourseVerb,
+  enBelongingToSg,
+  enDefPl,
+  enDefSg,
+  enDual,
+  enInSg,
+  enNounWithAdjPl,
+  enNounWithAdjSg,
+  enOfSg,
+  enPartitive,
+  enPossessivePerson,
+  enToSg,
+  enWithSg,
   ptAdjPl,
   ptComSg,
   ptDefPl,
@@ -28,7 +40,9 @@ import {
   ptPossessivoPessoa,
 } from "@/data/courseVocab";
 import { Exercise, Lesson } from "@/lib/curriculum";
+import type { Locale } from "@/lib/i18n";
 import { LexemeMemoryRecord } from "@/lib/lexemeMemory";
+import { localizeExercise } from "@/lib/localizeExercise";
 import {
   buildActiveParticiple,
   buildGerund,
@@ -155,11 +169,40 @@ function pickCompatibleAdjectiveForNoun(
   );
 }
 
-function getVerbPtTranslation(
+function getVerbTranslation(
   verb: CourseVerb,
   tense: VerbTense,
-  subject: VerbSubject
+  subject: VerbSubject,
+  locale: Locale
 ): string {
+  if (locale === "en-GB") {
+    if (tense === "aorist") {
+      return subject === "1sg"
+        ? verb.enAorist1sg
+        : subject === "2sg"
+        ? verb.enAorist2sg
+        : verb.enAorist3sg;
+    }
+    if (tense === "present") {
+      return subject === "1sg"
+        ? verb.enPresent1sg
+        : subject === "2sg"
+        ? verb.enPresent2sg
+        : verb.enPresent3sg;
+    }
+    if (tense === "past") {
+      return subject === "1sg"
+        ? verb.enPast1sg
+        : subject === "2sg"
+        ? verb.enPast2sg
+        : verb.enPast3sg;
+    }
+    return subject === "1sg"
+      ? verb.enFuture1sg
+      : subject === "2sg"
+      ? verb.enFuture2sg
+      : verb.enFuture3sg;
+  }
   if (tense === "aorist") {
     return subject === "1sg"
       ? verb.ptAorist1sg
@@ -206,9 +249,13 @@ function buildChoiceOptions(
 function buildGreetingExercise(
   idx: number,
   memoryMap: Record<string, LexemeMemoryRecord>,
-  rng: () => number
+  rng: () => number,
+  locale: Locale
 ): Exercise {
+  const isEn = locale === "en-GB";
   const target = pickAdaptiveItem(COURSE_GREETINGS, memoryMap, rng);
+  const targetGloss = isEn ? target.en : target.pt;
+  const targetNote = isEn ? target.noteEn : target.note;
   const mastery = getAverageMastery([target.id, "rule:greetings"], memoryMap);
   const others = shuffleWithRng(
     COURSE_GREETINGS.filter((g) => g.id !== target.id),
@@ -220,11 +267,15 @@ function buildGreetingExercise(
       id: `dyn-greet-${idx}-${target.id}`,
       type: "listening",
       mode: "typing",
-      prompt: "Ouça a saudação em Quenya e digite o que você ouviu:",
+      prompt: isEn
+        ? "Listen to the Quenya greeting and type what you heard:"
+        : "Ouça a saudação em Quenya e digite o que você ouviu:",
       audioText: target.quenya.replace(/[!?]/g, ""),
       acceptedAnswers: [target.quenya, target.quenya.replace(/[!?]/g, "")],
-      placeholder: "Digite em Quenya...",
-      explanation: `${target.quenya} significa «${target.pt}». ${target.note}`,
+      placeholder: isEn ? "Type in Quenya..." : "Digite em Quenya...",
+      explanation: isEn
+        ? `${target.quenya} means «${targetGloss}». ${targetNote}`
+        : `${target.quenya} significa «${targetGloss}». ${targetNote}`,
       lookupWords: target.quenya.replace(/[!?]/g, "").split(/\s+/),
       lexemeIds: [target.id],
       grammarRules: ["rule:greetings"],
@@ -237,9 +288,13 @@ function buildGreetingExercise(
     return {
       id: `dyn-greet-match-${idx}`,
       type: "matching",
-      prompt: "Relacione as expressões cotidianas em Quenya:",
-      pairs: pairItems.map((g) => ({ quenya: g.quenya, pt: g.pt })),
-      explanation: "Expressões de saudação e resposta usadas no cotidiano.",
+      prompt: isEn
+        ? "Match the everyday Quenya expressions:"
+        : "Relacione as expressões cotidianas em Quenya:",
+      pairs: pairItems.map((g) => ({ quenya: g.quenya, pt: isEn ? g.en : g.pt })),
+      explanation: isEn
+        ? "Everyday greeting and response expressions."
+        : "Expressões de saudação e resposta usadas no cotidiano.",
       lookupWords: pairItems.flatMap((g) =>
         g.quenya.replace(/[!?]/g, "").split(/\s+/)
       ),
@@ -250,17 +305,19 @@ function buildGreetingExercise(
   }
 
   const { options, correctIndex } = buildChoiceOptions(
-    target.pt,
-    others.map((o) => o.pt),
+    targetGloss,
+    others.map((o) => (isEn ? o.en : o.pt)),
     rng
   );
   return {
     id: `dyn-greet-mc-${idx}-${target.id}`,
     type: "multiple-choice",
-    prompt: `Qual é o significado de «${target.quenya}»?`,
+    prompt: isEn
+      ? `What is the meaning of «${target.quenya}»?`
+      : `Qual é o significado de «${target.quenya}»?`,
     options,
     correctIndex,
-    explanation: `${target.quenya} = ${target.pt}. ${target.note}`,
+    explanation: `${target.quenya} = ${targetGloss}. ${targetNote}`,
     lookupWords: target.quenya.replace(/[!?]/g, "").split(/\s+/),
     lexemeIds: [target.id],
     grammarRules: ["rule:greetings"],
@@ -272,22 +329,28 @@ function buildNounArticleExercise(
   idx: number,
   maxUnit: number,
   memoryMap: Record<string, LexemeMemoryRecord>,
-  rng: () => number
+  rng: () => number,
+  locale: Locale
 ): Exercise {
+  const isEn = locale === "en-GB";
   const pool = COURSE_NOUNS.filter((n) => n.unit <= maxUnit);
   const noun = pickAdaptiveItem(pool, memoryMap, rng);
   const mastery = getAverageMastery([noun.id, "rule:article-i"], memoryMap);
   const quenyaPhrase = `i ${noun.word}`;
-  const ptPhrase = ptDefSg(noun);
+  const localPhrase = isEn ? enDefSg(noun) : ptDefSg(noun);
 
   if (mastery >= 3.2) {
     return {
       id: `dyn-art-type-${idx}-${noun.id}`,
       type: "typing",
-      prompt: `Traduza para Quenya: «${ptPhrase}»`,
+      prompt: isEn
+        ? `Translate into Quenya: «${localPhrase}»`
+        : `Traduza para Quenya: «${localPhrase}»`,
       acceptedAnswers: [quenyaPhrase],
-      placeholder: "Ex.: i parma",
-      explanation: `O artigo definido «i» é invariável: ${quenyaPhrase} = ${ptPhrase}.`,
+      placeholder: isEn ? "e.g. i parma" : "Ex.: i parma",
+      explanation: isEn
+        ? `The definite article «i» is invariable: ${quenyaPhrase} = ${localPhrase}.`
+        : `O artigo definido «i» é invariável: ${quenyaPhrase} = ${localPhrase}.`,
       lookupWords: [noun.word],
       lexemeIds: [noun.id],
       grammarRules: ["rule:article-i"],
@@ -303,10 +366,14 @@ function buildNounArticleExercise(
     return {
       id: `dyn-art-wb-${idx}-${noun.id}`,
       type: "word-bank",
-      prompt: `Monte em Quenya: «${ptPhrase}»`,
+      prompt: isEn
+        ? `Build in Quenya: «${localPhrase}»`
+        : `Monte em Quenya: «${localPhrase}»`,
       bank: shuffleWithRng(["i", noun.word, distractor.word], rng),
       answerTokens: ["i", noun.word],
-      explanation: `Em Quenya usa-se «i» antes do substantivo: ${quenyaPhrase} (${ptPhrase}).`,
+      explanation: isEn
+        ? `In Quenya, «i» precedes the noun: ${quenyaPhrase} (${localPhrase}).`
+        : `Em Quenya usa-se «i» antes do substantivo: ${quenyaPhrase} (${localPhrase}).`,
       lookupWords: [noun.word],
       lexemeIds: [noun.id],
       grammarRules: ["rule:article-i"],
@@ -319,17 +386,21 @@ function buildNounArticleExercise(
     rng
   ).slice(0, 3);
   const { options, correctIndex } = buildChoiceOptions(
-    ptPhrase,
-    others.map((o) => ptDefSg(o)),
+    localPhrase,
+    others.map((o) => (isEn ? enDefSg(o) : ptDefSg(o))),
     rng
   );
   return {
     id: `dyn-art-mc-${idx}-${noun.id}`,
     type: "multiple-choice",
-    prompt: `O que significa «${quenyaPhrase}»?`,
+    prompt: isEn
+      ? `What does «${quenyaPhrase}» mean?`
+      : `O que significa «${quenyaPhrase}»?`,
     options,
     correctIndex,
-    explanation: `«i» é o artigo definido e «${noun.word}» significa «${noun.ptSg}».`,
+    explanation: isEn
+      ? `«i» is the definite article and «${noun.word}» means «${noun.enSg}».`
+      : `«i» é o artigo definido e «${noun.word}» significa «${noun.ptSg}».`,
     lookupWords: [noun.word],
     lexemeIds: [noun.id],
     grammarRules: ["rule:article-i"],
@@ -341,8 +412,10 @@ function buildPluralExercise(
   idx: number,
   maxUnit: number,
   memoryMap: Record<string, LexemeMemoryRecord>,
-  rng: () => number
+  rng: () => number,
+  locale: Locale
 ): Exercise {
+  const isEn = locale === "en-GB";
   const pool = COURSE_NOUNS.filter((n) => n.unit <= maxUnit);
   const noun = pickAdaptiveItem(pool, memoryMap, rng);
   const plural = pluralizeNoun(noun.word, noun.stem);
@@ -350,15 +423,20 @@ function buildPluralExercise(
     ? "rule:plural-i"
     : "rule:plural-r";
   const mastery = getAverageMastery([noun.id, ruleId], memoryMap);
+  const localPl = isEn ? enDefPl(noun) : ptDefPl(noun);
 
   if (mastery >= 3.2) {
     return {
       id: `dyn-pl-type-${idx}-${noun.id}`,
       type: "typing",
-      prompt: `Digite em Quenya: «${ptDefPl(noun)}»`,
+      prompt: isEn
+        ? `Type in Quenya: «${localPl}»`
+        : `Digite em Quenya: «${localPl}»`,
       acceptedAnswers: [`i ${plural}`, plural],
-      placeholder: `Ex.: i ${plural}`,
-      explanation: `Plural de «${noun.word}» é «${plural}» (${ptDefPl(noun)}).`,
+      placeholder: isEn ? `e.g. i ${plural}` : `Ex.: i ${plural}`,
+      explanation: isEn
+        ? `The plural of «${noun.word}» is «${plural}» (${localPl}).`
+        : `Plural de «${noun.word}» é «${plural}» (${localPl}).`,
       lookupWords: [noun.word],
       lexemeIds: [noun.id],
       grammarRules: [ruleId, "rule:article-i"],
@@ -376,12 +454,16 @@ function buildPluralExercise(
     return {
       id: `dyn-pl-fb-${idx}-${noun.id}`,
       type: "fill-blank",
-      prompt: `Complete com o plural correto de «${noun.word}» (${ptDefPl(noun)}):`,
+      prompt: isEn
+        ? `Complete with the correct plural of «${noun.word}» (${localPl}):`
+        : `Complete com o plural correto de «${noun.word}» (${localPl}):`,
       sentenceBefore: "i ",
       sentenceAfter: "",
       options,
       correctIndex,
-      explanation: `Substantivos como «${noun.word}» formam o plural como «${plural}».`,
+      explanation: isEn
+        ? `Nouns like «${noun.word}» form their plural as «${plural}».`
+        : `Substantivos como «${noun.word}» formam o plural como «${plural}».`,
       lookupWords: [noun.word],
       lexemeIds: [noun.id],
       grammarRules: [ruleId],
@@ -394,10 +476,14 @@ function buildPluralExercise(
   return {
     id: `dyn-pl-mc-${idx}-${noun.id}`,
     type: "multiple-choice",
-    prompt: `Qual é o plural de «${noun.word}» (${noun.ptSg})?`,
+    prompt: isEn
+      ? `What is the plural of «${noun.word}» (${noun.enSg})?`
+      : `Qual é o plural de «${noun.word}» (${noun.ptSg})?`,
     options,
     correctIndex,
-    explanation: `«${noun.word}» no plural fica «${plural}» (${noun.ptPl}).`,
+    explanation: isEn
+      ? `«${noun.word}» in the plural is «${plural}» (${noun.enPl}).`
+      : `«${noun.word}» no plural fica «${plural}» (${noun.ptPl}).`,
     lookupWords: [noun.word],
     lexemeIds: [noun.id],
     grammarRules: [ruleId],
@@ -410,8 +496,10 @@ function buildNominalCaseExercise(
   targetCase: "genitive" | "allative" | "locative" | "ablative",
   maxUnit: number,
   memoryMap: Record<string, LexemeMemoryRecord>,
-  rng: () => number
+  rng: () => number,
+  locale: Locale
 ): Exercise {
+  const isEn = locale === "en-GB";
   const places = COURSE_NOUNS.filter(
     (n) => n.unit <= maxUnit && n.tags.includes("place")
   );
@@ -429,7 +517,10 @@ function buildNominalCaseExercise(
     );
     const ownerGen = inflectGenitive(owner.word, owner.stem);
     const quenyaPhrase = `i ${ownerGen} ${possessed.word}`;
-    const ptPhrase = `${ptDefSg(possessed)} ${ptDeSg(owner)}`;
+    const localPhrase = isEn
+      ? `${enDefSg(possessed)} ${enOfSg(owner)}`
+      : `${ptDefSg(possessed)} ${ptDeSg(owner)}`;
+    const ownerOf = isEn ? enOfSg(owner) : ptDeSg(owner);
     const mastery = getAverageMastery(
       [owner.id, possessed.id, "rule:genitive"],
       memoryMap
@@ -439,10 +530,14 @@ function buildNominalCaseExercise(
       return {
         id: `dyn-gen-type-${idx}-${owner.id}-${possessed.id}`,
         type: "typing",
-        prompt: `Traduza para Quenya: «${ptPhrase}»`,
+        prompt: isEn
+          ? `Translate into Quenya: «${localPhrase}»`
+          : `Traduza para Quenya: «${localPhrase}»`,
         acceptedAnswers: [quenyaPhrase],
-        placeholder: "Ex.: i arano parma",
-        explanation: `O genitivo em -o indica posse: «${ownerGen}» (${ptDeSg(owner)}).`,
+        placeholder: isEn ? "e.g. i arano parma" : "Ex.: i arano parma",
+        explanation: isEn
+          ? `The genitive in -o marks possession: «${ownerGen}» (${ownerOf}).`
+          : `O genitivo em -o indica posse: «${ownerGen}» (${ownerOf}).`,
         lookupWords: [owner.word, possessed.word],
         lexemeIds: [owner.id, possessed.id],
         grammarRules: ["rule:genitive"],
@@ -459,12 +554,16 @@ function buildNominalCaseExercise(
     return {
       id: `dyn-gen-fb-${idx}-${owner.id}-${possessed.id}`,
       type: "fill-blank",
-      prompt: `Complete com o genitivo para formar «${ptPhrase}»:`,
+      prompt: isEn
+        ? `Complete with the genitive to form «${localPhrase}»:`
+        : `Complete com o genitivo para formar «${localPhrase}»:`,
       sentenceBefore: "i ",
       sentenceAfter: ` ${possessed.word}`,
       options,
       correctIndex,
-      explanation: `«${owner.word}» no genitivo fica «${ownerGen}» (${ptDeSg(owner)}).`,
+      explanation: isEn
+        ? `«${owner.word}» in the genitive is «${ownerGen}» (${ownerOf}).`
+        : `«${owner.word}» no genitivo fica «${ownerGen}» (${ownerOf}).`,
       lookupWords: [owner.word, possessed.word],
       lexemeIds: [owner.id, possessed.id],
       grammarRules: ["rule:genitive"],
@@ -482,22 +581,31 @@ function buildNominalCaseExercise(
       : inflectAblative(place.word, place.stem);
 
   const ruleId = `rule:${targetCase}`;
-  const ptPhrase =
-    targetCase === "allative"
-      ? ptParaSg(place)
+  const localPhrase = isEn
+    ? targetCase === "allative"
+      ? enToSg(place)
       : targetCase === "locative"
-      ? ptEmSg(place)
-      : `${ptDeSg(place)} (saindo de)`;
+      ? enInSg(place)
+      : `from the ${place.enSg} (origin)`
+    : targetCase === "allative"
+    ? ptParaSg(place)
+    : targetCase === "locative"
+    ? ptEmSg(place)
+    : `${ptDeSg(place)} (saindo de)`;
 
   const mastery = getAverageMastery([place.id, ruleId], memoryMap);
   if (mastery >= 3.2) {
     return {
       id: `dyn-${targetCase}-type-${idx}-${place.id}`,
       type: "typing",
-      prompt: `Traduza para Quenya: «${ptPhrase}»`,
+      prompt: isEn
+        ? `Translate into Quenya: «${localPhrase}»`
+        : `Traduza para Quenya: «${localPhrase}»`,
       acceptedAnswers: [`i ${inflected}`, inflected],
-      placeholder: `Ex.: i ${inflected}`,
-      explanation: `«${place.word}» flexionado fica «${inflected}» (${ptPhrase}).`,
+      placeholder: isEn ? `e.g. i ${inflected}` : `Ex.: i ${inflected}`,
+      explanation: isEn
+        ? `«${place.word}» inflected is «${inflected}» (${localPhrase}).`
+        : `«${place.word}» flexionado fica «${inflected}» (${localPhrase}).`,
       lookupWords: [place.word],
       lexemeIds: [place.id],
       grammarRules: [ruleId],
@@ -514,12 +622,16 @@ function buildNominalCaseExercise(
   return {
     id: `dyn-${targetCase}-fb-${idx}-${place.id}`,
     type: "fill-blank",
-    prompt: `Escolha a forma correta para «${ptPhrase}»:`,
+    prompt: isEn
+      ? `Choose the correct form for «${localPhrase}»:`
+      : `Escolha a forma correta para «${localPhrase}»:`,
     sentenceBefore: "i ",
     sentenceAfter: "",
     options,
     correctIndex,
-    explanation: `O sufixo adequado transforma «${place.word}» em «${inflected}».`,
+    explanation: isEn
+      ? `The proper suffix turns «${place.word}» into «${inflected}».`
+      : `O sufixo adequado transforma «${place.word}» em «${inflected}».`,
     lookupWords: [place.word],
     lexemeIds: [place.id],
     grammarRules: [ruleId],
@@ -533,8 +645,10 @@ function buildVerbSentenceExercise(
   maxUnit: number,
   includePronoun: boolean,
   memoryMap: Record<string, LexemeMemoryRecord>,
-  rng: () => number
+  rng: () => number,
+  locale: Locale
 ): Exercise {
+  const isEn = locale === "en-GB";
   const verbs = COURSE_VERBS.filter((v) => v.unit <= maxUnit);
   const verb = pickAdaptiveItem(verbs, memoryMap, rng);
   const subject: VerbSubject = includePronoun
@@ -552,17 +666,26 @@ function buildVerbSentenceExercise(
   const objectQuenya = verb.requiresAllative
     ? `i ${inflectAllative(noun.word, noun.stem)}`
     : `i ${noun.word}`;
-  const objectPt = verb.requiresAllative ? ptParaSg(noun) : ptDefSg(noun);
+  const objectLocal = isEn
+    ? verb.requiresAllative
+      ? enToSg(noun)
+      : enDefSg(noun)
+    : verb.requiresAllative
+    ? ptParaSg(noun)
+    : ptDefSg(noun);
 
   const quenyaSentence =
     subject === "3sg"
       ? `i aran ${conjugated} ${objectQuenya}`
       : `${conjugated} ${objectQuenya}`;
-  const ptVerb = getVerbPtTranslation(verb, tense, subject);
-  const ptSentence =
-    subject === "3sg"
-      ? `o rei ${ptVerb} ${objectPt}`
-      : `${subject === "1sg" ? "eu " : ""}${ptVerb} ${objectPt}`.trim();
+  const localVerb = getVerbTranslation(verb, tense, subject, locale);
+  const localSentence = isEn
+    ? subject === "3sg"
+      ? `the king ${localVerb} ${objectLocal}`
+      : `${subject === "1sg" ? "I " : ""}${localVerb} ${objectLocal}`.trim()
+    : subject === "3sg"
+    ? `o rei ${localVerb} ${objectLocal}`
+    : `${subject === "1sg" ? "eu " : ""}${localVerb} ${objectLocal}`.trim();
 
   const ruleId = `rule:tense-${tense}`;
   const targetIds = [verb.id, noun.id, ruleId];
@@ -573,10 +696,14 @@ function buildVerbSentenceExercise(
     return {
       id: `dyn-verb-type-${idx}-${verb.id}-${noun.id}-${tense}`,
       type: "typing",
-      prompt: `Traduza para Quenya: «${ptSentence}»`,
+      prompt: isEn
+        ? `Translate into Quenya: «${localSentence}»`
+        : `Traduza para Quenya: «${localSentence}»`,
       acceptedAnswers: [quenyaSentence],
-      placeholder: "Digite a frase em Quenya...",
-      explanation: `«${conjugated}» (${ptVerb}) + «${objectQuenya}» (${objectPt}).`,
+      placeholder: isEn
+        ? "Type the sentence in Quenya..."
+        : "Digite a frase em Quenya...",
+      explanation: `«${conjugated}» (${localVerb}) + «${objectQuenya}» (${objectLocal}).`,
       lookupWords: [verb.word.replace(/-$/, ""), noun.word],
       lexemeIds: [verb.id, noun.id],
       grammarRules: includePronoun
@@ -591,11 +718,17 @@ function buildVerbSentenceExercise(
       id: `dyn-verb-listen-${idx}-${verb.id}-${noun.id}-${tense}`,
       type: "listening",
       mode: "typing",
-      prompt: "Ouça a frase em Quenya e digite o que você ouviu:",
+      prompt: isEn
+        ? "Listen to the Quenya sentence and type what you heard:"
+        : "Ouça a frase em Quenya e digite o que você ouviu:",
       audioText: quenyaSentence,
       acceptedAnswers: [quenyaSentence],
-      placeholder: "Digite a frase em Quenya...",
-      explanation: `«${quenyaSentence}» significa «${ptSentence}».`,
+      placeholder: isEn
+        ? "Type the sentence in Quenya..."
+        : "Digite a frase em Quenya...",
+      explanation: isEn
+        ? `«${quenyaSentence}» means «${localSentence}».`
+        : `«${quenyaSentence}» significa «${localSentence}».`,
       lookupWords: [verb.word.replace(/-$/, ""), noun.word],
       lexemeIds: [verb.id, noun.id],
       grammarRules: [ruleId],
@@ -613,12 +746,16 @@ function buildVerbSentenceExercise(
     return {
       id: `dyn-verb-fb-${idx}-${verb.id}-${noun.id}-${tense}`,
       type: "fill-blank",
-      prompt: `Complete a frase para «${ptSentence}»:`,
+      prompt: isEn
+        ? `Complete the sentence for «${localSentence}»:`
+        : `Complete a frase para «${localSentence}»:`,
       sentenceBefore: subject === "3sg" ? "i aran " : "",
       sentenceAfter: ` ${objectQuenya}`,
       options,
       correctIndex,
-      explanation: `A forma correta do verbo «${verb.word}» aqui é «${conjugated}» (${ptVerb}).`,
+      explanation: isEn
+        ? `The correct form of «${verb.word}» here is «${conjugated}» (${localVerb}).`
+        : `A forma correta do verbo «${verb.word}» aqui é «${conjugated}» (${localVerb}).`,
       lookupWords: [verb.word.replace(/-$/, ""), noun.word],
       lexemeIds: [verb.id, noun.id],
       grammarRules: [ruleId],
@@ -631,10 +768,12 @@ function buildVerbSentenceExercise(
   return {
     id: `dyn-verb-wb-${idx}-${verb.id}-${noun.id}-${tense}`,
     type: "word-bank",
-    prompt: `Monte em Quenya: «${ptSentence}»`,
+    prompt: isEn
+      ? `Build in Quenya: «${localSentence}»`
+      : `Monte em Quenya: «${localSentence}»`,
     bank: shuffleWithRng([...bankTokens, ...distractors], rng),
     answerTokens: bankTokens,
-    explanation: `«${quenyaSentence}» = «${ptSentence}».`,
+    explanation: `«${quenyaSentence}» = «${localSentence}».`,
     lookupWords: [verb.word.replace(/-$/, ""), noun.word],
     lexemeIds: [verb.id, noun.id],
     grammarRules: [ruleId],
@@ -646,8 +785,10 @@ function buildAdjectiveExercise(
   idx: number,
   maxUnit: number,
   memoryMap: Record<string, LexemeMemoryRecord>,
-  rng: () => number
+  rng: () => number,
+  locale: Locale
 ): Exercise {
+  const isEn = locale === "en-GB";
   const pool = COURSE_NOUNS.filter((n) => n.unit <= maxUnit);
   const noun = pickAdaptiveItem(pool, memoryMap, rng);
   const adj = pickCompatibleAdjectiveForNoun(noun, memoryMap, rng);
@@ -656,7 +797,11 @@ function buildAdjectiveExercise(
   const quenyaAdj = isPlural ? pluralizeAdjective(adj.word) : adj.word;
   const quenyaNoun = isPlural ? pluralizeNoun(noun.word, noun.stem) : noun.word;
   const quenyaPhrase = `i ${quenyaAdj} ${quenyaNoun}`;
-  const ptPhrase = isPlural
+  const localPhrase = isEn
+    ? isPlural
+      ? enNounWithAdjPl(noun, adj)
+      : enNounWithAdjSg(noun, adj)
+    : isPlural
     ? ptNounWithAdjPl(noun, adj)
     : ptNounWithAdjSg(noun, adj);
 
@@ -669,10 +814,14 @@ function buildAdjectiveExercise(
     return {
       id: `dyn-adj-type-${idx}-${adj.id}-${noun.id}`,
       type: "typing",
-      prompt: `Traduza para Quenya: «${ptPhrase}»`,
+      prompt: isEn
+        ? `Translate into Quenya: «${localPhrase}»`
+        : `Traduza para Quenya: «${localPhrase}»`,
       acceptedAnswers: [quenyaPhrase],
-      placeholder: `Ex.: ${quenyaPhrase}`,
-      explanation: `Em Quenya o adjetivo vem antes do substantivo e concorda em número: «${quenyaPhrase}» (${ptPhrase}).`,
+      placeholder: isEn ? `e.g. ${quenyaPhrase}` : `Ex.: ${quenyaPhrase}`,
+      explanation: isEn
+        ? `In Quenya, the adjective precedes the noun and agrees in number: «${quenyaPhrase}» (${localPhrase}).`
+        : `Em Quenya o adjetivo vem antes do substantivo e concorda em número: «${quenyaPhrase}» (${localPhrase}).`,
       lookupWords: [adj.word, noun.word],
       lexemeIds: [adj.id, noun.id],
       grammarRules: ["rule:adj-agreement"],
@@ -696,12 +845,16 @@ function buildAdjectiveExercise(
   return {
     id: `dyn-adj-fb-${idx}-${adj.id}-${noun.id}`,
     type: "fill-blank",
-    prompt: `Complete com o adjetivo concordando para «${ptPhrase}»:`,
+    prompt: isEn
+      ? `Complete with the agreeing adjective for «${localPhrase}»:`
+      : `Complete com o adjetivo concordando para «${localPhrase}»:`,
     sentenceBefore: "i ",
     sentenceAfter: ` ${quenyaNoun}`,
     options,
     correctIndex,
-    explanation: `Como «${quenyaNoun}» está no ${isPlural ? "plural" : "singular"}, o adjetivo fica «${quenyaAdj}» (${ptAdjPl(adj, noun)}).`,
+    explanation: isEn
+      ? `Since «${quenyaNoun}» is ${isPlural ? "plural" : "singular"}, the adjective becomes «${quenyaAdj}» (${adj.en}).`
+      : `Como «${quenyaNoun}» está no ${isPlural ? "plural" : "singular"}, o adjetivo fica «${quenyaAdj}» (${ptAdjPl(adj, noun)}).`,
     lookupWords: [adj.word, noun.word],
     lexemeIds: [adj.id, noun.id],
     grammarRules: ["rule:adj-agreement"],
@@ -714,8 +867,10 @@ function buildComplementaryCaseExercise(
   targetCase: "dative" | "possessive" | "instrumental",
   maxUnit: number,
   memoryMap: Record<string, LexemeMemoryRecord>,
-  rng: () => number
+  rng: () => number,
+  locale: Locale
 ): Exercise {
+  const isEn = locale === "en-GB";
   const pool = COURSE_NOUNS.filter((n) => n.unit <= maxUnit);
   const noun = pickAdaptiveItem(pool, memoryMap, rng);
   const form =
@@ -724,18 +879,28 @@ function buildComplementaryCaseExercise(
       : targetCase === "possessive"
       ? inflectPossessive(noun.word, noun.stem)
       : inflectInstrumental(noun.word, noun.stem);
-  const ptLabel =
-    targetCase === "dative"
-      ? ptParaSg(noun)
+  const localLabel = isEn
+    ? targetCase === "dative"
+      ? enToSg(noun)
       : targetCase === "possessive"
-      ? ptPosseSg(noun)
-      : ptComSg(noun);
-  const caseName =
-    targetCase === "dative"
-      ? "dativo (-n/-en)"
+      ? enBelongingToSg(noun)
+      : enWithSg(noun)
+    : targetCase === "dative"
+    ? ptParaSg(noun)
+    : targetCase === "possessive"
+    ? ptPosseSg(noun)
+    : ptComSg(noun);
+  const caseName = isEn
+    ? targetCase === "dative"
+      ? "dative (-n/-en)"
       : targetCase === "possessive"
-      ? "possessivo (-va/-wa)"
-      : "instrumental (-nen/-enen)";
+      ? "possessive (-va/-wa)"
+      : "instrumental (-nen/-enen)"
+    : targetCase === "dative"
+    ? "dativo (-n/-en)"
+    : targetCase === "possessive"
+    ? "possessivo (-va/-wa)"
+    : "instrumental (-nen/-enen)";
   const ruleId = `rule:case-${targetCase}`;
   const distractors = getCaseDistractors(noun.word, targetCase, noun.stem);
 
@@ -743,10 +908,14 @@ function buildComplementaryCaseExercise(
     return {
       id: `dyn-ccase-type-${idx}-${targetCase}-${noun.id}`,
       type: "typing",
-      prompt: `Flexione «${noun.word}» no caso ${caseName} («${ptLabel}»):`,
+      prompt: isEn
+        ? `Inflect «${noun.word}» in the ${caseName} case («${localLabel}»):`
+        : `Flexione «${noun.word}» no caso ${caseName} («${localLabel}»):`,
       acceptedAnswers: [form, `i ${form}`],
-      placeholder: "Digite em Quenya...",
-      explanation: `No ${caseName}, «${noun.word}» torna-se «${form}» (${ptLabel}).`,
+      placeholder: isEn ? "Type in Quenya..." : "Digite em Quenya...",
+      explanation: isEn
+        ? `In the ${caseName} case, «${noun.word}» becomes «${form}» (${localLabel}).`
+        : `No ${caseName}, «${noun.word}» torna-se «${form}» (${localLabel}).`,
       lookupWords: [noun.word],
       lexemeIds: [noun.id],
       grammarRules: [ruleId],
@@ -755,20 +924,27 @@ function buildComplementaryCaseExercise(
   }
 
   if (idx % 3 === 2) {
+    const candidates = isEn
+      ? [enOfSg(noun), enInSg(noun), enDefPl(noun), enWithSg(noun), enToSg(noun)]
+      : [ptDeSg(noun), ptEmSg(noun), ptDefPl(noun), ptComSg(noun), ptParaSg(noun)];
     const { options, correctIndex } = buildChoiceOptions(
-      ptLabel,
-      [ptDeSg(noun), ptEmSg(noun), ptDefPl(noun), ptComSg(noun), ptParaSg(noun)],
+      localLabel,
+      candidates,
       rng
     );
     return {
       id: `dyn-ccase-listen-${idx}-${targetCase}-${noun.id}`,
       type: "listening",
       mode: "choice",
-      prompt: `Ouça a forma no caso ${caseName} e escolha o significado:`,
+      prompt: isEn
+        ? `Listen to the ${caseName} form and choose its meaning:`
+        : `Ouça a forma no caso ${caseName} e escolha o significado:`,
       audioText: form,
       options,
       correctIndex,
-      explanation: `«${form}» é o ${caseName} de «${noun.word}» (${ptLabel}).`,
+      explanation: isEn
+        ? `«${form}» is the ${caseName} of «${noun.word}» (${localLabel}).`
+        : `«${form}» é o ${caseName} de «${noun.word}» (${localLabel}).`,
       lookupWords: [noun.word],
       lexemeIds: [noun.id],
       grammarRules: [ruleId],
@@ -780,12 +956,16 @@ function buildComplementaryCaseExercise(
   return {
     id: `dyn-ccase-fb-${idx}-${targetCase}-${noun.id}`,
     type: "fill-blank",
-    prompt: `Complete com o caso ${caseName} («${ptLabel}»):`,
+    prompt: isEn
+      ? `Complete with the ${caseName} case («${localLabel}»):`
+      : `Complete com o caso ${caseName} («${localLabel}»):`,
     sentenceBefore: "i",
     sentenceAfter: "",
     options,
     correctIndex,
-    explanation: `«${noun.word}» no ${caseName} é «${form}».`,
+    explanation: isEn
+      ? `«${noun.word}» in the ${caseName} is «${form}».`
+      : `«${noun.word}» no ${caseName} é «${form}».`,
     lookupWords: [noun.word],
     lexemeIds: [noun.id],
     grammarRules: [ruleId],
@@ -797,16 +977,22 @@ function buildPrepositionExercise(
   idx: number,
   maxUnit: number,
   memoryMap: Record<string, LexemeMemoryRecord>,
-  rng: () => number
+  rng: () => number,
+  locale: Locale
 ): Exercise {
+  const isEn = locale === "en-GB";
   if (idx % 2 === 0) {
     const pairs = shuffleWithRng(COURSE_PREPOSITIONS, rng).slice(0, 4);
     return {
       id: `dyn-prep-match-${idx}`,
       type: "matching",
-      prompt: "Relacione as preposições do Quenya:",
-      pairs: pairs.map((p) => ({ quenya: p.quenya, pt: p.pt })),
-      explanation: "Preposições espaciais e de companhia validadas no Eldamo.",
+      prompt: isEn
+        ? "Match the Quenya prepositions:"
+        : "Relacione as preposições do Quenya:",
+      pairs: pairs.map((p) => ({ quenya: p.quenya, pt: isEn ? p.en : p.pt })),
+      explanation: isEn
+        ? "Spatial and comitative prepositions documented in Eldamo."
+        : "Preposições espaciais e de companhia validadas no Eldamo.",
       lookupWords: pairs.map((p) => p.quenya),
       lexemeIds: pairs.map((p) => p.id),
       grammarRules: ["rule:prepositions"],
@@ -833,14 +1019,20 @@ function buildPrepositionExercise(
   const distractors = COURSE_PREPOSITIONS.filter((p) => p.id !== prep.id)
     .slice(0, 2)
     .map((p) => p.quenya);
+  const prepGloss = isEn ? prep.en : prep.pt;
+  const prepNote = isEn ? prep.noteEn : prep.note;
 
   return {
     id: `dyn-prep-wb-${idx}-${prep.id}-${noun.id}`,
     type: "word-bank",
-    prompt: `Monte em Quenya: «${prep.pt} ${ptDefSg(noun)}»`,
+    prompt: isEn
+      ? `Build in Quenya: «${prepGloss} ${enDefSg(noun)}»`
+      : `Monte em Quenya: «${prepGloss} ${ptDefSg(noun)}»`,
     bank: shuffleWithRng([...answerTokens, ...distractors], rng),
     answerTokens,
-    explanation: `«${prep.quenya}» significa «${prep.pt}». ${prep.note}`,
+    explanation: isEn
+      ? `«${prep.quenya}» means «${prepGloss}». ${prepNote}`
+      : `«${prep.quenya}» significa «${prepGloss}». ${prepNote}`,
     lookupWords: [prep.quenya, noun.word],
     lexemeIds: [prep.id, noun.id],
     grammarRules: ["rule:prepositions"],
@@ -852,15 +1044,23 @@ function buildDualPartitiveExercise(
   idx: number,
   maxUnit: number,
   memoryMap: Record<string, LexemeMemoryRecord>,
-  rng: () => number
+  rng: () => number,
+  locale: Locale
 ): Exercise {
+  const isEn = locale === "en-GB";
   const isDual = idx % 2 === 0;
   const pool = COURSE_NOUNS.filter((n) => n.unit <= maxUnit);
   const noun = pickAdaptiveItem(pool, memoryMap, rng);
   const form = isDual
     ? inflectDual(noun.word, noun.stem, Boolean(noun.naturalPair))
     : inflectPartitivePlural(noun.word, noun.stem);
-  const ptLabel = isDual ? ptDual(noun) : ptPartitivo(noun);
+  const localLabel = isEn
+    ? isDual
+      ? enDual(noun)
+      : enPartitive(noun)
+    : isDual
+    ? ptDual(noun)
+    : ptPartitivo(noun);
   const ruleId = isDual ? "rule:dual" : "rule:partitive";
   const distractors = getDualPartitiveDistractors(
     noun.word,
@@ -873,10 +1073,14 @@ function buildDualPartitiveExercise(
     return {
       id: `dyn-dp-type-${idx}-${noun.id}`,
       type: "typing",
-      prompt: `Traduza para Quenya («${ptLabel}» — ${isDual ? "dual" : "partitivo"}):`,
+      prompt: isEn
+        ? `Translate into Quenya («${localLabel}» — ${isDual ? "dual" : "partitive"}):`
+        : `Traduza para Quenya («${localLabel}» — ${isDual ? "dual" : "partitivo"}):`,
       acceptedAnswers: [form, `i ${form}`],
-      placeholder: "Digite em Quenya...",
-      explanation: `«${form}» é a forma ${isDual ? "dual (-u/-t)" : "partitiva (-li/-eli)"} de «${noun.word}».`,
+      placeholder: isEn ? "Type in Quenya..." : "Digite em Quenya...",
+      explanation: isEn
+        ? `«${form}» is the ${isDual ? "dual (-u/-t)" : "partitive (-li/-eli)"} form of «${noun.word}».`
+        : `«${form}» é a forma ${isDual ? "dual (-u/-t)" : "partitiva (-li/-eli)"} de «${noun.word}».`,
       lookupWords: [noun.word],
       lexemeIds: [noun.id],
       grammarRules: [ruleId],
@@ -888,10 +1092,12 @@ function buildDualPartitiveExercise(
   return {
     id: `dyn-dp-mc-${idx}-${noun.id}`,
     type: "multiple-choice",
-    prompt: `Qual forma expressa «${ptLabel}» (${isDual ? "dual" : "plural partitivo"} de «${noun.word}»)?`,
+    prompt: isEn
+      ? `Which form expresses «${localLabel}» (${isDual ? "dual" : "partitive plural"} of «${noun.word}»)?`
+      : `Qual forma expressa «${localLabel}» (${isDual ? "dual" : "plural partitivo"} de «${noun.word}»)?`,
     options,
     correctIndex,
-    explanation: `«${noun.word}» → «${form}» (${ptLabel}).`,
+    explanation: `«${noun.word}» → «${form}» (${localLabel}).`,
     lookupWords: [noun.word],
     lexemeIds: [noun.id],
     grammarRules: [ruleId],
@@ -903,16 +1109,25 @@ function buildNumeralComparisonExercise(
   idx: number,
   maxUnit: number,
   memoryMap: Record<string, LexemeMemoryRecord>,
-  rng: () => number
+  rng: () => number,
+  locale: Locale
 ): Exercise {
+  const isEn = locale === "en-GB";
   if (idx % 3 === 0) {
     const picked = shuffleWithRng(COURSE_NUMERALS, rng).slice(0, 4);
     return {
       id: `dyn-num-match-${idx}`,
       type: "matching",
-      prompt: "Relacione os numerais em Quenya:",
-      pairs: picked.map((n) => ({ quenya: n.cardinal, pt: `${n.ptCard} (${n.value})` })),
-      explanation: "Cardinais de 1 a 10 conforme o Eldamo.",
+      prompt: isEn
+        ? "Match the Quenya numerals:"
+        : "Relacione os numerais em Quenya:",
+      pairs: picked.map((n) => ({
+        quenya: n.cardinal,
+        pt: `${isEn ? n.enCard : n.ptCard} (${n.value})`,
+      })),
+      explanation: isEn
+        ? "Cardinals from 1 to 10 verified in Eldamo."
+        : "Cardinais de 1 a 10 conforme o Eldamo.",
       lookupWords: picked.map((n) => n.cardinal),
       lexemeIds: picked.map((n) => n.id),
       grammarRules: ["rule:numerals"],
@@ -930,13 +1145,17 @@ function buildNumeralComparisonExercise(
       others,
       rng
     );
+    const card = isEn ? num.enCard : num.ptCard;
+    const ord = isEn ? num.enOrd : num.ptOrd;
     return {
       id: `dyn-num-mc-${idx}-${num.id}`,
       type: "multiple-choice",
-      prompt: `Como se diz o número «${num.ptCard}» (${num.value}) em Quenya?`,
+      prompt: isEn
+        ? `How do you say the number «${card}» (${num.value}) in Quenya?`
+        : `Como se diz o número «${card}» (${num.value}) em Quenya?`,
       options,
       correctIndex,
-      explanation: `«${num.cardinal}» = ${num.ptCard}${num.ordinal ? ` (ordinal: ${num.ordinal} = ${num.ptOrd})` : ""}.`,
+      explanation: `«${num.cardinal}» = ${card}${num.ordinal ? ` (ordinal: ${num.ordinal} = ${ord})` : ""}.`,
       lookupWords: [num.cardinal],
       lexemeIds: [num.id],
       grammarRules: ["rule:numerals"],
@@ -951,10 +1170,14 @@ function buildNumeralComparisonExercise(
   return {
     id: `dyn-comp-wb-${idx}-${adj.id}-${noun.id}`,
     type: "word-bank",
-    prompt: `Monte a comparação em Quenya: «mais ${adj.ptM} que ${ptDefSg(noun)}»`,
+    prompt: isEn
+      ? `Build the comparison in Quenya: «more ${adj.en} than ${enDefSg(noun)}»`
+      : `Monte a comparação em Quenya: «mais ${adj.ptM} que ${ptDefSg(noun)}»`,
     bank: shuffleWithRng([...answerTokens, "or", "nu"], rng),
     answerTokens,
-    explanation: `O comparativo em Quenya usa «lá» («além de / mais que»): ${answerTokens.join(" ")}.`,
+    explanation: isEn
+      ? `Comparatives in Quenya use «lá» («beyond / more than»): ${answerTokens.join(" ")}.`
+      : `O comparativo em Quenya usa «lá» («além de / mais que»): ${answerTokens.join(" ")}.`,
     lookupWords: [adj.word, noun.word],
     lexemeIds: [adj.id, noun.id],
     grammarRules: ["rule:comparative"],
@@ -966,16 +1189,22 @@ function buildNegationQuestionImperativeExercise(
   idx: number,
   maxUnit: number,
   memoryMap: Record<string, LexemeMemoryRecord>,
-  rng: () => number
+  rng: () => number,
+  locale: Locale
 ): Exercise {
+  const isEn = locale === "en-GB";
   if (idx % 3 === 0) {
     const pairs = shuffleWithRng(COURSE_INTERROGATIVES, rng).slice(0, 4);
     return {
       id: `dyn-int-match-${idx}`,
       type: "matching",
-      prompt: "Relacione os termos interrogativos:",
-      pairs: pairs.map((p) => ({ quenya: p.quenya, pt: p.pt })),
-      explanation: "Palavras usadas para formular perguntas em Quenya.",
+      prompt: isEn
+        ? "Match the interrogative terms:"
+        : "Relacione os termos interrogativos:",
+      pairs: pairs.map((p) => ({ quenya: p.quenya, pt: isEn ? p.en : p.pt })),
+      explanation: isEn
+        ? "Words used to form questions in Quenya."
+        : "Palavras usadas para formular perguntas em Quenya.",
       lookupWords: pairs.map((p) => p.quenya),
       lexemeIds: pairs.map((p) => p.id),
       grammarRules: ["rule:questions"],
@@ -995,15 +1224,24 @@ function buildNegationQuestionImperativeExercise(
 
   if (idx % 3 === 1) {
     const { options, correctIndex } = buildChoiceOptions(imp, distractors, rng);
+    const bareInf = verb.enInf.replace(/^to /, "");
     return {
       id: `dyn-imp-mc-${idx}-${verb.id}`,
       type: "multiple-choice",
-      prompt: isNegative
+      prompt: isEn
+        ? isNegative
+          ? `Which phrase is the negative imperative («do not ${bareInf}!»)?`
+          : `Which phrase is the affirmative imperative («${bareInf}!»)?`
+        : isNegative
         ? `Qual frase é o imperativo negativo («não ${verb.ptInf}!»)?`
         : `Qual frase é o imperativo afirmativo («${verb.ptInf}!»)?`,
       options,
       correctIndex,
-      explanation: isNegative
+      explanation: isEn
+        ? isNegative
+          ? `Use «áva» + aorist to forbid: «${imp}!».`
+          : `Use «á» + aorist to command/request: «${imp}!».`
+        : isNegative
         ? `Use «áva» + aoristo para proibir: «${imp}!».`
         : `Use «á» + aoristo para ordenar/pedir: «${imp}!».`,
       lookupWords: [verb.word],
@@ -1022,10 +1260,14 @@ function buildNegationQuestionImperativeExercise(
   return {
     id: `dyn-q-wb-${idx}-${verb.id}-${noun.id}`,
     type: "word-bank",
-    prompt: `Monte a pergunta em Quenya: «${verb.ptPresent2sg} ${verb.requiresAllative ? ptParaSg(noun) : ptDefSg(noun)}?»`,
+    prompt: isEn
+      ? `Build the question in Quenya: «${verb.enPresent2sg.replace(/^you are /, "are you ")} ${verb.requiresAllative ? enToSg(noun) : enDefSg(noun)}?»`
+      : `Monte a pergunta em Quenya: «${verb.ptPresent2sg} ${verb.requiresAllative ? ptParaSg(noun) : ptDefSg(noun)}?»`,
     bank: shuffleWithRng([...answerTokens, "lá", "áva"], rng),
     answerTokens,
-    explanation: `«Ma» inicia perguntas de sim/não em Quenya: ${answerTokens.join(" ")}?`,
+    explanation: isEn
+      ? `«Ma» introduces yes/no questions in Quenya: ${answerTokens.join(" ")}?`
+      : `«Ma» inicia perguntas de sim/não em Quenya: ${answerTokens.join(" ")}?`,
     lookupWords: [verb.word, noun.word],
     lexemeIds: [verb.id, noun.id],
     grammarRules: ["rule:questions"],
@@ -1037,25 +1279,36 @@ function buildPossessivePronounExercise(
   idx: number,
   maxUnit: number,
   memoryMap: Record<string, LexemeMemoryRecord>,
-  rng: () => number
+  rng: () => number,
+  locale: Locale
 ): Exercise {
+  const isEn = locale === "en-GB";
   const persons: PossessivePerson[] = ["1sg", "2sg", "3sg", "1pl-excl", "3pl"];
   const person = persons[idx % persons.length];
   const pool = COURSE_NOUNS.filter((n) => n.unit <= maxUnit);
   const noun = pickAdaptiveItem(pool, memoryMap, rng);
   const form = inflectPossessiveSuffix(noun.word, person, noun.stem);
-  const ptLabel = ptPossessivoPessoa(noun, person);
+  const localLabel = isEn
+    ? enPossessivePerson(noun, person)
+    : ptPossessivoPessoa(noun, person);
 
   if (idx % 3 === 1) {
     const pluralSubjects: Array<{
       sub: VerbSubject;
       label: string;
-    }> = [
-      { sub: "1pl-incl", label: "nós (incl.)" },
-      { sub: "1pl-excl", label: "nós (excl.)" },
-      { sub: "2pl", label: "vocês" },
-      { sub: "3pl", label: "eles(as)" },
-    ];
+    }> = isEn
+      ? [
+          { sub: "1pl-incl", label: "we (incl.)" },
+          { sub: "1pl-excl", label: "we (excl.)" },
+          { sub: "2pl", label: "you (pl.)" },
+          { sub: "3pl", label: "they" },
+        ]
+      : [
+          { sub: "1pl-incl", label: "nós (incl.)" },
+          { sub: "1pl-excl", label: "nós (excl.)" },
+          { sub: "2pl", label: "vocês" },
+          { sub: "3pl", label: "eles(as)" },
+        ];
     const picked = pluralSubjects[idx % pluralSubjects.length];
     const verbs = COURSE_VERBS.filter((v) => v.unit <= maxUnit);
     const verb = pickAdaptiveItem(verbs, memoryMap, rng);
@@ -1068,10 +1321,14 @@ function buildPossessivePronounExercise(
     return {
       id: `dyn-plsubj-mc-${idx}-${verb.id}`,
       type: "multiple-choice",
-      prompt: `Qual forma expressa «${picked.label}» com o verbo «${verb.ptInf}» (presente)?`,
+      prompt: isEn
+        ? `Which form expresses «${picked.label}» with «${verb.enInf}» (present)?`
+        : `Qual forma expressa «${picked.label}» com o verbo «${verb.ptInf}» (presente)?`,
       options,
       correctIndex,
-      explanation: `No presente com sujeito «${picked.label}», «${verb.word}» recebe sufixo plural → «${vForm}».`,
+      explanation: isEn
+        ? `In the present with subject «${picked.label}», «${verb.word}» takes a plural suffix → «${vForm}».`
+        : `No presente com sujeito «${picked.label}», «${verb.word}» recebe sufixo plural → «${vForm}».`,
       lookupWords: [verb.word],
       lexemeIds: [verb.id],
       grammarRules: ["rule:plural-pronouns"],
@@ -1084,10 +1341,14 @@ function buildPossessivePronounExercise(
     return {
       id: `dyn-poss-type-${idx}-${noun.id}-${person}`,
       type: "typing",
-      prompt: `Traduza para Quenya: «${ptLabel}»`,
+      prompt: isEn
+        ? `Translate into Quenya: «${localLabel}»`
+        : `Traduza para Quenya: «${localLabel}»`,
       acceptedAnswers: [form],
-      placeholder: "Digite em Quenya...",
-      explanation: `Sufixo possessivo anexado a «${noun.word}» → «${form}».`,
+      placeholder: isEn ? "Type in Quenya..." : "Digite em Quenya...",
+      explanation: isEn
+        ? `Possessive suffix attached to «${noun.word}» → «${form}».`
+        : `Sufixo possessivo anexado a «${noun.word}» → «${form}».`,
       lookupWords: [noun.word],
       lexemeIds: [noun.id],
       grammarRules: ["rule:possessive-suffix"],
@@ -1099,10 +1360,14 @@ function buildPossessivePronounExercise(
   return {
     id: `dyn-poss-mc-${idx}-${noun.id}-${person}`,
     type: "multiple-choice",
-    prompt: `Como se diz «${ptLabel}» em Quenya?`,
+    prompt: isEn
+      ? `How do you say «${localLabel}» in Quenya?`
+      : `Como se diz «${localLabel}» em Quenya?`,
     options,
     correctIndex,
-    explanation: `«${noun.word}» + sufixo possessivo → «${form}».`,
+    explanation: isEn
+      ? `«${noun.word}» + possessive suffix → «${form}».`
+      : `«${noun.word}» + sufixo possessivo → «${form}».`,
     lookupWords: [noun.word],
     lexemeIds: [noun.id],
     grammarRules: ["rule:possessive-suffix"],
@@ -1114,8 +1379,10 @@ function buildPerfectAndUVerbExercise(
   idx: number,
   maxUnit: number,
   memoryMap: Record<string, LexemeMemoryRecord>,
-  rng: () => number
+  rng: () => number,
+  locale: Locale
 ): Exercise {
+  const isEn = locale === "en-GB";
   const verbs = COURSE_VERBS.filter((v) => v.unit <= maxUnit);
   const uVerbs = verbs.filter((v) => v.type === "u-stem");
   const isUVerbTense = idx % 2 === 1 && uVerbs.length > 0;
@@ -1126,22 +1393,33 @@ function buildPerfectAndUVerbExercise(
     const tense = tenses[idx % tenses.length];
     const form = conjugateVerb(verb, tense, "3sg");
     const distractors = getVerbDistractors(verb, tense, "3sg");
-    const tenseLabel =
-      tense === "present"
-        ? "presente contínuo"
+    const tenseLabel = isEn
+      ? tense === "present"
+        ? "present continuous"
         : tense === "past"
-        ? "passado"
+        ? "past"
         : tense === "future"
-        ? "futuro (-úva)"
-        : "perfeito";
+        ? "future (-úva)"
+        : "perfect"
+      : tense === "present"
+      ? "presente contínuo"
+      : tense === "past"
+      ? "passado"
+      : tense === "future"
+      ? "futuro (-úva)"
+      : "perfeito";
     const { options, correctIndex } = buildChoiceOptions(form, distractors, rng);
     return {
       id: `dyn-uverb-mc-${idx}-${verb.id}-${tense}`,
       type: "multiple-choice",
-      prompt: `Qual é o ${tenseLabel} (3ª sg.) do verbo em -u «${verb.word}» (${verb.ptInf})?`,
+      prompt: isEn
+        ? `What is the ${tenseLabel} (3rd sg.) of the -u verb «${verb.word}» (${verb.enInf})?`
+        : `Qual é o ${tenseLabel} (3ª sg.) do verbo em -u «${verb.word}» (${verb.ptInf})?`,
       options,
       correctIndex,
-      explanation: `Para verbos em -u como «${verb.word}», o ${tenseLabel} é «${form}».`,
+      explanation: isEn
+        ? `For -u verbs like «${verb.word}», the ${tenseLabel} is «${form}».`
+        : `Para verbos em -u como «${verb.word}», o ${tenseLabel} é «${form}».`,
       lookupWords: [verb.word.replace(/-$/, "")],
       lexemeIds: [verb.id],
       grammarRules: ["rule:u-stem-verbs"],
@@ -1152,15 +1430,29 @@ function buildPerfectAndUVerbExercise(
   const verb = pickAdaptiveItem(verbs, memoryMap, rng);
   const subject: VerbSubject = idx % 3 === 0 ? "1sg" : idx % 3 === 1 ? "2sg" : "3sg";
   const form = conjugateVerb(verb, "perfect", subject);
-  const subLabel = subject === "1sg" ? "1ª sg. (eu)" : subject === "2sg" ? "2ª sg. (você)" : "3ª sg.";
+  const subLabel = isEn
+    ? subject === "1sg"
+      ? "1st sg. (I)"
+      : subject === "2sg"
+      ? "2nd sg. (you)"
+      : "3rd sg."
+    : subject === "1sg"
+    ? "1ª sg. (eu)"
+    : subject === "2sg"
+    ? "2ª sg. (você)"
+    : "3ª sg.";
   if (idx % 4 === 2) {
     return {
       id: `dyn-perf-type-${idx}-${verb.id}-${subject}`,
       type: "typing",
-      prompt: `Digite o tempo perfeito (${subLabel}) de «${verb.word}» (${verb.ptInf}):`,
+      prompt: isEn
+        ? `Type the perfect tense (${subLabel}) of «${verb.word}» (${verb.enInf}):`
+        : `Digite o tempo perfeito (${subLabel}) de «${verb.word}» (${verb.ptInf}):`,
       acceptedAnswers: [form],
-      placeholder: "Digite em Quenya...",
-      explanation: `O perfeito de «${verb.word}» (${subLabel}) é «${form}».`,
+      placeholder: isEn ? "Type in Quenya..." : "Digite em Quenya...",
+      explanation: isEn
+        ? `The perfect of «${verb.word}» (${subLabel}) is «${form}».`
+        : `O perfeito de «${verb.word}» (${subLabel}) é «${form}».`,
       lookupWords: [verb.word.replace(/-$/, "")],
       lexemeIds: [verb.id],
       grammarRules: ["rule:tense-perfect"],
@@ -1172,10 +1464,14 @@ function buildPerfectAndUVerbExercise(
   return {
     id: `dyn-perf-mc-${idx}-${verb.id}-${subject}`,
     type: "multiple-choice",
-    prompt: `Qual forma está no perfeito (${subLabel}) de «${verb.word}» (${verb.ptInf})?`,
+    prompt: isEn
+      ? `Which form is the perfect (${subLabel}) of «${verb.word}» (${verb.enInf})?`
+      : `Qual forma está no perfeito (${subLabel}) de «${verb.word}» (${verb.ptInf})?`,
     options,
     correctIndex,
-    explanation: `O perfeito de «${verb.word}» (${subLabel}) é «${form}».`,
+    explanation: isEn
+      ? `The perfect of «${verb.word}» (${subLabel}) is «${form}».`
+      : `O perfeito de «${verb.word}» (${subLabel}) é «${form}».`,
     lookupWords: [verb.word.replace(/-$/, "")],
     lexemeIds: [verb.id],
     grammarRules: ["rule:tense-perfect"],
@@ -1187,8 +1483,10 @@ function buildOptativeConditionalExercise(
   idx: number,
   maxUnit: number,
   memoryMap: Record<string, LexemeMemoryRecord>,
-  rng: () => number
+  rng: () => number,
+  locale: Locale
 ): Exercise {
+  const isEn = locale === "en-GB";
   if (idx % 3 === 0) {
     const verbs = COURSE_VERBS.filter((v) => v.unit <= maxUnit);
     const verb = pickAdaptiveItem(verbs, memoryMap, rng);
@@ -1201,10 +1499,14 @@ function buildOptativeConditionalExercise(
     return {
       id: `dyn-opt-wb-${idx}-${verb.id}-${noun.id}`,
       type: "word-bank",
-      prompt: `Monte o desejo optativo: «que ${verb.ptFuture2sg} ${verb.requiresAllative ? ptParaSg(noun) : ptDefSg(noun)}!»`,
+      prompt: isEn
+        ? `Build the optative wish: «may ${verb.enFuture2sg} ${verb.requiresAllative ? enToSg(noun) : enDefSg(noun)}!»`
+        : `Monte o desejo optativo: «que ${verb.ptFuture2sg} ${verb.requiresAllative ? ptParaSg(noun) : ptDefSg(noun)}!»`,
       bank: shuffleWithRng([...answerTokens, "qui", "lá"], rng),
       answerTokens,
-      explanation: `O modo optativo usa «nai» + futuro: ${answerTokens.join(" ")}.`,
+      explanation: isEn
+        ? `The optative mood uses «nai» + future: ${answerTokens.join(" ")}.`
+        : `O modo optativo usa «nai» + futuro: ${answerTokens.join(" ")}.`,
       lookupWords: ["nai", verb.word.replace(/-$/, ""), noun.word],
       lexemeIds: [verb.id, noun.id],
       grammarRules: ["rule:optative"],
@@ -1212,19 +1514,30 @@ function buildOptativeConditionalExercise(
     };
   }
 
-  const moodPairs = [
-    { quenya: "nai", pt: "possa ser que / tomara" },
-    { quenya: "qui", pt: "se (condicional)" },
-    { quenya: "laqui", pt: "a menos que" },
-    { quenya: "cé", pt: "talvez / caso" },
-  ];
+  const moodPairs = isEn
+    ? [
+        { quenya: "nai", pt: "may it be that / I wish" },
+        { quenya: "qui", pt: "if (conditional)" },
+        { quenya: "laqui", pt: "unless" },
+        { quenya: "cé", pt: "maybe / in case" },
+      ]
+    : [
+        { quenya: "nai", pt: "possa ser que / tomara" },
+        { quenya: "qui", pt: "se (condicional)" },
+        { quenya: "laqui", pt: "a menos que" },
+        { quenya: "cé", pt: "talvez / caso" },
+      ];
   if (idx % 3 === 1) {
     return {
       id: `dyn-mood-match-${idx}`,
       type: "matching",
-      prompt: "Relacione as partículas de optativo e condição:",
+      prompt: isEn
+        ? "Match the optative and conditional particles:"
+        : "Relacione as partículas de optativo e condição:",
       pairs: moodPairs,
-      explanation: "Partículas fundamentais para desejos e hipóteses.",
+      explanation: isEn
+        ? "Essential particles for wishes and hypotheses."
+        : "Partículas fundamentais para desejos e hipóteses.",
       lookupWords: moodPairs.map((p) => p.quenya),
       lexemeIds: moodPairs.map((p) => `mood:${p.quenya}`),
       grammarRules: ["rule:conditional"],
@@ -1241,10 +1554,14 @@ function buildOptativeConditionalExercise(
   return {
     id: `dyn-mood-mc-${idx}-${target.quenya}`,
     type: "multiple-choice",
-    prompt: `Qual é o significado da partícula «${target.quenya}»?`,
+    prompt: isEn
+      ? `What is the meaning of the particle «${target.quenya}»?`
+      : `Qual é o significado da partícula «${target.quenya}»?`,
     options,
     correctIndex,
-    explanation: `«${target.quenya}» significa «${target.pt}».`,
+    explanation: isEn
+      ? `«${target.quenya}» means «${target.pt}».`
+      : `«${target.quenya}» significa «${target.pt}».`,
     lookupWords: [target.quenya],
     lexemeIds: [`mood:${target.quenya}`],
     grammarRules: ["rule:conditional"],
@@ -1256,16 +1573,22 @@ function buildDemonstrativeRelativeExercise(
   idx: number,
   maxUnit: number,
   memoryMap: Record<string, LexemeMemoryRecord>,
-  rng: () => number
+  rng: () => number,
+  locale: Locale
 ): Exercise {
+  const isEn = locale === "en-GB";
   if (idx % 3 === 0) {
     const picked = shuffleWithRng(COURSE_CONJUNCTIONS_RELATIVES, rng).slice(0, 4);
     return {
       id: `dyn-cl-match-${idx}`,
       type: "matching",
-      prompt: "Relacione os demonstrativos, relativos e conjunções:",
-      pairs: picked.map((p) => ({ quenya: p.quenya, pt: p.pt })),
-      explanation: "Conectores essenciais para orações subordinadas e complexas.",
+      prompt: isEn
+        ? "Match the demonstratives, relatives, and conjunctions:"
+        : "Relacione os demonstrativos, relativos e conjunções:",
+      pairs: picked.map((p) => ({ quenya: p.quenya, pt: isEn ? p.en : p.pt })),
+      explanation: isEn
+        ? "Essential connectors for subordinate and complex clauses."
+        : "Conectores essenciais para orações subordinadas e complexas.",
       lookupWords: picked.map((p) => p.quenya),
       lexemeIds: picked.map((p) => p.id),
       grammarRules: ["rule:relatives"],
@@ -1283,13 +1606,17 @@ function buildDemonstrativeRelativeExercise(
       others,
       rng
     );
+    const gloss = isEn ? item.en : item.pt;
+    const note = isEn ? item.noteEn : item.note;
     return {
       id: `dyn-cl-mc-${idx}-${item.id}`,
       type: "multiple-choice",
-      prompt: `Qual termo em Quenya significa «${item.pt}»?`,
+      prompt: isEn
+        ? `Which Quenya term means «${gloss}»?`
+        : `Qual termo em Quenya significa «${gloss}»?`,
       options,
       correctIndex,
-      explanation: `«${item.quenya}» = ${item.pt}. ${item.note}`,
+      explanation: `«${item.quenya}» = ${gloss}. ${note}`,
       lookupWords: [item.quenya],
       lexemeIds: [item.id],
       grammarRules: ["rule:relatives"],
@@ -1304,13 +1631,17 @@ function buildDemonstrativeRelativeExercise(
   const nouns = COURSE_NOUNS.filter((n) => n.unit <= maxUnit);
   const noun = pickAdaptiveItem(nouns, memoryMap, rng);
   const answerTokens = [demo.quenya, noun.word];
+  const demoGloss = isEn ? demo.en : demo.pt;
+  const nounGloss = isEn ? noun.enSg : noun.ptSg;
   return {
     id: `dyn-demo-wb-${idx}-${demo.id}-${noun.id}`,
     type: "word-bank",
-    prompt: `Monte em Quenya: «${demo.pt} ${noun.ptSg}»`,
+    prompt: isEn
+      ? `Build in Quenya: «${demoGloss} ${nounGloss}»`
+      : `Monte em Quenya: «${demoGloss} ${nounGloss}»`,
     bank: shuffleWithRng([...answerTokens, "ar", "yá"], rng),
     answerTokens,
-    explanation: `«${demo.quenya}» (${demo.pt}) + «${noun.word}» (${noun.ptSg}).`,
+    explanation: `«${demo.quenya}» (${demoGloss}) + «${noun.word}» (${nounGloss}).`,
     lookupWords: [demo.quenya, noun.word],
     lexemeIds: [demo.id, noun.id],
     grammarRules: ["rule:demonstratives"],
@@ -1322,15 +1653,24 @@ function buildAdverbAuxiliaryExercise(
   idx: number,
   maxUnit: number,
   memoryMap: Record<string, LexemeMemoryRecord>,
-  rng: () => number
+  rng: () => number,
+  locale: Locale
 ): Exercise {
+  const isEn = locale === "en-GB";
   if (idx % 3 === 0) {
     return {
       id: `dyn-aux-match-${idx}`,
       type: "matching",
-      prompt: "Conecte os verbos auxiliares em Quenya:",
-      pairs: COURSE_AUXILIARIES.map((a) => ({ quenya: a.quenya, pt: a.pt })),
-      explanation: "Auxiliares são seguidos pelo verbo principal no aoristo/infinitivo.",
+      prompt: isEn
+        ? "Match the Quenya auxiliary verbs:"
+        : "Conecte os verbos auxiliares em Quenya:",
+      pairs: COURSE_AUXILIARIES.map((a) => ({
+        quenya: a.quenya,
+        pt: isEn ? a.en : a.pt,
+      })),
+      explanation: isEn
+        ? "Auxiliaries are followed by the main verb in the aorist/infinitive."
+        : "Auxiliares são seguidos pelo verbo principal no aoristo/infinitivo.",
       lookupWords: COURSE_AUXILIARIES.map((a) => a.stem),
       lexemeIds: COURSE_AUXILIARIES.map((a) => a.id),
       grammarRules: ["rule:auxiliaries"],
@@ -1340,19 +1680,25 @@ function buildAdverbAuxiliaryExercise(
 
   if (idx % 3 === 1) {
     const adv = pickAdaptiveItem(COURSE_ADVERBS, memoryMap, rng);
+    const gloss = isEn ? adv.en : adv.pt;
+    const note = isEn ? adv.noteEn : adv.note;
     const others = [
-      ...COURSE_ADVERBS.filter((a) => a.id !== adv.id).map((a) => a.pt),
-      "ontem",
-      "debaixo",
+      ...COURSE_ADVERBS.filter((a) => a.id !== adv.id).map((a) =>
+        isEn ? a.en : a.pt
+      ),
+      isEn ? "yesterday" : "ontem",
+      isEn ? "underneath" : "debaixo",
     ];
-    const { options, correctIndex } = buildChoiceOptions(adv.pt, others, rng);
+    const { options, correctIndex } = buildChoiceOptions(gloss, others, rng);
     return {
       id: `dyn-adv-mc-${idx}-${adv.id}`,
       type: "multiple-choice",
-      prompt: `Qual é o significado do advérbio «${adv.quenya}»?`,
+      prompt: isEn
+        ? `What is the meaning of the adverb «${adv.quenya}»?`
+        : `Qual é o significado do advérbio «${adv.quenya}»?`,
       options,
       correctIndex,
-      explanation: `«${adv.quenya}» = ${adv.pt}. ${adv.note}`,
+      explanation: `«${adv.quenya}» = ${gloss}. ${note}`,
       lookupWords: [adv.quenya],
       lexemeIds: [adv.id],
       grammarRules: ["rule:adverbs"],
@@ -1366,13 +1712,18 @@ function buildAdverbAuxiliaryExercise(
   const aux1sg = `${aux.stem}${aux.quenya.endsWith("a-") ? "n" : "in"}`;
   const vAor = conjugateVerb(verb, "aorist", "3sg");
   const answerTokens = [aux1sg, vAor];
+  const bareEn = verb.enInf.replace(/^to /, "");
   return {
     id: `dyn-aux-wb-${idx}-${aux.id}-${verb.id}`,
     type: "word-bank",
-    prompt: `Monte em Quenya: «eu consigo/posso ${verb.ptInf}» (usando ${aux.quenya})`,
+    prompt: isEn
+      ? `Build in Quenya: «I can ${bareEn}» (using ${aux.quenya})`
+      : `Monte em Quenya: «eu consigo/posso ${verb.ptInf}» (usando ${aux.quenya})`,
     bank: shuffleWithRng([...answerTokens, "lá", "sí"], rng),
     answerTokens,
-    explanation: `Auxiliar conjugado («${aux1sg}») + aoristo («${vAor}»). ${aux.note}`,
+    explanation: isEn
+      ? `Conjugated auxiliary («${aux1sg}») + aorist («${vAor}»). ${aux.noteEn}`
+      : `Auxiliar conjugado («${aux1sg}») + aoristo («${vAor}»). ${aux.note}`,
     lookupWords: [aux.stem, verb.word.replace(/-$/, "")],
     lexemeIds: [aux.id, verb.id],
     grammarRules: ["rule:auxiliaries"],
@@ -1384,8 +1735,10 @@ function buildParticipleGerundExercise(
   idx: number,
   maxUnit: number,
   memoryMap: Record<string, LexemeMemoryRecord>,
-  rng: () => number
+  rng: () => number,
+  locale: Locale
 ): Exercise {
+  const isEn = locale === "en-GB";
   const verbs = COURSE_VERBS.filter((v) => v.unit <= maxUnit);
   const verb = pickAdaptiveItem(verbs, memoryMap, rng);
   const mode = idx % 3 === 0 ? "active" : idx % 3 === 1 ? "passive" : "gerund";
@@ -1395,22 +1748,32 @@ function buildParticipleGerundExercise(
       : mode === "passive"
       ? buildPassiveParticiple(verb)
       : buildGerund(verb);
-  const label =
-    mode === "active"
-      ? "particípio ativo"
+  const label = isEn
+    ? mode === "active"
+      ? "active participle"
       : mode === "passive"
-      ? "particípio passivo"
-      : "gerúndio";
+      ? "passive participle"
+      : "gerund"
+    : mode === "active"
+    ? "particípio ativo"
+    : mode === "passive"
+    ? "particípio passivo"
+    : "gerúndio";
   const ruleId = mode === "gerund" ? "rule:gerund" : "rule:participles";
+  const inf = isEn ? verb.enInf : verb.ptInf;
 
   if (idx % 4 === 3) {
     return {
       id: `dyn-part-type-${idx}-${verb.id}-${mode}`,
       type: "typing",
-      prompt: `Digite o ${label} de «${verb.word}» (${verb.ptInf}):`,
+      prompt: isEn
+        ? `Type the ${label} of «${verb.word}» (${inf}):`
+        : `Digite o ${label} de «${verb.word}» (${inf}):`,
       acceptedAnswers: [form],
-      placeholder: "Digite em Quenya...",
-      explanation: `O ${label} de «${verb.word}» é «${form}».`,
+      placeholder: isEn ? "Type in Quenya..." : "Digite em Quenya...",
+      explanation: isEn
+        ? `The ${label} of «${verb.word}» is «${form}».`
+        : `O ${label} de «${verb.word}» é «${form}».`,
       lookupWords: [verb.word.replace(/-$/, "")],
       lexemeIds: [verb.id],
       grammarRules: [ruleId],
@@ -1423,10 +1786,14 @@ function buildParticipleGerundExercise(
   return {
     id: `dyn-part-mc-${idx}-${verb.id}-${mode}`,
     type: "multiple-choice",
-    prompt: `Qual forma é o ${label} de «${verb.word}» (${verb.ptInf})?`,
+    prompt: isEn
+      ? `Which form is the ${label} of «${verb.word}» (${inf})?`
+      : `Qual forma é o ${label} de «${verb.word}» (${inf})?`,
     options,
     correctIndex,
-    explanation: `O ${label} regular de «${verb.word}» é «${form}».`,
+    explanation: isEn
+      ? `The regular ${label} of «${verb.word}» is «${form}».`
+      : `O ${label} regular de «${verb.word}» é «${form}».`,
     lookupWords: [verb.word.replace(/-$/, "")],
     lexemeIds: [verb.id],
     grammarRules: [ruleId],
@@ -1437,16 +1804,22 @@ function buildParticipleGerundExercise(
 function buildDerivationExercise(
   idx: number,
   memoryMap: Record<string, LexemeMemoryRecord>,
-  rng: () => number
+  rng: () => number,
+  locale: Locale
 ): Exercise {
+  const isEn = locale === "en-GB";
   if (idx % 3 === 0) {
     const picked = shuffleWithRng(COURSE_DERIVATIONS, rng).slice(0, 4);
     return {
       id: `dyn-der-match-${idx}`,
       type: "matching",
-      prompt: "Relacione as palavras derivadas aos seus significados:",
-      pairs: picked.map((d) => ({ quenya: d.derived, pt: d.pt })),
-      explanation: "Afixos produtivos (-ima, -inqua, ú-, -indo, -nwa) ampliam o léxico.",
+      prompt: isEn
+        ? "Match the derived words with their meanings:"
+        : "Relacione as palavras derivadas aos seus significados:",
+      pairs: picked.map((d) => ({ quenya: d.derived, pt: isEn ? d.en : d.pt })),
+      explanation: isEn
+        ? "Productive affixes (-ima, -inqua, ú-, -indo, -nwa) expand the lexicon."
+        : "Afixos produtivos (-ima, -inqua, ú-, -indo, -nwa) ampliam o léxico.",
       lookupWords: picked.map((d) => d.derived),
       lexemeIds: picked.map((d) => d.id),
       grammarRules: ["rule:derivation"],
@@ -1455,18 +1828,23 @@ function buildDerivationExercise(
   }
 
   const item = pickAdaptiveItem(COURSE_DERIVATIONS, memoryMap, rng);
+  const gloss = isEn ? item.en : item.pt;
+  const base = isEn ? item.baseEn : item.base;
+  const note = isEn ? item.noteEn : item.note;
   if (idx % 3 === 1) {
     const others = COURSE_DERIVATIONS.filter((d) => d.id !== item.id).map(
-      (d) => d.pt
+      (d) => (isEn ? d.en : d.pt)
     );
-    const { options, correctIndex } = buildChoiceOptions(item.pt, others, rng);
+    const { options, correctIndex } = buildChoiceOptions(gloss, others, rng);
     return {
       id: `dyn-der-mc-${idx}-${item.id}`,
       type: "multiple-choice",
-      prompt: `A partir de «${item.base}» + afixo «${item.affix}», o que significa «${item.derived}»?`,
+      prompt: isEn
+        ? `From «${base}» + affix «${item.affix}», what does «${item.derived}» mean?`
+        : `A partir de «${base}» + afixo «${item.affix}», o que significa «${item.derived}»?`,
       options,
       correctIndex,
-      explanation: item.note,
+      explanation: note,
       lookupWords: [item.derived],
       lexemeIds: [item.id],
       grammarRules: ["rule:derivation"],
@@ -1477,10 +1855,12 @@ function buildDerivationExercise(
   return {
     id: `dyn-der-type-${idx}-${item.id}`,
     type: "typing",
-    prompt: `Traduza para o Quenya (derivado de «${item.base}»): «${item.pt}»`,
+    prompt: isEn
+      ? `Translate into Quenya (derived from «${base}»): «${gloss}»`
+      : `Traduza para o Quenya (derivado de «${base}»): «${gloss}»`,
     acceptedAnswers: [item.derived],
-    placeholder: "Digite em Quenya...",
-    explanation: `${item.derived} = ${item.pt}. ${item.note}`,
+    placeholder: isEn ? "Type in Quenya..." : "Digite em Quenya...",
+    explanation: `${item.derived} = ${gloss}. ${note}`,
     lookupWords: [item.derived],
     lexemeIds: [item.id],
     grammarRules: ["rule:derivation"],
@@ -1492,22 +1872,24 @@ function generateDynamicForLessonId(
   lessonId: string,
   idx: number,
   memoryMap: Record<string, LexemeMemoryRecord>,
-  rng: () => number
+  rng: () => number,
+  locale: Locale
 ): Exercise {
   switch (lessonId) {
     case "licao-1-saudacoes":
-      return buildGreetingExercise(idx, memoryMap, rng);
+      return buildGreetingExercise(idx, memoryMap, rng, locale);
     case "licao-2-substantivos-artigo":
-      return buildNounArticleExercise(idx, 2, memoryMap, rng);
+      return buildNounArticleExercise(idx, 2, memoryMap, rng, locale);
     case "licao-3-plurais":
-      return buildPluralExercise(idx, 3, memoryMap, rng);
+      return buildPluralExercise(idx, 3, memoryMap, rng, locale);
     case "licao-4-casos-basicos":
       return buildNominalCaseExercise(
         idx,
         idx % 2 === 0 ? "genitive" : "allative",
         3,
         memoryMap,
-        rng
+        rng,
+        locale
       );
     case "licao-5-verbos-presente":
       return buildVerbSentenceExercise(
@@ -1516,24 +1898,26 @@ function generateDynamicForLessonId(
         4,
         false,
         memoryMap,
-        rng
+        rng,
+        locale
       );
     case "licao-6-pronomes-frases":
-      return buildVerbSentenceExercise(idx, "present", 5, true, memoryMap, rng);
+      return buildVerbSentenceExercise(idx, "present", 5, true, memoryMap, rng, locale);
     case "licao-7-adjetivos":
-      return buildAdjectiveExercise(idx, 5, memoryMap, rng);
+      return buildAdjectiveExercise(idx, 5, memoryMap, rng, locale);
     case "licao-8-casos-espaciais":
       return buildNominalCaseExercise(
         idx,
         idx % 2 === 0 ? "locative" : "ablative",
         5,
         memoryMap,
-        rng
+        rng,
+        locale
       );
     case "licao-9-passado":
-      return buildVerbSentenceExercise(idx, "past", 6, true, memoryMap, rng);
+      return buildVerbSentenceExercise(idx, "past", 6, true, memoryMap, rng, locale);
     case "licao-10-futuro":
-      return buildVerbSentenceExercise(idx, "future", 6, true, memoryMap, rng);
+      return buildVerbSentenceExercise(idx, "future", 6, true, memoryMap, rng, locale);
     case "revisao-bloco-1": {
       const pool = [
         "licao-1-saudacoes",
@@ -1546,7 +1930,8 @@ function generateDynamicForLessonId(
         pool[idx % pool.length],
         idx,
         memoryMap,
-        rng
+        rng,
+        locale
       );
     }
     case "revisao-bloco-2": {
@@ -1561,7 +1946,8 @@ function generateDynamicForLessonId(
         pool[idx % pool.length],
         idx,
         memoryMap,
-        rng
+        rng,
+        locale
       );
     }
     case "licao-11-dativo-possessivo":
@@ -1570,20 +1956,21 @@ function generateDynamicForLessonId(
         idx % 2 === 0 ? "dative" : "possessive",
         7,
         memoryMap,
-        rng
+        rng,
+        locale
       );
     case "licao-12-instrumental-preposicoes":
       return idx % 2 === 0
-        ? buildComplementaryCaseExercise(idx, "instrumental", 7, memoryMap, rng)
-        : buildPrepositionExercise(idx, 7, memoryMap, rng);
+        ? buildComplementaryCaseExercise(idx, "instrumental", 7, memoryMap, rng, locale)
+        : buildPrepositionExercise(idx, 7, memoryMap, rng, locale);
     case "licao-13-dual-partitivo":
-      return buildDualPartitiveExercise(idx, 8, memoryMap, rng);
+      return buildDualPartitiveExercise(idx, 8, memoryMap, rng, locale);
     case "licao-14-numerais-comparacao":
-      return buildNumeralComparisonExercise(idx, 8, memoryMap, rng);
+      return buildNumeralComparisonExercise(idx, 8, memoryMap, rng, locale);
     case "licao-15-negacao-perguntas-imperativo":
-      return buildNegationQuestionImperativeExercise(idx, 9, memoryMap, rng);
+      return buildNegationQuestionImperativeExercise(idx, 9, memoryMap, rng, locale);
     case "licao-16-possessivos-pronomes-plurais":
-      return buildPossessivePronounExercise(idx, 9, memoryMap, rng);
+      return buildPossessivePronounExercise(idx, 9, memoryMap, rng, locale);
     case "revisao-bloco-3": {
       const pool = [
         "licao-11-dativo-possessivo",
@@ -1597,21 +1984,22 @@ function generateDynamicForLessonId(
         pool[idx % pool.length],
         idx,
         memoryMap,
-        rng
+        rng,
+        locale
       );
     }
     case "licao-17-perfeito-verbos-u":
-      return buildPerfectAndUVerbExercise(idx, 10, memoryMap, rng);
+      return buildPerfectAndUVerbExercise(idx, 10, memoryMap, rng, locale);
     case "licao-18-optativo-condicional":
-      return buildOptativeConditionalExercise(idx, 10, memoryMap, rng);
+      return buildOptativeConditionalExercise(idx, 10, memoryMap, rng, locale);
     case "licao-19-demonstrativos-relativos-conjuncoes":
-      return buildDemonstrativeRelativeExercise(idx, 11, memoryMap, rng);
+      return buildDemonstrativeRelativeExercise(idx, 11, memoryMap, rng, locale);
     case "licao-20-adverbios-auxiliares":
-      return buildAdverbAuxiliaryExercise(idx, 11, memoryMap, rng);
+      return buildAdverbAuxiliaryExercise(idx, 11, memoryMap, rng, locale);
     case "licao-21-participios-gerundios":
-      return buildParticipleGerundExercise(idx, 12, memoryMap, rng);
+      return buildParticipleGerundExercise(idx, 12, memoryMap, rng, locale);
     case "licao-22-derivacao-frases-classicas":
-      return buildDerivationExercise(idx, memoryMap, rng);
+      return buildDerivationExercise(idx, memoryMap, rng, locale);
     case "revisao-bloco-4": {
       const pool = [
         "licao-17-perfeito-verbos-u",
@@ -1625,11 +2013,12 @@ function generateDynamicForLessonId(
         pool[idx % pool.length],
         idx,
         memoryMap,
-        rng
+        rng,
+        locale
       );
     }
     default:
-      return buildVerbSentenceExercise(idx, "present", 6, true, memoryMap, rng);
+      return buildVerbSentenceExercise(idx, "present", 6, true, memoryMap, rng, locale);
   }
 }
 
@@ -1642,11 +2031,14 @@ function generateDynamicForLessonId(
 export function buildLessonSession(
   lesson: Lesson,
   memoryMap: Record<string, LexemeMemoryRecord>,
-  seed: number
+  seed: number,
+  locale: Locale = "pt-BR"
 ): Exercise[] {
   const rng = createRng(seed);
   const introCount = Math.min(2, lesson.exercises.length);
-  const introExercises = lesson.exercises.slice(0, introCount);
+  const introExercises = lesson.exercises
+    .slice(0, introCount)
+    .map((ex) => localizeExercise(ex, locale));
   const dynamicTarget = lesson.id.startsWith("revisao-bloco") ? 8 : 6;
 
   const seenPrompts = new Set(introExercises.map((e) => e.prompt));
@@ -1658,7 +2050,8 @@ export function buildLessonSession(
       lesson.id,
       attempts,
       memoryMap,
-      rng
+      rng,
+      locale
     );
     attempts++;
     if (!seenPrompts.has(candidate.prompt)) {
@@ -1681,7 +2074,8 @@ export function generatePersonalizedReviewExercises(
   memoryMap: Record<string, LexemeMemoryRecord>,
   maxUnit: number,
   count: number,
-  seed: number
+  seed: number,
+  locale: Locale = "pt-BR"
 ): Exercise[] {
   const rng = createRng(seed);
   const lessonIdsByUnit: Array<{ unit: number; lessonId: string }> = [
@@ -1719,7 +2113,7 @@ export function generatePersonalizedReviewExercises(
 
   while (result.length < count && attempts < count * 5) {
     const lessonId = eligible[attempts % eligible.length];
-    const ex = generateDynamicForLessonId(lessonId, attempts, memoryMap, rng);
+    const ex = generateDynamicForLessonId(lessonId, attempts, memoryMap, rng, locale);
     attempts++;
     if (!seenPrompts.has(ex.prompt)) {
       seenPrompts.add(ex.prompt);
@@ -1856,7 +2250,8 @@ export function generateTopicReviewExercises(
   memoryMap: Record<string, LexemeMemoryRecord>,
   maxUnit: number,
   count: number,
-  seed: number
+  seed: number,
+  locale: Locale = "pt-BR"
 ): Exercise[] {
   const topic = REVIEW_TOPICS.find((t) => t.id === topicId);
   if (!topic) return [];
@@ -1872,7 +2267,7 @@ export function generateTopicReviewExercises(
 
   while (result.length < count && attempts < count * 6) {
     const lessonId = pool[attempts % pool.length];
-    const ex = generateDynamicForLessonId(lessonId, attempts, memoryMap, rng);
+    const ex = generateDynamicForLessonId(lessonId, attempts, memoryMap, rng, locale);
     attempts++;
     if (!seenPrompts.has(ex.prompt)) {
       seenPrompts.add(ex.prompt);
@@ -1894,7 +2289,8 @@ export function generateWeakPointsReviewExercises(
   memoryMap: Record<string, LexemeMemoryRecord>,
   maxUnit: number,
   count: number,
-  seed: number
+  seed: number,
+  locale: Locale = "pt-BR"
 ): Exercise[] {
   const ruleToLesson: Record<string, string> = {
     "rule:greetings": "licao-1-saudacoes",
@@ -1939,7 +2335,7 @@ export function generateWeakPointsReviewExercises(
 
   const uniqueWeak = Array.from(new Set(weakLessons));
   if (uniqueWeak.length === 0) {
-    return generatePersonalizedReviewExercises(memoryMap, maxUnit, count, seed);
+    return generatePersonalizedReviewExercises(memoryMap, maxUnit, count, seed, locale);
   }
 
   const rng = createRng(seed);
@@ -1949,7 +2345,7 @@ export function generateWeakPointsReviewExercises(
 
   while (result.length < count && attempts < count * 6) {
     const lessonId = uniqueWeak[attempts % uniqueWeak.length];
-    const ex = generateDynamicForLessonId(lessonId, attempts, memoryMap, rng);
+    const ex = generateDynamicForLessonId(lessonId, attempts, memoryMap, rng, locale);
     attempts++;
     if (!seenPrompts.has(ex.prompt)) {
       seenPrompts.add(ex.prompt);
