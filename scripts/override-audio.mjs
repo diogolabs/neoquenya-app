@@ -8,12 +8,14 @@ import {
   normalizeAudioSourceText,
 } from "../src/lib/audioHash.ts";
 import { quenyaToIpa } from "../src/lib/quenyaIpa.ts";
-import { buildPublicR2Url, uploadAudioToR2 } from "../src/lib/r2.ts";
+import { buildPublicR2Url } from "../src/lib/r2.ts";
+import { buildAzureSsml } from "../src/lib/tts/azureProvider.ts";
 import {
-  AzureTtsProvider,
-  buildAzureSsml,
-} from "../src/lib/tts/azureProvider.ts";
+  createTtsProvider,
+  getActiveTtsProviderName,
+} from "./lib/ttsFactory.mjs";
 import { loadEnvLocal } from "./lib/env.mjs";
+import { getMissingStorageEnvVars, saveAudioAsset } from "./lib/storage.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const MANIFEST_PATH = path.join(ROOT, "public", "data", "audio-manifest.json");
@@ -72,16 +74,15 @@ async function main() {
     return;
   }
 
-  const requiredVars = [
-    "DATABASE_URL",
-    "AZURE_SPEECH_KEY",
-    "AZURE_SPEECH_REGION",
-    "R2_ACCOUNT_ID",
-    "R2_ACCESS_KEY_ID",
-    "R2_SECRET_ACCESS_KEY",
-    "R2_BUCKET_NAME",
+  const providerName = getActiveTtsProviderName();
+  const requiredVars = ["DATABASE_URL"];
+  if (providerName === "azure") {
+    requiredVars.push("AZURE_SPEECH_KEY", "AZURE_SPEECH_REGION");
+  }
+  const missing = [
+    ...requiredVars.filter((v) => !process.env[v]),
+    ...getMissingStorageEnvVars(),
   ];
-  const missing = requiredVars.filter((v) => !process.env[v]);
   if (missing.length > 0) {
     console.error(
       `ERROR: Missing required environment variables: ${missing.join(", ")}`
@@ -105,7 +106,7 @@ async function main() {
   );
 
   const recordId = upserted[0].id;
-  const ttsProvider = new AzureTtsProvider();
+  const ttsProvider = createTtsProvider();
   const { audioBuffer, contentType } = await ttsProvider.synthesize({
     text: normalized,
     ipa: ipaOverride,
@@ -113,10 +114,11 @@ async function main() {
     audioType,
   });
 
-  await uploadAudioToR2({
+  await saveAudioAsset({
     key: r2Key,
     body: audioBuffer,
     contentType,
+    rootDir: ROOT,
   });
 
   const finalized = await sql.query(
