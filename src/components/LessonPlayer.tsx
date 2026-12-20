@@ -5,13 +5,14 @@ import Link from "next/link";
 import {
   ArrowLeft,
   CheckCircle2,
+  Flag,
   RotateCcw,
   Trophy,
   Volume2,
   XCircle,
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
-import { speakQuenya } from "@/lib/audio";
+import { AUDIO_UNAVAILABLE_EVENT, speakQuenya } from "@/lib/audio";
 import { prefetchAudioTexts } from "@/lib/audioCache";
 import {
   CourseProgressMap,
@@ -181,7 +182,31 @@ export default function LessonPlayer({
     expectedText: string;
   }>(null);
 
+  const [lastMissingAudioText, setLastMissingAudioText] = useState<string | null>(
+    null
+  );
+  const [reportState, setReportState] = useState<
+    "idle" | "sending" | "done" | "fallback"
+  >("idle");
+
   const exercise = activeExercises[index];
+
+  useEffect(() => {
+    setLastMissingAudioText(null);
+    setReportState("idle");
+  }, [index, exercise?.id]);
+
+  useEffect(() => {
+    const handler = (event: Event) => {
+      const custom = event as CustomEvent<{ text?: string }>;
+      if (custom.detail?.text) {
+        setLastMissingAudioText(custom.detail.text);
+        setReportState("idle");
+      }
+    };
+    window.addEventListener(AUDIO_UNAVAILABLE_EVENT, handler);
+    return () => window.removeEventListener(AUDIO_UNAVAILABLE_EVENT, handler);
+  }, []);
 
   // Embaralha opções, banco de palavras e colunas de pareamento a cada questão/tentativa
   const shuffledOptions = useMemo(() => {
@@ -944,6 +969,71 @@ export default function LessonPlayer({
             </div>
           </div>
         )}
+
+        {/* Reporte discreto de áudio faltante */}
+        <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <button
+            type="button"
+            disabled={reportState === "sending" || reportState === "done"}
+            onClick={async () => {
+              const fallbackText =
+                ("audioText" in exercise && exercise.audioText) ||
+                extractPromptQuenya(exercise.prompt) ||
+                `ex:${lesson.id}:${exercise.id}`;
+              const targetText = lastMissingAudioText || fallbackText;
+              setReportState("sending");
+              try {
+                const res = await fetch("/api/audio-report", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    text: targetText,
+                    context: `${mode}:${lesson.id}:${exercise.id}`,
+                  }),
+                });
+                const data = (await res.json().catch(() => ({}))) as {
+                  savedToDb?: boolean;
+                };
+                setReportState(data.savedToDb === false ? "fallback" : "done");
+              } catch {
+                setReportState("fallback");
+              }
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-slate-500 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-70 transition"
+          >
+            <Flag className="h-3.5 w-3.5" />
+            <span>
+              {reportState === "done"
+                ? locale === "en-GB"
+                  ? "Missing audio reported ✓"
+                  : "Falta de áudio informada ✓"
+                : reportState === "sending"
+                  ? locale === "en-GB"
+                    ? "Sending..."
+                    : "Enviando..."
+                  : locale === "en-GB"
+                    ? "Report missing audio"
+                    : "Informar falta de áudio"}
+            </span>
+          </button>
+
+          {reportState === "fallback" && (
+            <a
+              href={`https://github.com/diogolabs/neoquenya-app/issues/new?title=${encodeURIComponent(
+                `Áudio faltante: ${
+                  lastMissingAudioText ||
+                  ("audioText" in exercise && exercise.audioText) ||
+                  exercise.id
+                }`
+              )}`}
+              target="_blank"
+              rel="noreferrer"
+              className="text-emerald-700 underline hover:text-emerald-900"
+            >
+              {locale === "en-GB" ? "Open GitHub issue" : "Abrir issue no GitHub"}
+            </a>
+          )}
+        </div>
       </section>
     </div>
   );
