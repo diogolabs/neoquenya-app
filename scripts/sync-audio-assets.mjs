@@ -81,7 +81,21 @@ function collectFromCourseFile(map, relPath, refPrefix) {
     const tokens = [...m[1].matchAll(/"([^"]+)"/g)].map((t) => t[1]);
     if (tokens.length > 0) {
       addCandidate(map, tokens.join(" "), null, `${refPrefix}:answerTokens`);
+      for (const token of tokens) {
+        addCandidate(map, token, null, `${refPrefix}:answerToken`);
+      }
     }
+  }
+
+  for (const m of src.matchAll(/bank:\s*\[([^\]]+)\]/g)) {
+    const tokens = [...m[1].matchAll(/"([^"]+)"/g)].map((t) => t[1]);
+    for (const token of tokens) {
+      addCandidate(map, token, null, `${refPrefix}:bankToken`);
+    }
+  }
+
+  for (const m of src.matchAll(/acceptedAnswers:\s*\[\s*"([^"]+)"/g)) {
+    addCandidate(map, m[1], null, `${refPrefix}:acceptedAnswer`);
   }
 }
 

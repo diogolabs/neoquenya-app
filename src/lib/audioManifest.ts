@@ -42,14 +42,32 @@ export async function resolveR2AudioUrl(
   const normalized = normalizeAudioSourceText(text);
   if (!normalized) return null;
 
-  const manifest = await loadAudioManifest();
-  const primaryType = preferredType ?? classifyAudioType(normalized);
-  const primaryHash = await computeAudioHashBrowser(primaryType, normalized);
-  const primaryUrl = resolveUrlFromManifest(manifest, primaryHash);
-  if (primaryUrl) return primaryUrl;
+  const stripped = normalized.replace(/[.,!?;:«»"']+$/g, "").trim();
+  const candidates = Array.from(
+    new Set(
+      [
+        normalized,
+        normalized.toLowerCase(),
+        stripped,
+        stripped.toLowerCase(),
+      ].filter(Boolean)
+    )
+  );
 
-  const fallbackType: AudioAssetType =
-    primaryType === "word" ? "sentence" : "word";
-  const fallbackHash = await computeAudioHashBrowser(fallbackType, normalized);
-  return resolveUrlFromManifest(manifest, fallbackHash);
+  const manifest = await loadAudioManifest();
+
+  for (const candidate of candidates) {
+    const primaryType = preferredType ?? classifyAudioType(candidate);
+    const primaryHash = await computeAudioHashBrowser(primaryType, candidate);
+    const primaryUrl = resolveUrlFromManifest(manifest, primaryHash);
+    if (primaryUrl) return primaryUrl;
+
+    const fallbackType: AudioAssetType =
+      primaryType === "word" ? "sentence" : "word";
+    const fallbackHash = await computeAudioHashBrowser(fallbackType, candidate);
+    const fallbackUrl = resolveUrlFromManifest(manifest, fallbackHash);
+    if (fallbackUrl) return fallbackUrl;
+  }
+
+  return null;
 }
