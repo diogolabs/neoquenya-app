@@ -5,11 +5,9 @@ import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { AuthProvider } from "@/components/AuthProvider";
 import AuthButton from "@/components/AuthButton";
 import DesktopNav from "@/components/DesktopNav";
-import FinnishVoiceModal from "@/components/FinnishVoiceModal";
-import PiperTtsStatusToast from "@/components/PiperTtsStatusToast";
+import AudioStatusToast from "@/components/AudioStatusToast";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import LanguageToggle from "@/components/LanguageToggle";
-import TtsVoiceToggle from "@/components/TtsVoiceToggle";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import MobileHeaderLinks from "@/components/MobileHeaderLinks";
 import SiteFooter from "@/components/SiteFooter";
@@ -73,7 +71,6 @@ export default function RootLayout({
               <DesktopNav />
 
               <div className="flex md:hidden items-center gap-1.5">
-                <TtsVoiceToggle />
                 <LanguageToggle />
                 <MobileHeaderLinks />
                 <AuthButton />
@@ -87,8 +84,7 @@ export default function RootLayout({
 
           <SiteFooter />
           <MobileBottomNav />
-          <PiperTtsStatusToast />
-          <FinnishVoiceModal />
+          <AudioStatusToast />
           <ServiceWorkerRegister />
         </AuthProvider>
         </LanguageProvider>

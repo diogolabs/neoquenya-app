@@ -421,3 +421,32 @@ test("tradução EN-UK Etapa 2 cobre 100% da gramática, notas das unidades, exe
   const adjEnCount = (vocabSrc.match(/\ben:\s*"/g) ?? []).length;
   assert.ok(adjEnCount >= adjCount, "adjetivos e catálogos devem ter glossa EN");
 });
+
+test("audioHash e migration 001_create_audio_assets.sql são válidos", async () => {
+  const {
+    normalizeAudioSourceText,
+    classifyAudioType,
+    buildR2Key,
+  } = await import("../src/lib/audioHash.ts");
+
+  assert.equal(normalizeAudioSourceText("  i   nér "), "i nér");
+  assert.equal(classifyAudioType("elen"), "word");
+  assert.equal(classifyAudioType("i nér túla"), "sentence");
+  assert.equal(classifyAudioType("Namárië!"), "sentence");
+  assert.equal(
+    buildR2Key("word", "abc123"),
+    "audio/word/abc123.mp3"
+  );
+
+  const migPath = path.join(
+    ROOT,
+    "db",
+    "migrations",
+    "001_create_audio_assets.sql"
+  );
+  assert.equal(fs.existsSync(migPath), true, "migration SQL deve existir");
+  const sql = fs.readFileSync(migPath, "utf8");
+  assert.ok(sql.includes("CREATE TABLE IF NOT EXISTS audio_assets"));
+  assert.ok(sql.includes("idx_audio_assets_text_hash"));
+  assert.ok(sql.includes("idx_audio_assets_status"));
+});

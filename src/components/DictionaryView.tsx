@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
+import OfflineAudioPanel from "@/components/OfflineAudioPanel";
 import { speakQuenya } from "@/lib/audio";
 import { notifyDataChanged } from "@/lib/cloudSync";
 import {
@@ -226,6 +227,8 @@ export default function DictionaryView() {
             </div>
           )}
         </div>
+
+        <OfflineAudioPanel />
 
         {/* Seletor de Direção: Quenya -> Local / Local -> Quenya */}
         <div className="mt-4 grid grid-cols-2 sm:inline-flex w-full sm:w-auto rounded-xl border border-amber-800/20 bg-[#f6f2e9] p-1 text-xs font-bold">

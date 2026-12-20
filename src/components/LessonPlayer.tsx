@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { speakQuenya } from "@/lib/audio";
+import { prefetchAudioTexts } from "@/lib/audioCache";
 import {
   CourseProgressMap,
   isAnswerMatch,
@@ -125,6 +126,34 @@ export default function LessonPlayer({
         : {};
     return buildLessonSession(lesson, memoryMap, seed, locale);
   }, [lesson, mode, sessionSeed, locale]);
+
+  // Pré-cache progressivo em background dos áudios desta lição
+  useEffect(() => {
+    const controller = new AbortController();
+    const texts: string[] = [];
+
+    for (const ex of activeExercises) {
+      if ("audioText" in ex && ex.audioText) {
+        texts.push(ex.audioText);
+      }
+      if ("pairs" in ex && Array.isArray(ex.pairs)) {
+        for (const p of ex.pairs) {
+          if (p.quenya) texts.push(p.quenya);
+        }
+      }
+      if ("answerTokens" in ex && Array.isArray(ex.answerTokens)) {
+        const sentence = ex.answerTokens.join(" ").trim();
+        if (sentence) texts.push(sentence);
+      }
+    }
+
+    void prefetchAudioTexts(texts, {
+      concurrency: 2,
+      signal: controller.signal,
+    });
+
+    return () => controller.abort();
+  }, [lesson.id, activeExercises]);
   const [combo, setCombo] = useState(0);
   const [finished, setFinished] = useState(false);
   const [completionSummary, setCompletionSummary] = useState<{
