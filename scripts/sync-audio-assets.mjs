@@ -7,6 +7,31 @@ import {
   classifyAudioType,
   normalizeAudioSourceText,
 } from "../src/lib/audioHash.ts";
+import {
+  buildActiveParticiple,
+  buildGerund,
+  buildImperative,
+  buildOptative,
+  buildPassiveParticiple,
+  conjugateVerb,
+  inflectAblative,
+  inflectAllative,
+  inflectDative,
+  inflectDual,
+  inflectGenitive,
+  inflectInstrumental,
+  inflectLocative,
+  inflectPartitivePlural,
+  inflectPossessive,
+  inflectPossessiveSuffix,
+  pluralizeAdjective,
+  pluralizeNoun,
+} from "../src/lib/morphology.ts";
+import {
+  COURSE_ADJECTIVES,
+  COURSE_NOUNS,
+  COURSE_VERBS,
+} from "../src/data/courseVocab.ts";
 import { quenyaToIpa } from "../src/lib/quenyaIpa.ts";
 import { loadEnvLocal } from "./lib/env.mjs";
 
@@ -108,6 +133,70 @@ function collectFromCourseVocab(map) {
   }
 }
 
+function collectMorphologicalCourseForms(map) {
+  const possPersons = ["1sg", "2sg", "3sg", "1pl-inc", "1pl-exc", "2pl", "3pl"];
+  for (const noun of COURSE_NOUNS) {
+    const pl = pluralizeNoun(noun.word, noun.stem);
+    addCandidate(map, noun.word, "word", `morph:noun:${noun.id}`);
+    addCandidate(map, pl, "word", `morph:noun-pl:${noun.id}`);
+    addCandidate(map, `i ${noun.word}`, "sentence", `morph:noun-def:${noun.id}`);
+    addCandidate(map, `i ${pl}`, "sentence", `morph:noun-pl-def:${noun.id}`);
+
+    const inflectors = [
+      inflectGenitive,
+      inflectAllative,
+      inflectLocative,
+      inflectAblative,
+      inflectDative,
+      inflectPossessive,
+      inflectInstrumental,
+      inflectPartitivePlural,
+    ];
+    for (const fn of inflectors) {
+      addCandidate(map, fn(noun.word, noun.stem), "word", `morph:case:${noun.id}`);
+    }
+    addCandidate(
+      map,
+      inflectDual(noun.word, noun.stem, noun.naturalPair),
+      "word",
+      `morph:dual:${noun.id}`
+    );
+    for (const p of possPersons) {
+      addCandidate(
+        map,
+        inflectPossessiveSuffix(noun.word, p, noun.stem),
+        "word",
+        `morph:poss:${noun.id}`
+      );
+    }
+  }
+
+  for (const adj of COURSE_ADJECTIVES) {
+    addCandidate(map, adj.word, "word", `morph:adj:${adj.id}`);
+    addCandidate(map, pluralizeAdjective(adj.word), "word", `morph:adj-pl:${adj.id}`);
+  }
+
+  const tenses = ["aorist", "present", "past", "future", "perfect"];
+  const verbPersons = ["none", "1sg", "2sg", "3sg", "1pl-inc", "1pl-exc", "2pl", "3pl", "pl"];
+  for (const verb of COURSE_VERBS) {
+    for (const tense of tenses) {
+      for (const person of verbPersons) {
+        addCandidate(
+          map,
+          conjugateVerb(verb, tense, person),
+          "word",
+          `morph:verb:${verb.id}`
+        );
+      }
+    }
+    addCandidate(map, buildImperative(verb), "word", `morph:imp:${verb.id}`);
+    addCandidate(map, buildOptative(verb), "word", `morph:opt:${verb.id}`);
+    addCandidate(map, buildActiveParticiple(verb), "word", `morph:part-act:${verb.id}`);
+    addCandidate(map, buildPassiveParticiple(verb), "word", `morph:part-pass:${verb.id}`);
+    addCandidate(map, buildGerund(verb), "word", `morph:ger:${verb.id}`);
+  }
+}
+
 async function main() {
   const itemsMap = new Map();
 
@@ -115,6 +204,7 @@ async function main() {
   collectFromCourseFile(itemsMap, "src/data/lessons.ts", "lesson");
   collectFromCourseFile(itemsMap, "src/data/reviewBank.ts", "review");
   collectFromCourseVocab(itemsMap);
+  collectMorphologicalCourseForms(itemsMap);
 
   const items = Array.from(itemsMap.values());
   let wordCount = 0;

@@ -1,4 +1,4 @@
-import { MorphVerbSpec } from "@/lib/morphology";
+import type { MorphVerbSpec } from "@/lib/morphology";
 
 export type SemanticTag =
   | "food"
