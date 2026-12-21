@@ -186,6 +186,34 @@ export function getDueReviewExercises(
     .filter(Boolean);
 }
 
+/** Retorna o timestamp ISO da próxima revisão SRS futura para exercícios errados. */
+export function getNextSrsReviewAt(
+  lessons: Lesson[],
+  nowMs = Date.now()
+): string | null {
+  const map = getSrsMap();
+  const validExerciseIds = new Set<string>();
+  for (const lesson of lessons) {
+    for (const ex of lesson.exercises) {
+      validExerciseIds.add(ex.id);
+    }
+  }
+
+  let earliestMs = Infinity;
+  let earliestIso: string | null = null;
+
+  for (const rec of Object.values(map)) {
+    if (!validExerciseIds.has(rec.exerciseId) || rec.wrongCount <= 0) continue;
+    const dueMs = new Date(rec.nextReviewAt).getTime();
+    if (Number.isFinite(dueMs) && dueMs > nowMs && dueMs < earliestMs) {
+      earliestMs = dueMs;
+      earliestIso = rec.nextReviewAt;
+    }
+  }
+
+  return earliestIso;
+}
+
 export function buildQuickPracticeExercises(
   lessons: Lesson[],
   count = 6

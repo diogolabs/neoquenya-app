@@ -450,3 +450,110 @@ test("audioHash e migration 001_create_audio_assets.sql são válidos", async ()
   assert.ok(sql.includes("idx_audio_assets_text_hash"));
   assert.ok(sql.includes("idx_audio_assets_status"));
 });
+
+test("lexemeMemory separa pendências de lexemas/regras e calcula próxima revisão", async () => {
+  const mem = await import("../src/lib/lexemeMemory.ts");
+  const nowMs = Date.now();
+  const pastIso = new Date(nowMs - 2 * 60 * 60 * 1000).toISOString();
+  const futureIso = new Date(nowMs + 8 * 60 * 60 * 1000).toISOString();
+
+  const map = {
+    "lex:elen": {
+      id: "lex:elen",
+      kind: "lexeme",
+      rightCount: 1,
+      wrongCount: 1,
+      streak: 0,
+      mastery: 1,
+      halfLifeHours: 12,
+      lastSeenAt: pastIso,
+      nextReviewAt: pastIso,
+    },
+    "rule:case-genitive": {
+      id: "rule:case-genitive",
+      kind: "rule",
+      rightCount: 1,
+      wrongCount: 0,
+      streak: 1,
+      mastery: 2,
+      halfLifeHours: 12,
+      lastSeenAt: pastIso,
+      nextReviewAt: pastIso,
+    },
+    "lex:alda": {
+      id: "lex:alda",
+      kind: "lexeme",
+      rightCount: 3,
+      wrongCount: 0,
+      streak: 3,
+      mastery: 4,
+      halfLifeHours: 24,
+      lastSeenAt: new Date(nowMs).toISOString(),
+      nextReviewAt: futureIso,
+    },
+  };
+
+  const summary = mem.getMemorySummary(map, nowMs);
+  assert.equal(summary.dueLexemes, 1);
+  assert.equal(summary.dueRules, 1);
+  assert.equal(summary.dueForReview, 2);
+
+  const dueRecords = mem.getDueMemoryRecords(map, nowMs);
+  assert.equal(dueRecords.length, 2);
+  assert.equal(mem.getNextScheduledReviewAt(map, nowMs), futureIso);
+});
+
+test("updateMemoryRecord reduz pendências após acerto e RULE_TO_LESSON cobre todas as regras", async () => {
+  const mem = await import("../src/lib/lexemeMemory.ts");
+  const now = new Date();
+  const pastIso = new Date(now.getTime() - 4 * 60 * 60 * 1000).toISOString();
+
+  const map = {
+    "rule:tense-past": {
+      id: "rule:tense-past",
+      kind: "rule",
+      rightCount: 1,
+      wrongCount: 1,
+      streak: 0,
+      mastery: 1,
+      halfLifeHours: 12,
+      lastSeenAt: pastIso,
+      nextReviewAt: pastIso,
+    },
+  };
+
+  assert.equal(mem.getMemorySummary(map, now.getTime()).dueForReview, 1);
+
+  // Simula acerto na revisão: pendência deve zerar
+  map["rule:tense-past"] = mem.updateMemoryRecord(
+    map["rule:tense-past"],
+    "rule:tense-past",
+    "rule",
+    true,
+    now
+  );
+  const after = mem.getMemorySummary(map, now.getTime());
+  assert.equal(after.dueForReview, 0);
+  assert.equal(after.dueRules, 0);
+
+  const genSrc = fs.readFileSync(
+    path.join(ROOT, "src", "lib", "exerciseGenerator.ts"),
+    "utf8"
+  );
+  for (const ruleId of [
+    "rule:tense-past",
+    "rule:tense-future",
+    "rule:tense-aorist",
+    "rule:tense-present",
+    "rule:genitive",
+    "rule:case-genitive",
+    "rule:plural-r",
+    "rule:plural-i",
+    "rule:pronoun-1sg",
+  ]) {
+    assert.ok(
+      genSrc.includes(`"${ruleId}":`),
+      `RULE_TO_LESSON deve mapear ${ruleId}`
+    );
+  }
+});

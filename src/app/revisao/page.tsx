@@ -35,6 +35,7 @@ import { CourseProgressMap, Exercise, Lesson } from "@/lib/curriculum";
 import {
   getDueReviewExercises,
   getLevelInfo,
+  getNextSrsReviewAt,
   getUserStats,
   UserStats,
 } from "@/lib/gamification";
@@ -42,16 +43,40 @@ import {
   generatePersonalizedReviewExercises,
   generateTopicReviewExercises,
   generateWeakPointsReviewExercises,
+  getMemoryRecordLabel,
   REVIEW_TOPICS,
   ReviewTopicConfig,
 } from "@/lib/exerciseGenerator";
 import {
+  getDueMemoryRecords,
   getLexemeMemoryMap,
   getMemorySummary,
+  getNextScheduledReviewAt,
+  LexemeMemoryRecord,
   MemorySummary,
 } from "@/lib/lexemeMemory";
+import type { Locale } from "@/lib/i18n";
 
 const PROGRESS_KEY = "neoquenya:progress:v1";
+
+function formatRelativeReviewTime(iso: string, locale: Locale): string {
+  const diffMs = new Date(iso).getTime() - Date.now();
+  const isEn = locale === "en-GB";
+  if (!Number.isFinite(diffMs) || diffMs <= 0) {
+    return isEn ? "soon" : "em breve";
+  }
+  const minutes = Math.round(diffMs / (1000 * 60));
+  if (minutes < 60) {
+    const m = Math.max(1, minutes);
+    return isEn ? `in ${m}m` : `em ${m}min`;
+  }
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) {
+    return isEn ? `in ${hours}h` : `em ${hours}h`;
+  }
+  const days = Math.round(hours / 24);
+  return isEn ? `in ${days}d` : `em ${days}d`;
+}
 
 export default function RevisaoPage() {
   const { locale, strings } = useLanguage();
@@ -65,18 +90,36 @@ export default function RevisaoPage() {
   });
   const [progress, setProgress] = useState<CourseProgressMap>({});
   const [dueExercises, setDueExercises] = useState<Exercise[]>([]);
+  const [dueMemoryRecords, setDueMemoryRecords] = useState<LexemeMemoryRecord[]>([]);
+  const [nextReviewAt, setNextReviewAt] = useState<string | null>(null);
   const [memorySummary, setMemorySummary] = useState<MemorySummary>({
     totalTracked: 0,
     mastered: 0,
     weak: 0,
     dueForReview: 0,
+    dueLexemes: 0,
+    dueRules: 0,
   });
   const [activeSession, setActiveSession] = useState<Lesson | null>(null);
 
   const refreshData = useCallback(() => {
     setStats(getUserStats());
-    setDueExercises(getDueReviewExercises(LESSONS, 8));
+    setDueExercises(getDueReviewExercises(LESSONS, Infinity));
+    setDueMemoryRecords(getDueMemoryRecords());
     setMemorySummary(getMemorySummary());
+
+    const nextLexemeIso = getNextScheduledReviewAt();
+    const nextSrsIso = getNextSrsReviewAt(LESSONS);
+    if (nextLexemeIso && nextSrsIso) {
+      setNextReviewAt(
+        new Date(nextLexemeIso).getTime() <= new Date(nextSrsIso).getTime()
+          ? nextLexemeIso
+          : nextSrsIso
+      );
+    } else {
+      setNextReviewAt(nextLexemeIso ?? nextSrsIso);
+    }
+
     try {
       const raw = localStorage.getItem(PROGRESS_KEY);
       setProgress(raw ? JSON.parse(raw) : {});
@@ -114,18 +157,20 @@ export default function RevisaoPage() {
 
   const startSrsReview = () => {
     const memoryMap = getLexemeMemoryMap();
-    const maxUnlockedUnit = unlockedLessons.reduce(
-      (max, l) => Math.max(max, l.unit || 1),
-      1
-    );
-    const dynamicExercises = generatePersonalizedReviewExercises(
-      memoryMap,
-      maxUnlockedUnit,
-      6,
-      Date.now(),
-      locale
-    );
-    const combined = [...dueExercises, ...dynamicExercises].slice(0, 10);
+    const maxSrsCount = memorySummary.dueForReview === 0 ? 10 : 6;
+    const srsSlice = dueExercises.slice(0, maxSrsCount);
+    const remaining = Math.max(0, 10 - srsSlice.length);
+    const dynamicExercises =
+      remaining > 0
+        ? generatePersonalizedReviewExercises(
+            memoryMap,
+            maxUnlockedUnit,
+            remaining,
+            Date.now(),
+            locale
+          )
+        : [];
+    const combined = [...srsSlice, ...dynamicExercises].slice(0, 10);
     if (combined.length === 0) return;
     setActiveSession({
       id: "srs-review",
@@ -401,42 +446,113 @@ export default function RevisaoPage() {
 
         {/* Cards de Revisão e Prática Rápida */}
         <div className="grid gap-4 sm:grid-cols-2">
-          <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col justify-between gap-5">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-800 border border-indigo-200">
-                  {r.srsBadge}
-                </span>
-                <span className="text-xs font-bold text-slate-600">
-                  {dueExercises.length + memorySummary.dueForReview}{" "}
-                  {dueExercises.length + memorySummary.dueForReview === 1
-                    ? r.pendingSg
-                    : r.pendingPl}
-                </span>
-              </div>
+          {(() => {
+            const totalPending = dueExercises.length + memorySummary.dueForReview;
+            const previewRecords = dueMemoryRecords.slice(0, 5);
+            return (
+              <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col justify-between gap-5">
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-800 border border-indigo-200">
+                      {r.srsBadge}
+                    </span>
+                    {totalPending > 0 ? (
+                      <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900 border border-amber-200">
+                        {totalPending}{" "}
+                        {totalPending === 1 ? r.pendingSg : r.pendingPl} ·{" "}
+                        {r.srsUrgentBadge}
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800 border border-emerald-200">
+                        {r.srsCaughtUpBadge}
+                      </span>
+                    )}
+                  </div>
 
-              <h2 className="text-lg font-bold text-emerald-950">
-                {r.srsTitle}
-              </h2>
-              <p className="text-sm text-slate-600">{r.srsDesc}</p>
-            </div>
+                  <h2 className="text-lg font-bold text-emerald-950">
+                    {r.srsTitle}
+                  </h2>
+                  <p className="text-sm text-slate-600">{r.srsDesc}</p>
 
-            {dueExercises.length > 0 || memorySummary.totalTracked > 0 ? (
-              <button
-                type="button"
-                onClick={startSrsReview}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700 transition"
-              >
-                <Play className="h-4 w-4" />
-                <span>{r.startSrs}</span>
-              </button>
-            ) : (
-              <div className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
-                <CheckCircle2 className="h-4 w-4" />
-                <span>{r.allCaughtUp}</span>
-              </div>
-            )}
-          </article>
+                  {totalPending > 0 ? (
+                    <div className="space-y-2.5 rounded-xl border border-indigo-100 bg-indigo-50/40 p-3.5">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-900">
+                        {r.srsBreakdownTitle}
+                      </p>
+                      <div className="flex flex-wrap gap-1.5 text-xs font-semibold">
+                        <span className="rounded-lg bg-white px-2.5 py-1 text-slate-700 border border-slate-200">
+                          {dueExercises.length} {r.srsMissedExercises}
+                        </span>
+                        <span className="rounded-lg bg-white px-2.5 py-1 text-slate-700 border border-slate-200">
+                          {memorySummary.dueLexemes} {r.srsDueWords}
+                        </span>
+                        <span className="rounded-lg bg-white px-2.5 py-1 text-slate-700 border border-slate-200">
+                          {memorySummary.dueRules} {r.srsDueRules}
+                        </span>
+                      </div>
+
+                      {previewRecords.length > 0 && (
+                        <div className="pt-1 space-y-1.5">
+                          <p className="text-[11px] font-semibold text-slate-600">
+                            {r.srsPreviewTitle}
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {previewRecords.map((rec) => (
+                              <span
+                                key={rec.id}
+                                className="rounded-full bg-indigo-100/80 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-900"
+                              >
+                                {getMemoryRecordLabel(rec, locale)}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      <p className="text-[11px] text-slate-500">
+                        {r.srsSessionInfo}
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 space-y-1">
+                      <div className="flex items-center gap-2 text-sm font-semibold text-emerald-900">
+                        <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0" />
+                        <span>{r.allCaughtUp}</span>
+                      </div>
+                      {nextReviewAt && (
+                        <p className="text-xs text-emerald-800 pl-6">
+                          {r.srsNextReviewLabel}{" "}
+                          <strong>
+                            {formatRelativeReviewTime(nextReviewAt, locale)}
+                          </strong>
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {totalPending > 0 ? (
+                  <button
+                    type="button"
+                    onClick={startSrsReview}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700 transition"
+                  >
+                    <Play className="h-4 w-4" />
+                    <span>{r.startSrs}</span>
+                  </button>
+                ) : memorySummary.totalTracked > 0 ? (
+                  <button
+                    type="button"
+                    onClick={startSrsReview}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50/60 px-4 py-3 text-sm font-semibold text-indigo-800 hover:bg-indigo-100 transition"
+                  >
+                    <Play className="h-4 w-4" />
+                    <span>{r.srsStartPreventive}</span>
+                  </button>
+                ) : null}
+              </article>
+            );
+          })()}
 
           <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col justify-between gap-5">
             <div className="space-y-3">

@@ -121,12 +121,18 @@ function pickAdaptiveItem<T extends { id: string }>(
     : items;
   const source = pool.length > 0 ? pool : items;
 
+  const nowMs = Date.now();
   const scored = source.map((item) => {
     const rec = memoryMap[item.id];
     const mastery = rec?.mastery ?? 0;
     const wrongBias = (rec?.wrongCount ?? 0) * 0.4;
-    // Menor score = maior prioridade; soma pequeno ruído aleatório para variar entre sessões
-    const score = mastery - wrongBias + rng() * 2.2;
+    const isDue =
+      rec !== undefined &&
+      Number.isFinite(new Date(rec.nextReviewAt).getTime()) &&
+      new Date(rec.nextReviewAt).getTime() <= nowMs;
+    const dueBonus = isDue ? 5 : 0;
+    // Menor score = maior prioridade; itens vencidos têm prioridade máxima sobre itens nunca vistos
+    const score = mastery - wrongBias - dueBonus + rng() * 2.2;
     return { item, score };
   });
 
@@ -2066,6 +2072,168 @@ export function buildLessonSession(
   return [...introExercises, ...generated];
 }
 
+export const RULE_TO_LESSON: Record<string, string> = {
+  "rule:greetings": "licao-1-saudacoes",
+  "rule:article-i": "licao-2-substantivos-artigo",
+  "rule:plural": "licao-3-plurais",
+  "rule:plural-r": "licao-3-plurais",
+  "rule:plural-i": "licao-3-plurais",
+  "rule:case-genitive": "licao-4-casos-basicos",
+  "rule:genitive": "licao-4-casos-basicos",
+  "rule:case-allative": "licao-4-casos-basicos",
+  "rule:allative": "licao-4-casos-basicos",
+  "rule:tense-aorist": "licao-5-verbos-presente",
+  "rule:tense-present": "licao-5-verbos-presente",
+  "rule:pronoun-1sg": "licao-6-pronomes-frases",
+  "rule:pronoun-2sg": "licao-6-pronomes-frases",
+  "rule:pronoun-3sg": "licao-6-pronomes-frases",
+  "rule:adj-agreement": "licao-7-adjetivos",
+  "rule:case-locative": "licao-8-casos-espaciais",
+  "rule:locative": "licao-8-casos-espaciais",
+  "rule:case-ablative": "licao-8-casos-espaciais",
+  "rule:ablative": "licao-8-casos-espaciais",
+  "rule:tense-past": "licao-9-passado",
+  "rule:tense-future": "licao-10-futuro",
+  "rule:case-dative": "licao-11-dativo-possessivo",
+  "rule:case-possessive": "licao-11-dativo-possessivo",
+  "rule:case-instrumental": "licao-12-instrumental-preposicoes",
+  "rule:prepositions": "licao-12-instrumental-preposicoes",
+  "rule:dual": "licao-13-dual-partitivo",
+  "rule:partitive": "licao-13-dual-partitivo",
+  "rule:numerals": "licao-14-numerais-comparacao",
+  "rule:comparative": "licao-14-numerais-comparacao",
+  "rule:negation": "licao-15-negacao-perguntas-imperativo",
+  "rule:questions": "licao-15-negacao-perguntas-imperativo",
+  "rule:imperative": "licao-15-negacao-perguntas-imperativo",
+  "rule:possessive-suffix": "licao-16-possessivos-pronomes-plurais",
+  "rule:plural-pronouns": "licao-16-possessivos-pronomes-plurais",
+  "rule:tense-perfect": "licao-17-perfeito-verbos-u",
+  "rule:u-stem-verbs": "licao-17-perfeito-verbos-u",
+  "rule:optative": "licao-18-optativo-condicional",
+  "rule:conditional": "licao-18-optativo-condicional",
+  "rule:demonstratives": "licao-19-demonstrativos-relativos-conjuncoes",
+  "rule:relatives": "licao-19-demonstrativos-relativos-conjuncoes",
+  "rule:adverbs": "licao-20-adverbios-auxiliares",
+  "rule:auxiliaries": "licao-20-adverbios-auxiliares",
+  "rule:participles": "licao-21-participios-gerundios",
+  "rule:gerund": "licao-21-participios-gerundios",
+  "rule:derivation": "licao-22-derivacao-frases-classicas",
+};
+
+const RULE_LABELS: Record<string, { pt: string; en: string }> = {
+  "rule:greetings": { pt: "Saudações", en: "Greetings" },
+  "rule:article-i": { pt: "Artigo «i»", en: "Article «i»" },
+  "rule:plural": { pt: "Plurais", en: "Plurals" },
+  "rule:plural-r": { pt: "Plural em -r", en: "Plural in -r" },
+  "rule:plural-i": { pt: "Plural em -i", en: "Plural in -i" },
+  "rule:case-genitive": { pt: "Caso Genitivo", en: "Genitive Case" },
+  "rule:genitive": { pt: "Caso Genitivo", en: "Genitive Case" },
+  "rule:case-allative": { pt: "Caso Alativo", en: "Allative Case" },
+  "rule:allative": { pt: "Caso Alativo", en: "Allative Case" },
+  "rule:tense-aorist": { pt: "Aoristo", en: "Aorist Tense" },
+  "rule:tense-present": { pt: "Presente Contínuo", en: "Present Continuous" },
+  "rule:pronoun-1sg": { pt: "Pronome 1ª sg (-n)", en: "1st sg Pronoun (-n)" },
+  "rule:pronoun-2sg": { pt: "Pronome 2ª sg (-l)", en: "2nd sg Pronoun (-l)" },
+  "rule:pronoun-3sg": { pt: "Pronome 3ª sg (-s)", en: "3rd sg Pronoun (-s)" },
+  "rule:adj-agreement": { pt: "Concordância de Adjetivos", en: "Adjective Agreement" },
+  "rule:case-locative": { pt: "Caso Locativo", en: "Locative Case" },
+  "rule:locative": { pt: "Caso Locativo", en: "Locative Case" },
+  "rule:case-ablative": { pt: "Caso Ablativo", en: "Ablative Case" },
+  "rule:ablative": { pt: "Caso Ablativo", en: "Ablative Case" },
+  "rule:tense-past": { pt: "Passado", en: "Past Tense" },
+  "rule:tense-future": { pt: "Futuro (-uva)", en: "Future Tense (-uva)" },
+  "rule:case-dative": { pt: "Caso Dativo", en: "Dative Case" },
+  "rule:case-possessive": { pt: "Caso Possessivo", en: "Possessive Case" },
+  "rule:case-instrumental": { pt: "Caso Instrumental", en: "Instrumental Case" },
+  "rule:prepositions": { pt: "Preposições", en: "Prepositions" },
+  "rule:dual": { pt: "Dual (-u/-t)", en: "Dual (-u/-t)" },
+  "rule:partitive": { pt: "Plural Partitivo", en: "Partitive Plural" },
+  "rule:numerals": { pt: "Numerais", en: "Numerals" },
+  "rule:comparative": { pt: "Comparação", en: "Comparison" },
+  "rule:negation": { pt: "Negação (lá/áva)", en: "Negation (lá/áva)" },
+  "rule:questions": { pt: "Perguntas (ma/man)", en: "Questions (ma/man)" },
+  "rule:imperative": { pt: "Imperativo (á)", en: "Imperative (á)" },
+  "rule:possessive-suffix": { pt: "Sufixos Possessivos", en: "Possessive Suffixes" },
+  "rule:plural-pronouns": { pt: "Pronomes Plurais", en: "Plural Pronouns" },
+  "rule:tense-perfect": { pt: "Tempo Perfeito", en: "Perfect Tense" },
+  "rule:u-stem-verbs": { pt: "Verbos em -u", en: "-u Stem Verbs" },
+  "rule:optative": { pt: "Optativo (nai)", en: "Optative (nai)" },
+  "rule:conditional": { pt: "Condicional (qui)", en: "Conditional (qui)" },
+  "rule:demonstratives": { pt: "Demonstrativos", en: "Demonstratives" },
+  "rule:relatives": { pt: "Relativos", en: "Relatives" },
+  "rule:adverbs": { pt: "Advérbios", en: "Adverbs" },
+  "rule:auxiliaries": { pt: "Verbos Auxiliares", en: "Auxiliary Verbs" },
+  "rule:participles": { pt: "Particípios", en: "Participles" },
+  "rule:gerund": { pt: "Gerúndio (-ië)", en: "Gerund (-ië)" },
+  "rule:derivation": { pt: "Derivação", en: "Derivation" },
+};
+
+function getLexemeLessonId(id: string): string | null {
+  if (COURSE_GREETINGS.some((g) => g.id === id)) return "licao-1-saudacoes";
+  const noun = COURSE_NOUNS.find((n) => n.id === id);
+  if (noun) {
+    if (noun.unit <= 1) return "licao-2-substantivos-artigo";
+    if (noun.unit === 2) return "licao-3-plurais";
+    if (noun.unit === 3) return "licao-4-casos-basicos";
+    if (noun.unit === 5) return "licao-8-casos-espaciais";
+    if (noun.unit === 7) return "licao-11-dativo-possessivo";
+    return "licao-13-dual-partitivo";
+  }
+  const verb = COURSE_VERBS.find((v) => v.id === id);
+  if (verb) {
+    if (verb.unit <= 4) return "licao-5-verbos-presente";
+    if (verb.unit <= 6) return "licao-9-passado";
+    return "licao-17-perfeito-verbos-u";
+  }
+  if (COURSE_ADJECTIVES.some((a) => a.id === id)) return "licao-7-adjetivos";
+  if (COURSE_PREPOSITIONS.some((p) => p.id === id)) return "licao-12-instrumental-preposicoes";
+  if (COURSE_NUMERALS.some((n) => n.id === id)) return "licao-14-numerais-comparacao";
+  if (COURSE_INTERROGATIVES.some((i) => i.id === id)) return "licao-15-negacao-perguntas-imperativo";
+  if (COURSE_CONJUNCTIONS_RELATIVES.some((c) => c.id === id)) return "licao-19-demonstrativos-relativos-conjuncoes";
+  if (COURSE_ADVERBS.some((a) => a.id === id) || COURSE_AUXILIARIES.some((a) => a.id === id)) {
+    return "licao-20-adverbios-auxiliares";
+  }
+  if (COURSE_DERIVATIONS.some((d) => d.id === id)) return "licao-22-derivacao-frases-classicas";
+  return null;
+}
+
+/** Retorna um rótulo legível (PT-BR ou EN-GB) para um registro da memória granular. */
+export function getMemoryRecordLabel(
+  record: LexemeMemoryRecord,
+  locale: Locale = "pt-BR"
+): string {
+  if (record.kind === "rule") {
+    const entry = RULE_LABELS[record.id];
+    if (entry) return locale === "en-GB" ? entry.en : entry.pt;
+    return record.id.replace(/^rule:/, "").replace(/-/g, " ");
+  }
+
+  const greeting = COURSE_GREETINGS.find((g) => g.id === record.id);
+  if (greeting) return greeting.quenya;
+  const noun = COURSE_NOUNS.find((n) => n.id === record.id);
+  if (noun) return noun.word;
+  const verb = COURSE_VERBS.find((v) => v.id === record.id);
+  if (verb) return verb.word;
+  const adj = COURSE_ADJECTIVES.find((a) => a.id === record.id);
+  if (adj) return adj.word;
+  const prep = COURSE_PREPOSITIONS.find((p) => p.id === record.id);
+  if (prep) return prep.quenya;
+  const num = COURSE_NUMERALS.find((n) => n.id === record.id);
+  if (num) return num.cardinal;
+  const inter = COURSE_INTERROGATIVES.find((i) => i.id === record.id);
+  if (inter) return inter.quenya;
+  const aux = COURSE_AUXILIARIES.find((a) => a.id === record.id);
+  if (aux) return aux.quenya;
+  const clause = COURSE_CONJUNCTIONS_RELATIVES.find((c) => c.id === record.id);
+  if (clause) return clause.quenya;
+  const adv = COURSE_ADVERBS.find((a) => a.id === record.id);
+  if (adv) return adv.quenya;
+  const der = COURSE_DERIVATIONS.find((d) => d.id === record.id);
+  if (der) return der.derived;
+
+  return record.id.replace(/^(lex|prep|num|int|aux|cl|adv|der):/, "");
+}
+
 /**
  * Gera exercícios personalizados para a aba Revisão focando nas palavras/regras
  * mais fracas ou vencidas da memória granular do usuário.
@@ -2078,6 +2246,7 @@ export function generatePersonalizedReviewExercises(
   locale: Locale = "pt-BR"
 ): Exercise[] {
   const rng = createRng(seed);
+  const nowMs = Date.now();
   const lessonIdsByUnit: Array<{ unit: number; lessonId: string }> = [
     { unit: 1, lessonId: "licao-1-saudacoes" },
     { unit: 1, lessonId: "licao-2-substantivos-artigo" },
@@ -2103,16 +2272,41 @@ export function generatePersonalizedReviewExercises(
     { unit: 12, lessonId: "licao-22-derivacao-frases-classicas" },
   ];
 
+  const safeMaxUnit = Math.max(1, maxUnit);
   const eligible = lessonIdsByUnit
-    .filter((entry) => entry.unit <= Math.max(1, maxUnit))
+    .filter((entry) => entry.unit <= safeMaxUnit)
     .map((entry) => entry.lessonId);
+  const eligibleSet = new Set(eligible);
+
+  // Prioriza lições com regras ou lexemas vencidos na memória granular
+  const dueRecords = Object.values(memoryMap)
+    .filter((rec) => {
+      const nextMs = new Date(rec.nextReviewAt).getTime();
+      return Number.isFinite(nextMs) ? nextMs <= nowMs : true;
+    })
+    .sort((a, b) => a.mastery - b.mastery || b.wrongCount - a.wrongCount);
+
+  const prioritizedLessons: string[] = [];
+  for (const rec of dueRecords) {
+    const mapped =
+      rec.kind === "rule" ? RULE_TO_LESSON[rec.id] : getLexemeLessonId(rec.id);
+    if (mapped && eligibleSet.has(mapped) && !prioritizedLessons.includes(mapped)) {
+      prioritizedLessons.push(mapped);
+    }
+  }
+
+  const remainingLessons = shuffleWithRng(
+    eligible.filter((id) => !prioritizedLessons.includes(id)),
+    rng
+  );
+  const lessonPool = [...prioritizedLessons, ...remainingLessons];
 
   const seenPrompts = new Set<string>();
   const result: Exercise[] = [];
   let attempts = 0;
 
   while (result.length < count && attempts < count * 5) {
-    const lessonId = eligible[attempts % eligible.length];
+    const lessonId = lessonPool[attempts % lessonPool.length];
     const ex = generateDynamicForLessonId(lessonId, attempts, memoryMap, rng, locale);
     attempts++;
     if (!seenPrompts.has(ex.prompt)) {
@@ -2292,46 +2486,11 @@ export function generateWeakPointsReviewExercises(
   seed: number,
   locale: Locale = "pt-BR"
 ): Exercise[] {
-  const ruleToLesson: Record<string, string> = {
-    "rule:greetings": "licao-1-saudacoes",
-    "rule:article-i": "licao-2-substantivos-artigo",
-    "rule:plural": "licao-3-plurais",
-    "rule:case-genitive": "licao-4-casos-basicos",
-    "rule:case-allative": "licao-4-casos-basicos",
-    "rule:case-locative": "licao-8-casos-espaciais",
-    "rule:case-ablative": "licao-8-casos-espaciais",
-    "rule:case-dative": "licao-11-dativo-possessivo",
-    "rule:case-possessive": "licao-11-dativo-possessivo",
-    "rule:case-instrumental": "licao-12-instrumental-preposicoes",
-    "rule:prepositions": "licao-12-instrumental-preposicoes",
-    "rule:dual": "licao-13-dual-partitivo",
-    "rule:partitive": "licao-13-dual-partitivo",
-    "rule:numerals": "licao-14-numerais-comparacao",
-    "rule:comparative": "licao-14-numerais-comparacao",
-    "rule:negation": "licao-15-negacao-perguntas-imperativo",
-    "rule:questions": "licao-15-negacao-perguntas-imperativo",
-    "rule:imperative": "licao-15-negacao-perguntas-imperativo",
-    "rule:possessive-suffix": "licao-16-possessivos-pronomes-plurais",
-    "rule:plural-pronouns": "licao-16-possessivos-pronomes-plurais",
-    "rule:adj-agreement": "licao-7-adjetivos",
-    "rule:tense-perfect": "licao-17-perfeito-verbos-u",
-    "rule:u-stem-verbs": "licao-17-perfeito-verbos-u",
-    "rule:optative": "licao-18-optativo-condicional",
-    "rule:conditional": "licao-18-optativo-condicional",
-    "rule:demonstratives": "licao-19-demonstrativos-relativos-conjuncoes",
-    "rule:relatives": "licao-19-demonstrativos-relativos-conjuncoes",
-    "rule:adverbs": "licao-20-adverbios-auxiliares",
-    "rule:auxiliaries": "licao-20-adverbios-auxiliares",
-    "rule:participles": "licao-21-participios-gerundios",
-    "rule:gerund": "licao-21-participios-gerundios",
-    "rule:derivation": "licao-22-derivacao-frases-classicas",
-  };
-
   const weakLessons = Object.values(memoryMap)
-    .filter((rec) => rec.kind === "rule" && ruleToLesson[rec.id])
-    .filter((rec) => (LESSON_UNIT_MAP[ruleToLesson[rec.id]] ?? 1) <= maxUnit)
+    .filter((rec) => rec.kind === "rule" && RULE_TO_LESSON[rec.id])
+    .filter((rec) => (LESSON_UNIT_MAP[RULE_TO_LESSON[rec.id]] ?? 1) <= maxUnit)
     .sort((a, b) => a.mastery - b.mastery || b.wrongCount - a.wrongCount)
-    .map((rec) => ruleToLesson[rec.id]);
+    .map((rec) => RULE_TO_LESSON[rec.id]);
 
   const uniqueWeak = Array.from(new Set(weakLessons));
   if (uniqueWeak.length === 0) {

@@ -17,6 +17,8 @@ export interface MemorySummary {
   mastered: number;
   weak: number;
   dueForReview: number;
+  dueLexemes: number;
+  dueRules: number;
 }
 
 export const LEXEME_MEMORY_KEY = "neoquenya:lexeme-memory:v1";
@@ -162,6 +164,47 @@ export function getWeakLexemes(
     .slice(0, limit);
 }
 
+/** Retorna os registros vencidos para revisão ordenados pela menor probabilidade de lembrança. */
+export function getDueMemoryRecords(
+  map?: Record<string, LexemeMemoryRecord>,
+  nowMs = Date.now()
+): LexemeMemoryRecord[] {
+  const source = map ?? getLexemeMemoryMap();
+  return Object.values(source)
+    .filter((r) => {
+      const nextMs = new Date(r.nextReviewAt).getTime();
+      return Number.isFinite(nextMs) ? nextMs <= nowMs : true;
+    })
+    .sort((a, b) => {
+      const probDiff =
+        computeRecallProbability(a, nowMs) - computeRecallProbability(b, nowMs);
+      if (Math.abs(probDiff) > 0.01) return probDiff;
+      return (
+        new Date(a.nextReviewAt).getTime() - new Date(b.nextReviewAt).getTime()
+      );
+    });
+}
+
+/** Retorna o timestamp ISO da próxima revisão futura agendada na memória granular. */
+export function getNextScheduledReviewAt(
+  map?: Record<string, LexemeMemoryRecord>,
+  nowMs = Date.now()
+): string | null {
+  const source = map ?? getLexemeMemoryMap();
+  let earliestMs = Infinity;
+  let earliestIso: string | null = null;
+
+  for (const r of Object.values(source)) {
+    const nextMs = new Date(r.nextReviewAt).getTime();
+    if (Number.isFinite(nextMs) && nextMs > nowMs && nextMs < earliestMs) {
+      earliestMs = nextMs;
+      earliestIso = r.nextReviewAt;
+    }
+  }
+
+  return earliestIso;
+}
+
 /** Resumo consolidado da memória granular do usuário. */
 export function getMemorySummary(
   map?: Record<string, LexemeMemoryRecord>,
@@ -171,15 +214,16 @@ export function getMemorySummary(
   const records = Object.values(source);
   const mastered = records.filter((r) => r.mastery >= 4).length;
   const weak = records.filter((r) => r.mastery < 2 || r.wrongCount > r.rightCount).length;
-  const dueForReview = records.filter((r) => {
-    const nextMs = new Date(r.nextReviewAt).getTime();
-    return Number.isFinite(nextMs) ? nextMs <= nowMs : true;
-  }).length;
+  const dueRecords = getDueMemoryRecords(source, nowMs);
+  const dueLexemes = dueRecords.filter((r) => r.kind === "lexeme").length;
+  const dueRules = dueRecords.filter((r) => r.kind === "rule").length;
 
   return {
     totalTracked: records.length,
     mastered,
     weak,
-    dueForReview,
+    dueForReview: dueLexemes + dueRules,
+    dueLexemes,
+    dueRules,
   };
 }
