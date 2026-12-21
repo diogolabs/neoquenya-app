@@ -353,7 +353,7 @@ function buildNounArticleExercise(
         ? `Translate into Quenya: «${localPhrase}»`
         : `Traduza para Quenya: «${localPhrase}»`,
       acceptedAnswers: [quenyaPhrase],
-      placeholder: isEn ? "e.g. i parma" : "Ex.: i parma",
+      placeholder: isEn ? "Type in Quenya..." : "Digite em Quenya...",
       explanation: isEn
         ? `The definite article «i» is invariable: ${quenyaPhrase} = ${localPhrase}.`
         : `O artigo definido «i» é invariável: ${quenyaPhrase} = ${localPhrase}.`,
@@ -439,7 +439,7 @@ function buildPluralExercise(
         ? `Type in Quenya: «${localPl}»`
         : `Digite em Quenya: «${localPl}»`,
       acceptedAnswers: [`i ${plural}`, plural],
-      placeholder: isEn ? `e.g. i ${plural}` : `Ex.: i ${plural}`,
+      placeholder: isEn ? "Type in Quenya..." : "Digite em Quenya...",
       explanation: isEn
         ? `The plural of «${noun.word}» is «${plural}» (${localPl}).`
         : `Plural de «${noun.word}» é «${plural}» (${localPl}).`,
@@ -540,7 +540,7 @@ function buildNominalCaseExercise(
           ? `Translate into Quenya: «${localPhrase}»`
           : `Traduza para Quenya: «${localPhrase}»`,
         acceptedAnswers: [quenyaPhrase],
-        placeholder: isEn ? "e.g. i arano parma" : "Ex.: i arano parma",
+        placeholder: isEn ? "Type in Quenya..." : "Digite em Quenya...",
         explanation: isEn
           ? `The genitive in -o marks possession: «${ownerGen}» (${ownerOf}).`
           : `O genitivo em -o indica posse: «${ownerGen}» (${ownerOf}).`,
@@ -608,7 +608,7 @@ function buildNominalCaseExercise(
         ? `Translate into Quenya: «${localPhrase}»`
         : `Traduza para Quenya: «${localPhrase}»`,
       acceptedAnswers: [`i ${inflected}`, inflected],
-      placeholder: isEn ? `e.g. i ${inflected}` : `Ex.: i ${inflected}`,
+      placeholder: isEn ? "Type in Quenya..." : "Digite em Quenya...",
       explanation: isEn
         ? `«${place.word}» inflected is «${inflected}» (${localPhrase}).`
         : `«${place.word}» flexionado fica «${inflected}» (${localPhrase}).`,
@@ -824,7 +824,7 @@ function buildAdjectiveExercise(
         ? `Translate into Quenya: «${localPhrase}»`
         : `Traduza para Quenya: «${localPhrase}»`,
       acceptedAnswers: [quenyaPhrase],
-      placeholder: isEn ? `e.g. ${quenyaPhrase}` : `Ex.: ${quenyaPhrase}`,
+      placeholder: isEn ? "Type in Quenya..." : "Digite em Quenya...",
       explanation: isEn
         ? `In Quenya, the adjective precedes the noun and agrees in number: «${quenyaPhrase}» (${localPhrase}).`
         : `Em Quenya o adjetivo vem antes do substantivo e concorda em número: «${quenyaPhrase}» (${localPhrase}).`,

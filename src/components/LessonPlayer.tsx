@@ -94,6 +94,18 @@ function shuffleArray<T>(items: T[]): T[] {
   return arr;
 }
 
+function getSafePlaceholder(
+  placeholder: string | undefined,
+  fallback: string
+): string {
+  const trimmed = placeholder?.trim();
+  if (!trimmed) return fallback;
+  if (/^(ex\.?:|e\.g\.)/i.test(trimmed)) {
+    return fallback;
+  }
+  return trimmed;
+}
+
 export default function LessonPlayer({
   lesson,
   mode = "lesson",
@@ -775,7 +787,10 @@ export default function LessonPlayer({
                   else if (checked) handleContinue();
                 }
               }}
-              placeholder={exercise.placeholder ?? lp.typingPlaceholder}
+              placeholder={getSafePlaceholder(
+                exercise.placeholder,
+                lp.typingPlaceholder
+              )}
               className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-base text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
             />
             <p className="text-xs text-slate-500">
@@ -905,7 +920,10 @@ export default function LessonPlayer({
                     else if (checked) handleContinue();
                   }
                 }}
-                placeholder={exercise.placeholder ?? lp.listeningPlaceholder}
+                placeholder={getSafePlaceholder(
+                  exercise.placeholder,
+                  lp.listeningPlaceholder
+                )}
                 className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-base text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
               />
             )}
