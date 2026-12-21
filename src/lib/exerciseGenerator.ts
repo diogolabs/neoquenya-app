@@ -860,7 +860,7 @@ function buildAdjectiveExercise(
     correctIndex,
     explanation: isEn
       ? `Since «${quenyaNoun}» is ${isPlural ? "plural" : "singular"}, the adjective becomes «${quenyaAdj}» (${adj.en}).`
-      : `Como «${quenyaNoun}» está no ${isPlural ? "plural" : "singular"}, o adjetivo fica «${quenyaAdj}» (${ptAdjPl(adj, noun)}).`,
+      : `Como «${quenyaNoun}» está no ${isPlural ? "plural" : "singular"}, o adjetivo fica «${quenyaAdj}» (${isPlural ? ptAdjPl(adj, noun) : noun.ptGender === "f" ? adj.ptF : adj.ptM}).`,
     lookupWords: [adj.word, noun.word],
     lexemeIds: [adj.id, noun.id],
     grammarRules: ["rule:adj-agreement"],
