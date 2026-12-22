@@ -25,12 +25,37 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://neoquenya.diogolabs.dev.br"),
   title: "Neo-Quenya — Dicionário e Curso Interativo",
   description:
-    "Aprenda Neo-Quenya no estilo Duolingo com dicionário e busca de palavras integrados baseados no Eldamo.",
+    "Venha aprender a língua dos elfos! Curso interativo no estilo Duolingo e dicionário de Neo-Quenya baseado no Eldamo.",
   manifest: "/manifest.json",
   icons: {
     icon: "/icon.svg",
+  },
+  openGraph: {
+    title: "Neo-Quenya — Dicionário e Curso Interativo",
+    description:
+      "Venha aprender a língua dos elfos! Curso interativo no estilo Duolingo e dicionário de Neo-Quenya baseado no Eldamo.",
+    url: "https://neoquenya.diogolabs.dev.br",
+    siteName: "Neo-Quenya",
+    locale: "pt_BR",
+    type: "website",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Neo-Quenya — Venha aprender a língua dos elfos!",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Neo-Quenya — Dicionário e Curso Interativo",
+    description:
+      "Venha aprender a língua dos elfos! Curso interativo no estilo Duolingo e dicionário de Neo-Quenya baseado no Eldamo.",
+    images: ["/og-image.png"],
   },
 };
 
