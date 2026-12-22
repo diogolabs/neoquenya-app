@@ -1,5 +1,5 @@
-import DictionaryView from "@/components/DictionaryView";
+import LandingView from "@/components/LandingView";
 
 export default function HomePage() {
-  return <DictionaryView />;
+  return <LandingView />;
 }

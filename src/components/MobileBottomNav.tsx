@@ -22,7 +22,7 @@ export default function MobileBottomNav() {
   }
 
   const items = [
-    { href: "/", label: strings.nav.dictionary, icon: BookOpen },
+    { href: "/dicionario", label: strings.nav.dictionary, icon: BookOpen },
     { href: "/gramatica", label: strings.nav.grammar, icon: ScrollText },
     { href: "/curso", label: strings.nav.course, icon: GraduationCap },
     { href: "/revisao", label: strings.nav.review, icon: Brain },
@@ -38,8 +38,8 @@ export default function MobileBottomNav() {
         {items.map((item) => {
           const Icon = item.icon;
           const active =
-            item.href === "/"
-              ? pathname === "/"
+            item.href === "/dicionario"
+              ? pathname === "/dicionario"
               : pathname.startsWith(item.href);
 
           return (

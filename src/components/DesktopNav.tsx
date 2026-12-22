@@ -22,7 +22,9 @@ export default function DesktopNav() {
 
   const linkClass = (href: string) => {
     const active =
-      href === "/" ? pathname === "/" : pathname.startsWith(href);
+      href === "/dicionario"
+        ? pathname === "/dicionario"
+        : pathname.startsWith(href);
     return `flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
       active
         ? "bg-amber-400/20 text-amber-200 border border-amber-300/30"
@@ -32,7 +34,7 @@ export default function DesktopNav() {
 
   return (
     <nav className="hidden md:flex items-center gap-2 text-sm font-medium">
-      <Link href="/" className={linkClass("/")}>
+      <Link href="/dicionario" className={linkClass("/dicionario")}>
         <BookOpen className="h-4 w-4" />
         <span>{strings.nav.dictionary}</span>
       </Link>

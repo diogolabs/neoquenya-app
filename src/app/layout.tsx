@@ -4,6 +4,7 @@ import Link from "next/link";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { AuthProvider } from "@/components/AuthProvider";
 import AuthButton from "@/components/AuthButton";
+import BrandLogo from "@/components/BrandLogo";
 import DesktopNav from "@/components/DesktopNav";
 import AudioStatusToast from "@/components/AudioStatusToast";
 import { LanguageProvider } from "@/components/LanguageProvider";
@@ -83,9 +84,7 @@ export default function RootLayout({
                 href="/"
                 className="flex items-center gap-2.5 font-bold text-lg text-amber-100"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-300/40 bg-amber-400/15 text-amber-300 shadow-sm">
-                  ✦
-                </span>
+                <BrandLogo className="h-9 w-9 shrink-0 shadow-sm" />
                 <span className="font-elvish tracking-wide">
                   Neo-Quenya{" "}
                   <span className="font-sans text-[11px] font-semibold uppercase tracking-wider text-amber-200 bg-amber-400/15 px-2 py-0.5 rounded-full border border-amber-300/30">

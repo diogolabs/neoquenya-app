@@ -59,7 +59,7 @@ export default function AuthGate({
             </button>
           )}
           <Link
-            href="/"
+            href="/dicionario"
             className="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-800/20 bg-[#f6f2e9] px-5 py-3 text-sm font-semibold text-[#10261e] hover:bg-amber-50 transition"
           >
             <BookOpen className="h-4 w-4" />

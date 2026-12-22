@@ -11,7 +11,7 @@ export default function CreditosPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <Link
-        href="/"
+        href="/dicionario"
         className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-800 hover:underline"
       >
         <ArrowLeft className="h-4 w-4" />
