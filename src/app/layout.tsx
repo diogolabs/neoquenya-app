@@ -43,9 +43,10 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/og-image.png",
+        url: "/og-image.jpg",
         width: 1200,
         height: 630,
+        type: "image/jpeg",
         alt: "Neo-Quenya — Venha aprender a língua dos elfos!",
       },
     ],
@@ -55,7 +56,7 @@ export const metadata: Metadata = {
     title: "Neo-Quenya — Dicionário e Curso Interativo",
     description:
       "Venha aprender a língua dos elfos! Curso interativo no estilo Duolingo e dicionário de Neo-Quenya baseado no Eldamo.",
-    images: ["/og-image.png"],
+    images: ["/og-image.jpg"],
   },
 };
 
