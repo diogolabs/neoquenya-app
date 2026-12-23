@@ -1075,9 +1075,16 @@ function buildPrepositionExercise(
   }
 
   const prep = pickAdaptiveItem(COURSE_PREPOSITIONS, memoryMap, rng);
-  const nounPool = COURSE_NOUNS.filter(
-    (n) => n.unit <= maxUnit && n.tags.includes("place")
-  );
+  const nounPool =
+    prep.id === "prep:as"
+      ? COURSE_NOUNS.filter(
+          (n) =>
+            n.unit <= maxUnit &&
+            (n.tags.includes("person") || n.tags.includes("animal"))
+        )
+      : COURSE_NOUNS.filter(
+          (n) => n.unit <= maxUnit && n.tags.includes("place")
+        );
   const noun = pickAdaptiveItem(
     nounPool.length > 0 ? nounPool : COURSE_NOUNS,
     memoryMap,
