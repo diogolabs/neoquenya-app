@@ -961,6 +961,13 @@ function buildComplementaryCaseExercise(
   const mastery = getAverageMastery([noun.id, ruleId], memoryMap);
   const distractors = getCaseDistractors(noun.word, targetCase, noun.stem);
 
+  const dativeFunctionNote =
+    targetCase === "dative"
+      ? isEn
+        ? " (recipient / dative)"
+        : " (destinatário / dativo)"
+      : "";
+
   if (idx % 3 === 1) {
     return {
       id: `dyn-ccase-type-${idx}-${targetCase}-${noun.id}`,
@@ -971,8 +978,8 @@ function buildComplementaryCaseExercise(
             ? `Inflect «${noun.word}» in the ${caseLabel} case («${localLabel}»):`
             : `Flexione «${noun.word}» no caso ${caseLabel} («${localLabel}»):`
           : isEn
-          ? `Translate into Quenya: «${localLabel}»`
-          : `Traduza para Quenya: «${localLabel}»`,
+          ? `Translate into Quenya${dativeFunctionNote}: «${localLabel}»`
+          : `Traduza para Quenya${dativeFunctionNote}: «${localLabel}»`,
       acceptedAnswers: [form, `i ${form}`],
       placeholder: isEn ? "Type in Quenya..." : "Digite em Quenya...",
       explanation: isEn
@@ -1024,8 +1031,8 @@ function buildComplementaryCaseExercise(
           ? `Complete with the ${caseLabel} case («${localLabel}»):`
           : `Complete com o caso ${caseLabel} («${localLabel}»):`
         : isEn
-        ? `Complete the phrase for «${localLabel}»:`
-        : `Complete a frase para «${localLabel}»:`,
+        ? `Complete the phrase for «${localLabel}»${dativeFunctionNote}:`
+        : `Complete a frase para «${localLabel}»${dativeFunctionNote}:`,
     sentenceBefore: "i",
     sentenceAfter: "",
     options,
