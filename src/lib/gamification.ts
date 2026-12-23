@@ -396,47 +396,86 @@ export interface LevelInfo {
   minXp: number;
   nextLevelXp: number | null;
   progressPct: number;
+  nextTitle: string | null;
+  nextTitleLevel: number | null;
 }
 
-const LEVELS: { level: number; title: string; titleEn: string; minXp: number }[] = [
-  { level: 1, title: "Aprendiz de Valfenda", titleEn: "Apprentice of Rivendell", minXp: 0 },
-  { level: 2, title: "Viajante das Estrelas", titleEn: "Star Traveller", minXp: 50 },
-  { level: 3, title: "Escriba Noldorin", titleEn: "Noldorin Scribe", minXp: 120 },
-  { level: 4, title: "Guardião do Léxico", titleEn: "Keeper of the Lexicon", minXp: 220 },
-  { level: 5, title: "Sábio de Tirion", titleEn: "Sage of Tirion", minXp: 350 },
-  { level: 6, title: "Mestre de Valinor", titleEn: "Master of Valinor", minXp: 520 },
-  { level: 7, title: "Erudito de Eldamar", titleEn: "Scholar of Eldamar", minXp: 720 },
-  { level: 8, title: "Guardião de Valinor", titleEn: "Guardian of Valinor", minXp: 950 },
-  { level: 9, title: "Mestre de Tirion", titleEn: "Master of Tirion", minXp: 1200 },
-  { level: 10, title: "Lenda de Valinor", titleEn: "Legend of Valinor", minXp: 1500 },
+export const MAX_LEVEL = 100;
+
+export const ELVISH_TITLE_TIERS: ReadonlyArray<{
+  minLevel: number;
+  maxLevel: number;
+  title: string;
+  titleEn: string;
+}> = [
+  { minLevel: 1, maxLevel: 5, title: "Aprendiz de Valfenda", titleEn: "Apprentice of Rivendell" },
+  { minLevel: 6, maxLevel: 10, title: "Viajante das Estrelas", titleEn: "Star Traveller" },
+  { minLevel: 11, maxLevel: 15, title: "Escriba Noldorin", titleEn: "Noldorin Scribe" },
+  { minLevel: 16, maxLevel: 20, title: "Cantor de Alqualondë", titleEn: "Singer of Alqualondë" },
+  { minLevel: 21, maxLevel: 25, title: "Guardião do Léxico", titleEn: "Keeper of the Lexicon" },
+  { minLevel: 26, maxLevel: 30, title: "Caminhante de Eldamar", titleEn: "Walker of Eldamar" },
+  { minLevel: 31, maxLevel: 35, title: "Estudioso de Avallónë", titleEn: "Scholar of Avallónë" },
+  { minLevel: 36, maxLevel: 40, title: "Mensageiro de Manwë", titleEn: "Herald of Manwë" },
+  { minLevel: 41, maxLevel: 45, title: "Guardião de Lothlórien", titleEn: "Guardian of Lothlórien" },
+  { minLevel: 46, maxLevel: 50, title: "Sábio de Tirion", titleEn: "Sage of Tirion" },
+  { minLevel: 51, maxLevel: 55, title: "Lambengolmo Aprendiz", titleEn: "Apprentice Lambengolmo" },
+  { minLevel: 56, maxLevel: 60, title: "Voz de Elbereth", titleEn: "Voice of Elbereth" },
+  { minLevel: 61, maxLevel: 65, title: "Forjador de Palavras", titleEn: "Word-Smith of Eregion" },
+  { minLevel: 66, maxLevel: 70, title: "Erudito de Tol Eressëa", titleEn: "Scholar of Tol Eressëa" },
+  { minLevel: 71, maxLevel: 75, title: "Arauto das Duas Árvores", titleEn: "Herald of the Two Trees" },
+  { minLevel: 76, maxLevel: 80, title: "Mestre de Taniquetil", titleEn: "Master of Taniquetil" },
+  { minLevel: 81, maxLevel: 85, title: "Estrela de Eärendil", titleEn: "Star of Eärendil" },
+  { minLevel: 86, maxLevel: 90, title: "Mestre Lambengolmo", titleEn: "Master Lambengolmo" },
+  { minLevel: 91, maxLevel: 95, title: "Lenda de Valinor", titleEn: "Legend of Valinor" },
+  { minLevel: 96, maxLevel: 100, title: "Aratar de Arda", titleEn: "Aratar of Arda" },
 ];
+
+export function getMinXpForLevel(level: number): number {
+  if (level <= 1) return 0;
+  const clamped = Math.min(MAX_LEVEL, Math.floor(level));
+  return Math.round(45 * (clamped - 1) * (1 + (clamped - 1) * 0.08));
+}
 
 export function getLevelInfo(
   totalXp: number,
   locale: Locale = "pt-BR"
 ): LevelInfo {
-  let idx = 0;
-  for (let i = LEVELS.length - 1; i >= 0; i--) {
-    if (totalXp >= LEVELS[i].minXp) {
-      idx = i;
+  let level = 1;
+  for (let lv = MAX_LEVEL; lv >= 1; lv--) {
+    if (totalXp >= getMinXpForLevel(lv)) {
+      level = lv;
       break;
     }
   }
-  const current = LEVELS[idx];
-  const next = LEVELS[idx + 1] ?? null;
+
+  const tierIdx = Math.min(
+    ELVISH_TITLE_TIERS.length - 1,
+    Math.floor((level - 1) / 5)
+  );
+  const currentTier = ELVISH_TITLE_TIERS[tierIdx];
+  const nextTier = ELVISH_TITLE_TIERS[tierIdx + 1] ?? null;
+
+  const minXp = getMinXpForLevel(level);
+  const nextLevelXp = level < MAX_LEVEL ? getMinXpForLevel(level + 1) : null;
 
   let progressPct = 100;
-  if (next) {
-    const span = next.minXp - current.minXp;
-    const gained = totalXp - current.minXp;
+  if (nextLevelXp !== null) {
+    const span = Math.max(1, nextLevelXp - minXp);
+    const gained = totalXp - minXp;
     progressPct = Math.min(100, Math.max(0, Math.round((gained / span) * 100)));
   }
 
   return {
-    level: current.level,
-    title: locale === "en-GB" ? current.titleEn : current.title,
-    minXp: current.minXp,
-    nextLevelXp: next ? next.minXp : null,
+    level,
+    title: locale === "en-GB" ? currentTier.titleEn : currentTier.title,
+    minXp,
+    nextLevelXp,
     progressPct,
+    nextTitle: nextTier
+      ? locale === "en-GB"
+        ? nextTier.titleEn
+        : nextTier.title
+      : null,
+    nextTitleLevel: nextTier ? nextTier.minLevel : null,
   };
 }

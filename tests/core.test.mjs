@@ -328,7 +328,7 @@ test("catálogo EN-UK cobre todos os blocos, unidades, lições, tópicos, pacot
   assert.ok(gamSrc.includes('Ouro: "Gold"'));
   assert.ok(gamSrc.includes("export function getLeagueLabel"));
   const titleEnCount = (gamSrc.match(/titleEn:\s*"[^"]+"/g) ?? []).length;
-  assert.equal(titleEnCount, 10, "todos os 10 níveis devem ter titleEn");
+  assert.equal(titleEnCount, 20, "todos os 20 títulos élficos devem ter titleEn");
 });
 
 test("tradução EN-UK Etapa 2 cobre 100% da gramática, notas das unidades, exercícios curados e vocabulário", () => {
@@ -624,4 +624,27 @@ test("enunciados dinâmicos não expõem sufixos entre parênteses", () => {
     false,
     "listening não deve revelar o caso no enunciado"
   );
+});
+
+test("gamification suporta níveis 1..100 com 20 Títulos Élficos a cada 5 níveis", () => {
+  const gamSrc = fs.readFileSync(
+    path.join(ROOT, "src", "lib", "gamification.ts"),
+    "utf8"
+  );
+  assert.ok(gamSrc.includes("export const MAX_LEVEL = 100;"));
+  const tierCount = (gamSrc.match(/minLevel:\s*\d+,\s*maxLevel:\s*\d+/g) ?? []).length;
+  assert.equal(tierCount, 20, "deve haver 20 Títulos Élficos (a cada 5 níveis até 100)");
+  assert.ok(gamSrc.includes("Aratar de Arda"));
+  assert.ok(gamSrc.includes("Aratar of Arda"));
+});
+
+test("expandedVocab.json expande o vocabulário do curso com >400 novas palavras", () => {
+  const expPath = path.join(ROOT, "src", "data", "expandedVocab.json");
+  assert.equal(fs.existsSync(expPath), true, "expandedVocab.json deve existir");
+  const exp = JSON.parse(fs.readFileSync(expPath, "utf8"));
+  const total =
+    (exp.nouns?.length ?? 0) +
+    (exp.adjectives?.length ?? 0) +
+    (exp.adverbs?.length ?? 0);
+  assert.ok(total >= 400, `esperado >= 400 palavras expandidas, obteve ${total}`);
 });

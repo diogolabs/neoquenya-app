@@ -1,4 +1,5 @@
 import type { MorphVerbSpec } from "@/lib/morphology";
+import expandedVocab from "./expandedVocab.json" with { type: "json" };
 
 export type SemanticTag =
   | "food"
@@ -232,6 +233,7 @@ export const COURSE_NOUNS: CourseNoun[] = [
   { id: "lex:arda", word: "arda", unit: 10, ptSg: "região / reino", ptPl: "regiões / reinos", enSg: "region / realm", enPl: "regions / realms", ptGender: "m", tags: ["place"] },
   { id: "lex:alcar", word: "alcar", unit: 11, ptSg: "glória / esplendor", ptPl: "glórias", enSg: "glory / splendour", enPl: "glories", ptGender: "f", tags: ["abstract"] },
   { id: "lex:hina", word: "hína", unit: 12, ptSg: "criança", ptPl: "crianças", enSg: "child", enPl: "children", ptGender: "f", tags: ["person", "family"] },
+  ...(expandedVocab.nouns as CourseNoun[]),
 ];
 
 export const COURSE_PREPOSITIONS: CoursePreposition[] = [
@@ -288,6 +290,7 @@ export const COURSE_ADVERBS: CourseAdverb[] = [
   { id: "adv:si", quenya: "sí", pt: "agora", en: "now", note: "Advérbio de tempo presente.", noteEn: "Adverb of present time." },
   { id: "adv:oiale", quenya: "oialë", pt: "para sempre", en: "forever", note: "Advérbio temporal poético (como em Namárië).", noteEn: "Poetic temporal adverb (as in Namárië)." },
   { id: "adv:andave", quenya: "andavë", pt: "por muito tempo / longamente", en: "long / at great length", note: "Derivado de 'anda' (longo) + sufixo adverbial -vë.", noteEn: "Derived from 'anda' (long) + adverbial suffix -vë." },
+  ...(expandedVocab.adverbs as CourseAdverb[]),
 ];
 
 export const COURSE_DERIVATIONS: CourseDerivation[] = [
@@ -310,6 +313,7 @@ export const COURSE_ADJECTIVES: CourseAdjective[] = [
   { id: "lex:ninya", word: "ninya", unit: 5, ptM: "pequeno", ptF: "pequena", ptMPl: "pequenos", ptFPl: "pequenas", en: "small", compatibleTags: ["object", "animal", "place", "food"] },
   { id: "lex:linya", word: "vinya", unit: 5, ptM: "novo", ptF: "nova", ptMPl: "novos", ptFPl: "novas", en: "new", compatibleTags: ["object", "place"] },
   { id: "lex:luine", word: "luin", unit: 5, ptM: "azul", ptF: "azul", ptMPl: "azuis", ptFPl: "azuis", en: "blue", compatibleTags: ["nature", "object"] },
+  ...(expandedVocab.adjectives as CourseAdjective[]),
 ];
 
 export const COURSE_VERBS: CourseVerb[] = [
