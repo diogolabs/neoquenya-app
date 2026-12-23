@@ -93,6 +93,13 @@ const ptBR = {
     copyrightBodyMid: ". Este projeto tem caráter estritamente",
     copyrightBodyHighlight: "educacional, de estudo e sem fins lucrativos",
     copyrightBodyAfter: ", sem afiliação com o Tolkien Estate.",
+    projectLicenceTitle: "Licença do Projeto (Código e Áudios)",
+    projectLicenceIntro:
+      "O código-fonte da aplicação e o acervo de áudios gerados para o Neo-Quenya são disponibilizados sob a licença",
+    codeRepoLabel: "Repositório do código:",
+    audioRepoLabel: "Repositório de áudios:",
+    logoException:
+      "Exceção: a logo oficial do Neo-Quenya (emblema da estrela de 4 pontas com estrelas menores) não está coberta pela licença Creative Commons e tem todos os direitos reservados.",
   },
   course: {
     authTitle: "Curso de Neo-Quenya",
@@ -390,6 +397,13 @@ const enGB: typeof ptBR = {
     copyrightBodyMid: ". This project is strictly",
     copyrightBodyHighlight: "educational, non-commercial, and non-profit",
     copyrightBodyAfter: ", with no affiliation with the Tolkien Estate.",
+    projectLicenceTitle: "Project Licence (Code & Audio)",
+    projectLicenceIntro:
+      "The application source code and the Neo-Quenya audio archive are made available under the",
+    codeRepoLabel: "Code repository:",
+    audioRepoLabel: "Audio repository:",
+    logoException:
+      "Exception: the official Neo-Quenya logo (four-pointed star emblem with smaller stars) is not covered by the Creative Commons licence and has all rights reserved.",
   },
   course: {
     authTitle: "Neo-Quenya Course",

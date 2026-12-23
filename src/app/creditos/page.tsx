@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Scale } from "lucide-react";
+import { ArrowLeft, BookOpen, Code2, Scale } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 
 export default function CreditosPage() {
@@ -59,6 +59,55 @@ export default function CreditosPage() {
               <strong>Creative Commons Attribution 4.0 (CC BY 4.0)</strong>.
             </li>
           </ul>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+        <div className="flex items-center gap-2.5 text-emerald-900">
+          <Code2 className="h-5 w-5" />
+          <h2 className="text-lg font-bold">{c.projectLicenceTitle}</h2>
+        </div>
+
+        <div className="space-y-3 text-sm leading-relaxed text-slate-700">
+          <p>
+            {c.projectLicenceIntro}{" "}
+            <a
+              href="https://creativecommons.org/licenses/by/4.0/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-emerald-700 underline"
+            >
+              Creative Commons Attribution 4.0 (CC BY 4.0)
+            </a>
+            .
+          </p>
+          <ul className="list-disc pl-5 space-y-1">
+            <li>
+              {c.codeRepoLabel}{" "}
+              <a
+                href="https://github.com/diogolabs/neoquenya-app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-emerald-700 underline"
+              >
+                github.com/diogolabs/neoquenya-app
+              </a>
+            </li>
+            <li>
+              {c.audioRepoLabel}{" "}
+              <a
+                href="https://github.com/diogolabs/neoquenya-audio"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-emerald-700 underline"
+              >
+                github.com/diogolabs/neoquenya-audio
+              </a>
+            </li>
+          </ul>
+          <p className="rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-xs sm:text-sm text-amber-950 font-medium">
+            {c.logoException}
+          </p>
         </div>
       </section>
 
