@@ -726,7 +726,7 @@ export const LESSON_EXERCISES_EN: Record<string, ExerciseTranslation> = {
     explanation: "Húrin's cry in The Silmarillion: «Aurë entuluva!».",
   },
   "l22-ex4": {
-    prompt: "Complete with «lovable / fair» (mel- + -ima):",
+    prompt: "Complete with «lovable / fair»:",
     explanation: "The suffix -ima denotes a quality: mel- (to love) → melima (lovable).",
   },
   "l22-ex5": {

@@ -2079,7 +2079,7 @@ export const LESSONS: Lesson[] = [
       {
         id: "l22-ex4",
         type: "fill-blank",
-        prompt: "Complete com «amável / adorável» (mel- + -ima):",
+        prompt: "Complete com «amável / adorável»:",
         sentenceBefore: "i",
         sentenceAfter: "hína",
         options: ["melima", "melindo", "úmelima", "melina"],

@@ -898,7 +898,18 @@ function buildComplementaryCaseExercise(
     : targetCase === "possessive"
     ? ptPosseSg(noun)
     : ptComSg(noun);
-  const caseName = isEn
+  const caseLabel = isEn
+    ? targetCase === "dative"
+      ? "dative"
+      : targetCase === "possessive"
+      ? "possessive"
+      : "instrumental"
+    : targetCase === "dative"
+    ? "dativo"
+    : targetCase === "possessive"
+    ? "possessivo"
+    : "instrumental";
+  const caseWithSuffix = isEn
     ? targetCase === "dative"
       ? "dative (-n/-en)"
       : targetCase === "possessive"
@@ -910,20 +921,26 @@ function buildComplementaryCaseExercise(
     ? "possessivo (-va/-wa)"
     : "instrumental (-nen/-enen)";
   const ruleId = `rule:case-${targetCase}`;
+  const mastery = getAverageMastery([noun.id, ruleId], memoryMap);
   const distractors = getCaseDistractors(noun.word, targetCase, noun.stem);
 
   if (idx % 3 === 1) {
     return {
       id: `dyn-ccase-type-${idx}-${targetCase}-${noun.id}`,
       type: "typing",
-      prompt: isEn
-        ? `Inflect «${noun.word}» in the ${caseName} case («${localLabel}»):`
-        : `Flexione «${noun.word}» no caso ${caseName} («${localLabel}»):`,
+      prompt:
+        mastery < 1.5
+          ? isEn
+            ? `Inflect «${noun.word}» in the ${caseLabel} case («${localLabel}»):`
+            : `Flexione «${noun.word}» no caso ${caseLabel} («${localLabel}»):`
+          : isEn
+          ? `Translate into Quenya: «${localLabel}»`
+          : `Traduza para Quenya: «${localLabel}»`,
       acceptedAnswers: [form, `i ${form}`],
       placeholder: isEn ? "Type in Quenya..." : "Digite em Quenya...",
       explanation: isEn
-        ? `In the ${caseName} case, «${noun.word}» becomes «${form}» (${localLabel}).`
-        : `No ${caseName}, «${noun.word}» torna-se «${form}» (${localLabel}).`,
+        ? `In the ${caseWithSuffix} case, «${noun.word}» becomes «${form}» (${localLabel}).`
+        : `No ${caseWithSuffix}, «${noun.word}» torna-se «${form}» (${localLabel}).`,
       lookupWords: [noun.word],
       lexemeIds: [noun.id],
       grammarRules: [ruleId],
@@ -945,14 +962,14 @@ function buildComplementaryCaseExercise(
       type: "listening",
       mode: "choice",
       prompt: isEn
-        ? `Listen to the ${caseName} form and choose its meaning:`
-        : `Ouça a forma no caso ${caseName} e escolha o significado:`,
+        ? "Listen to the Quenya form and choose its meaning:"
+        : "Ouça a forma em Quenya e escolha o significado:",
       audioText: form,
       options,
       correctIndex,
       explanation: isEn
-        ? `«${form}» is the ${caseName} of «${noun.word}» (${localLabel}).`
-        : `«${form}» é o ${caseName} de «${noun.word}» (${localLabel}).`,
+        ? `«${form}» is the ${caseWithSuffix} of «${noun.word}» (${localLabel}).`
+        : `«${form}» é o ${caseWithSuffix} de «${noun.word}» (${localLabel}).`,
       lookupWords: [noun.word],
       lexemeIds: [noun.id],
       grammarRules: [ruleId],
@@ -964,16 +981,21 @@ function buildComplementaryCaseExercise(
   return {
     id: `dyn-ccase-fb-${idx}-${targetCase}-${noun.id}`,
     type: "fill-blank",
-    prompt: isEn
-      ? `Complete with the ${caseName} case («${localLabel}»):`
-      : `Complete com o caso ${caseName} («${localLabel}»):`,
+    prompt:
+      mastery < 1.5
+        ? isEn
+          ? `Complete with the ${caseLabel} case («${localLabel}»):`
+          : `Complete com o caso ${caseLabel} («${localLabel}»):`
+        : isEn
+        ? `Complete the phrase for «${localLabel}»:`
+        : `Complete a frase para «${localLabel}»:`,
     sentenceBefore: "i",
     sentenceAfter: "",
     options,
     correctIndex,
     explanation: isEn
-      ? `«${noun.word}» in the ${caseName} is «${form}».`
-      : `«${noun.word}» no ${caseName} é «${form}».`,
+      ? `«${noun.word}» in the ${caseWithSuffix} is «${form}».`
+      : `«${noun.word}» no ${caseWithSuffix} é «${form}».`,
     lookupWords: [noun.word],
     lexemeIds: [noun.id],
     grammarRules: [ruleId],
@@ -1410,14 +1432,14 @@ function buildPerfectAndUVerbExercise(
         : tense === "past"
         ? "past"
         : tense === "future"
-        ? "future (-úva)"
+        ? "future"
         : "perfect"
       : tense === "present"
       ? "presente contínuo"
       : tense === "past"
       ? "passado"
       : tense === "future"
-      ? "futuro (-úva)"
+      ? "futuro"
       : "perfeito";
     const { options, correctIndex } = buildChoiceOptions(form, distractors, rng);
     return {
@@ -1724,12 +1746,15 @@ function buildAdverbAuxiliaryExercise(
   const vAor = conjugateVerb(verb, "aorist", "3sg");
   const answerTokens = [aux1sg, vAor];
   const bareEn = verb.enInf.replace(/^to /, "");
+  const auxMastery = getAverageMastery([aux.id, "rule:auxiliaries"], memoryMap);
+  const auxHintEn = auxMastery < 1.5 ? ` (using ${aux.quenya})` : "";
+  const auxHintPt = auxMastery < 1.5 ? ` (usando ${aux.quenya})` : "";
   return {
     id: `dyn-aux-wb-${idx}-${aux.id}-${verb.id}`,
     type: "word-bank",
     prompt: isEn
-      ? `Build in Quenya: «I can ${bareEn}» (using ${aux.quenya})`
-      : `Monte em Quenya: «eu consigo/posso ${verb.ptInf}» (usando ${aux.quenya})`,
+      ? `Build in Quenya: «I can ${bareEn}»${auxHintEn}`
+      : `Monte em Quenya: «eu consigo/posso ${verb.ptInf}»${auxHintPt}`,
     bank: shuffleWithRng([...answerTokens, "lá", "sí"], rng),
     answerTokens,
     explanation: isEn

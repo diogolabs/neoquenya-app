@@ -603,3 +603,25 @@ test("ptPrepWithNoun e ptPosseSg contraem preposições com artigos em portuguê
   const sql = fs.readFileSync(migPath, "utf8");
   assert.ok(sql.includes("CREATE TABLE IF NOT EXISTS exercise_reports"));
 });
+
+test("enunciados dinâmicos não expõem sufixos entre parênteses", () => {
+  const genSrc = fs.readFileSync(
+    path.join(ROOT, "src", "lib", "exerciseGenerator.ts"),
+    "utf8"
+  );
+  // caseLabel e tenseLabel não devem conter sufixos entre parênteses
+  const caseLabelMatch = genSrc.match(/const caseLabel =[\s\S]*?;\n/);
+  assert.ok(caseLabelMatch, "caseLabel deve existir");
+  assert.equal(
+    /\(-[a-z/]+\)/i.test(caseLabelMatch[0]),
+    false,
+    "caseLabel não deve conter sufixo entre parênteses"
+  );
+
+  // Listening de casos complementares não deve mencionar o nome do caso no enunciado
+  assert.equal(
+    genSrc.includes("Ouça a forma no caso"),
+    false,
+    "listening não deve revelar o caso no enunciado"
+  );
+});

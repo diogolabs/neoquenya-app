@@ -35,7 +35,7 @@ export const REVIEW_EXERCISES_EN: Record<string, ExerciseTranslation> = {
     explanation: "«Máta» is the present continuous of «mat-» (to eat).",
   },
   "rb1-ex8": {
-    prompt: "Listen and type in Quenya («the night»):",
+    prompt: "Listen and type in Quenya:",
     placeholder: "Type in Quenya...",
     explanation: "«I lómë» means «the night».",
   },
@@ -74,11 +74,11 @@ export const REVIEW_EXERCISES_EN: Record<string, ExerciseTranslation> = {
     explanation: "Past «cénë» + suffix «-n» (I) = «cénen».",
   },
   "rb2-ex7": {
-    prompt: "How do you say «great trees» in Quenya (alta + aldar)?",
+    prompt: "How do you say «great trees» in Quenya?",
     explanation: "«Alta» (great/tall) changes to «altë» in the plural.",
   },
   "rb2-ex8": {
-    prompt: "Listen and type in Quenya («I will sing»):",
+    prompt: "Listen and type in Quenya:",
     placeholder: "Type in Quenya...",
     explanation: "«Linda-» in the future («linduva») + «-n» (I) = «linduvan».",
   },
@@ -149,7 +149,7 @@ export const REVIEW_EXERCISES_EN: Record<string, ExerciseTranslation> = {
     explanation: "Verbs in -u lengthen the -u in the future: turu- → turúva.",
   },
   "rb4-ex6": {
-    prompt: "Translate into Quenya: «visible» (derived from cen- + -ima)",
+    prompt: "Translate into Quenya: «visible»",
     placeholder: "e.g. cenima",
     explanation: "The suffix «-ima» forms adjectives meaning '-able/-ible': cénima.",
   },
@@ -200,7 +200,7 @@ export const REVIEW_EXERCISES_EN: Record<string, ExerciseTranslation> = {
     explanation: "«Ninquë» (white) + «elen» (star) = «ninquë elen».",
   },
   "vn2-ex3": {
-    prompt: "Listen and type in Quenya («golden»):",
+    prompt: "Listen and type in Quenya:",
     placeholder: "Type in Quenya...",
     explanation: "«Laurëa» derives from «laurë» (golden light).",
   },
@@ -246,7 +246,7 @@ export const REVIEW_EXERCISES_EN: Record<string, ExerciseTranslation> = {
     explanation: "«Sívo» (genitive of sívë) + «lindë» (song) = «the song of peace».",
   },
   "vn4-ex4": {
-    prompt: "Listen and type in Quenya («song / melody»):",
+    prompt: "Listen and type in Quenya:",
     placeholder: "Type in Quenya...",
     explanation: "«Lindë» means «song» or «melody».",
   },
@@ -287,7 +287,7 @@ export const REVIEW_EXERCISES_EN: Record<string, ExerciseTranslation> = {
     explanation: "«Heru» (lord) + «-nya» (my) = «herunya».",
   },
   "vn6-ex4": {
-    prompt: "Listen and type in Quenya («daughter»):",
+    prompt: "Listen and type in Quenya:",
     placeholder: "Type in Quenya...",
     explanation: "«Seldë» means «daughter» in the Eldamo lexicon.",
   },

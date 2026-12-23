@@ -81,7 +81,7 @@ export const BLOCK_1_REVIEW_EXERCISES: Exercise[] = [
   {
     id: "rb1-ex8",
     type: "listening",
-    prompt: "Ouça e digite em Quenya («a noite»):",
+    prompt: "Ouça e digite em Quenya:",
     audioText: "i lómë",
     mode: "typing",
     acceptedAnswers: ["i lómë", "i lome"],
@@ -173,7 +173,7 @@ export const VOCABULARY_PACKS: VocabularyPack[] = [
       {
         id: "vn2-ex3",
         type: "listening",
-        prompt: "Ouça e digite em Quenya («dourado»):",
+        prompt: "Ouça e digite em Quenya:",
         audioText: "laurëa",
         mode: "typing",
         acceptedAnswers: ["laurëa", "laurea"],
@@ -277,7 +277,7 @@ export const VOCABULARY_PACKS: VocabularyPack[] = [
       {
         id: "vn4-ex4",
         type: "listening",
-        prompt: "Ouça e digite em Quenya («canção / melodia»):",
+        prompt: "Ouça e digite em Quenya:",
         audioText: "lindë",
         mode: "typing",
         acceptedAnswers: ["lindë", "linde"],
@@ -373,7 +373,7 @@ export const VOCABULARY_PACKS: VocabularyPack[] = [
       {
         id: "vn6-ex4",
         type: "listening",
-        prompt: "Ouça e digite em Quenya («filha»):",
+        prompt: "Ouça e digite em Quenya:",
         audioText: "seldë",
         mode: "typing",
         acceptedAnswers: ["seldë", "selde"],
@@ -653,7 +653,7 @@ export const BLOCK_2_REVIEW_EXERCISES: Exercise[] = [
   {
     id: "rb2-ex7",
     type: "multiple-choice",
-    prompt: "Como se diz «grandes árvores» em Quenya (alta + aldar)?",
+    prompt: "Como se diz «grandes árvores» em Quenya?",
     options: ["altë aldar", "alta aldar", "altar aldar", "alti aldar"],
     correctIndex: 0,
     explanation: "«Alta» (grande/alto) muda para «altë» no plural.",
@@ -661,7 +661,7 @@ export const BLOCK_2_REVIEW_EXERCISES: Exercise[] = [
   {
     id: "rb2-ex8",
     type: "listening",
-    prompt: "Ouça e digite em Quenya («eu cantarei»):",
+    prompt: "Ouça e digite em Quenya:",
     audioText: "linduvan",
     mode: "typing",
     acceptedAnswers: ["linduvan"],
@@ -803,7 +803,7 @@ export const BLOCK_4_REVIEW_EXERCISES: Exercise[] = [
   {
     id: "rb4-ex6",
     type: "typing",
-    prompt: "Traduza para o Quenya: «visível» (derivado de cen- + -ima)",
+    prompt: "Traduza para o Quenya: «visível»",
     acceptedAnswers: ["cénima", "cenima"],
     placeholder: "Ex.: cenima",
     explanation: "O sufixo «-ima» forma adjetivos com sentido '-ável/-ível': cénima.",
