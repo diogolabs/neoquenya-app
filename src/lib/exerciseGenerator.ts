@@ -514,15 +514,52 @@ function buildNominalCaseExercise(
   const peopleOrObjects = COURSE_NOUNS.filter((n) => n.unit <= maxUnit);
 
   if (targetCase === "genitive") {
-    const owner = pickAdaptiveItem(
-      peopleOrObjects.filter((n) => n.tags.includes("person") || n.unit <= 3),
-      memoryMap,
-      rng
-    );
-    const possessed = pickRandom(
-      peopleOrObjects.filter((n) => n.id !== owner.id && !n.tags.includes("person")),
-      rng
-    );
+    const NATURAL_GENITIVE_PAIRS: Array<{ ownerId: string; possessedId: string }> = [
+      { ownerId: "lex:lome", possessedId: "lex:elen" },
+      { ownerId: "lex:alda", possessedId: "lex:lasse" },
+      { ownerId: "lex:alda", possessedId: "lex:yave" },
+      { ownerId: "lex:eare", possessedId: "lex:cirya" },
+      { ownerId: "lex:taure", possessedId: "lex:malle" },
+    ];
+    const availableCurated = NATURAL_GENITIVE_PAIRS.filter((pair) => {
+      const o = peopleOrObjects.find((n) => n.id === pair.ownerId);
+      const p = peopleOrObjects.find((n) => n.id === pair.possessedId);
+      return Boolean(o && p);
+    });
+
+    let owner: CourseNoun;
+    let possessed: CourseNoun;
+    if (availableCurated.length > 0 && idx % 4 === 0) {
+      const picked = pickRandom(availableCurated, rng);
+      owner = peopleOrObjects.find((n) => n.id === picked.ownerId)!;
+      possessed = peopleOrObjects.find((n) => n.id === picked.possessedId)!;
+    } else {
+      const personOwners = peopleOrObjects.filter((n) =>
+        n.tags.includes("person")
+      );
+      owner = pickAdaptiveItem(
+        personOwners.length > 0 ? personOwners : peopleOrObjects,
+        memoryMap,
+        rng
+      );
+      const possessable = peopleOrObjects.filter(
+        (n) =>
+          n.id !== owner.id &&
+          !n.tags.includes("person") &&
+          !n.tags.includes("time") &&
+          n.id !== "lex:eare" &&
+          n.id !== "lex:malle" &&
+          n.tags.some((t) =>
+            ["object", "place", "food", "drink", "animal"].includes(t)
+          )
+      );
+      possessed = pickRandom(
+        possessable.length > 0
+          ? possessable
+          : peopleOrObjects.filter((n) => n.id !== owner.id),
+        rng
+      );
+    }
     const ownerGen = inflectGenitive(owner.word, owner.stem);
     const quenyaPhrase = `i ${ownerGen} ${possessed.word}`;
     const localPhrase = isEn
@@ -1198,7 +1235,14 @@ function buildNumeralComparisonExercise(
 
   const adj = pickAdaptiveItem(COURSE_ADJECTIVES, memoryMap, rng);
   const nounPool = COURSE_NOUNS.filter((n) => n.unit <= maxUnit);
-  const noun = pickAdaptiveItem(nounPool, memoryMap, rng);
+  const compatiblePool = nounPool.filter((n) =>
+    n.tags.some((t) => adj.compatibleTags.includes(t))
+  );
+  const noun = pickAdaptiveItem(
+    compatiblePool.length > 0 ? compatiblePool : nounPool,
+    memoryMap,
+    rng
+  );
   const answerTokens = [adj.word, "lá", "i", noun.word];
   return {
     id: `dyn-comp-wb-${idx}-${adj.id}-${noun.id}`,
