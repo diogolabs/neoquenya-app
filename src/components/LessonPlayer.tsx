@@ -200,12 +200,16 @@ export default function LessonPlayer({
   const [reportState, setReportState] = useState<
     "idle" | "sending" | "done" | "fallback"
   >("idle");
+  const [exerciseReportState, setExerciseReportState] = useState<
+    "idle" | "sending" | "done" | "fallback"
+  >("idle");
 
   const exercise = activeExercises[index];
 
   useEffect(() => {
     setLastMissingAudioText(null);
     setReportState("idle");
+    setExerciseReportState("idle");
   }, [index, exercise?.id]);
 
   useEffect(() => {
@@ -988,61 +992,131 @@ export default function LessonPlayer({
           </div>
         )}
 
-        {/* Reporte discreto de áudio faltante */}
+        {/* Reportes discretos: áudio faltante e erro no exercício/frase */}
         <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-          <button
-            type="button"
-            disabled={reportState === "sending" || reportState === "done"}
-            onClick={async () => {
-              const fallbackText =
-                ("audioText" in exercise && exercise.audioText) ||
-                extractPromptQuenya(exercise.prompt) ||
-                `ex:${lesson.id}:${exercise.id}`;
-              const targetText = lastMissingAudioText || fallbackText;
-              setReportState("sending");
-              try {
-                const res = await fetch("/api/audio-report", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    text: targetText,
-                    context: `${mode}:${lesson.id}:${exercise.id}`,
-                  }),
-                });
-                const data = (await res.json().catch(() => ({}))) as {
-                  savedToDb?: boolean;
-                };
-                setReportState(data.savedToDb === false ? "fallback" : "done");
-              } catch {
-                setReportState("fallback");
-              }
-            }}
-            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-slate-500 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-70 transition"
-          >
-            <Flag className="h-3.5 w-3.5" />
-            <span>
-              {reportState === "done"
-                ? locale === "en-GB"
-                  ? "Missing audio reported ✓"
-                  : "Falta de áudio informada ✓"
-                : reportState === "sending"
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              disabled={reportState === "sending" || reportState === "done"}
+              onClick={async () => {
+                const fallbackText =
+                  ("audioText" in exercise && exercise.audioText) ||
+                  extractPromptQuenya(exercise.prompt) ||
+                  `ex:${lesson.id}:${exercise.id}`;
+                const targetText = lastMissingAudioText || fallbackText;
+                setReportState("sending");
+                try {
+                  const res = await fetch("/api/audio-report", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      text: targetText,
+                      context: `${mode}:${lesson.id}:${exercise.id}`,
+                    }),
+                  });
+                  const data = (await res.json().catch(() => ({}))) as {
+                    savedToDb?: boolean;
+                  };
+                  setReportState(data.savedToDb === false ? "fallback" : "done");
+                } catch {
+                  setReportState("fallback");
+                }
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-slate-500 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-70 transition"
+            >
+              <Flag className="h-3.5 w-3.5" />
+              <span>
+                {reportState === "done"
                   ? locale === "en-GB"
-                    ? "Sending..."
-                    : "Enviando..."
-                  : locale === "en-GB"
-                    ? "Report missing audio"
-                    : "Informar falta de áudio"}
-            </span>
-          </button>
+                    ? "Missing audio reported ✓"
+                    : "Falta de áudio informada ✓"
+                  : reportState === "sending"
+                    ? locale === "en-GB"
+                      ? "Sending..."
+                      : "Enviando..."
+                    : locale === "en-GB"
+                      ? "Report missing audio"
+                      : "Informar falta de áudio"}
+              </span>
+            </button>
 
-          {reportState === "fallback" && (
+            <button
+              type="button"
+              disabled={
+                exerciseReportState === "sending" ||
+                exerciseReportState === "done"
+              }
+              onClick={async () => {
+                let expectedAnswer = "";
+                if (
+                  exercise.type === "multiple-choice" ||
+                  exercise.type === "fill-blank"
+                ) {
+                  expectedAnswer = exercise.options[exercise.correctIndex] ?? "";
+                } else if (exercise.type === "word-bank") {
+                  expectedAnswer = exercise.answerTokens.join(" ");
+                } else if (exercise.type === "typing") {
+                  expectedAnswer = exercise.acceptedAnswers[0] ?? "";
+                } else if (exercise.type === "listening") {
+                  expectedAnswer =
+                    exercise.mode === "choice"
+                      ? exercise.options?.[exercise.correctIndex ?? 0] ?? ""
+                      : (exercise.acceptedAnswers ?? [exercise.audioText])[0] ??
+                        "";
+                } else if (exercise.type === "matching") {
+                  expectedAnswer = exercise.pairs
+                    .map((p) => `${p.quenya} = ${p.pt}`)
+                    .join(" · ");
+                }
+
+                setExerciseReportState("sending");
+                try {
+                  const res = await fetch("/api/exercise-report", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      exerciseId: exercise.id,
+                      lessonId: lesson.id,
+                      mode,
+                      prompt: exercise.prompt,
+                      expectedAnswer,
+                      locale,
+                    }),
+                  });
+                  const data = (await res.json().catch(() => ({}))) as {
+                    savedToDb?: boolean;
+                  };
+                  setExerciseReportState(
+                    data.savedToDb === false ? "fallback" : "done"
+                  );
+                } catch {
+                  setExerciseReportState("fallback");
+                }
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-slate-500 hover:bg-amber-50 hover:text-amber-800 disabled:opacity-70 transition"
+            >
+              <Flag className="h-3.5 w-3.5" />
+              <span>
+                {exerciseReportState === "done"
+                  ? lp.reportExerciseDone
+                  : exerciseReportState === "sending"
+                    ? lp.reportExerciseSending
+                    : lp.reportExerciseBtn}
+              </span>
+            </button>
+          </div>
+
+          {(reportState === "fallback" ||
+            exerciseReportState === "fallback") && (
             <a
               href={`https://github.com/diogolabs/neoquenya-app/issues/new?title=${encodeURIComponent(
-                `Áudio faltante: ${
-                  lastMissingAudioText ||
-                  ("audioText" in exercise && exercise.audioText) ||
-                  exercise.id
-                }`
+                exerciseReportState === "fallback"
+                  ? `Erro no exercício (${lesson.id}/${exercise.id}): ${exercise.prompt.slice(0, 80)}`
+                  : `Áudio faltante: ${
+                      lastMissingAudioText ||
+                      ("audioText" in exercise && exercise.audioText) ||
+                      exercise.id
+                    }`
               )}`}
               target="_blank"
               rel="noreferrer"

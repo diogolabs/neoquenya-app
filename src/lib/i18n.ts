@@ -291,6 +291,9 @@ const ptBR = {
     expectedAnswer: "Resposta esperada:",
     continue: "Continuar",
     finishLesson: "Finalizar lição",
+    reportExerciseBtn: "Reportar erro na frase",
+    reportExerciseSending: "Enviando...",
+    reportExerciseDone: "Erro reportado ✓",
   },
 };
 
@@ -585,6 +588,9 @@ const enGB: typeof ptBR = {
     expectedAnswer: "Expected answer:",
     continue: "Continue",
     finishLesson: "Finish lesson",
+    reportExerciseBtn: "Report sentence error",
+    reportExerciseSending: "Sending...",
+    reportExerciseDone: "Error reported ✓",
   },
 };
 

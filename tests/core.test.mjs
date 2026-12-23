@@ -557,3 +557,49 @@ test("updateMemoryRecord reduz pendências após acerto e RULE_TO_LESSON cobre t
     );
   }
 });
+
+test("ptPrepWithNoun e ptPosseSg contraem preposições com artigos em português", async () => {
+  const vocab = await import("../src/data/courseVocab.ts");
+  const garden = {
+    id: "lex:tarwa",
+    word: "tarwa",
+    unit: 1,
+    ptSg: "jardim",
+    ptPl: "jardins",
+    enSg: "garden",
+    enPl: "gardens",
+    ptGender: "m",
+    tags: ["place"],
+  };
+  const house = {
+    id: "lex:coa",
+    word: "coa",
+    unit: 1,
+    ptSg: "casa",
+    ptPl: "casas",
+    enSg: "house",
+    enPl: "houses",
+    ptGender: "f",
+    tags: ["place"],
+  };
+  const etPrep = vocab.COURSE_PREPOSITIONS.find((p) => p.id === "prep:et");
+  const orPrep = vocab.COURSE_PREPOSITIONS.find((p) => p.id === "prep:or");
+  const nuPrep = vocab.COURSE_PREPOSITIONS.find((p) => p.id === "prep:nu");
+
+  assert.equal(vocab.ptPrepWithNoun(etPrep, garden), "para fora do jardim");
+  assert.equal(vocab.ptPrepWithNoun(etPrep, house), "para fora da casa");
+  assert.equal(vocab.ptPrepWithNoun(orPrep, house), "acima da casa");
+  assert.equal(vocab.ptPrepWithNoun(nuPrep, garden), "sob o jardim");
+  assert.equal(vocab.ptPosseSg(garden), "pertencente ao jardim");
+  assert.equal(vocab.ptPosseSg(house), "pertencente à casa");
+
+  const migPath = path.join(
+    ROOT,
+    "db",
+    "migrations",
+    "003_create_exercise_reports.sql"
+  );
+  assert.equal(fs.existsSync(migPath), true, "migration 003 deve existir");
+  const sql = fs.readFileSync(migPath, "utf8");
+  assert.ok(sql.includes("CREATE TABLE IF NOT EXISTS exercise_reports"));
+});

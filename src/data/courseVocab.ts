@@ -859,7 +859,24 @@ export function ptComSg(noun: CourseNoun): string {
 }
 
 export function ptPosseSg(noun: CourseNoun): string {
-  return `pertencente a ${ptDefSg(noun)}`;
+  return `pertencente ${noun.ptGender === "f" ? "à" : "ao"} ${noun.ptSg}`;
+}
+
+export function ptPrepWithNoun(prep: CoursePreposition, noun: CourseNoun): string {
+  const base = prep.pt.split(/[/(]/)[0].trim();
+  if (base.endsWith(" de")) {
+    return `${base.slice(0, -3)} ${ptDeSg(noun)}`;
+  }
+  if (base.endsWith(" a")) {
+    const contr = noun.ptGender === "f" ? "à" : "ao";
+    return `${base.slice(0, -2)} ${contr} ${noun.ptSg}`;
+  }
+  return `${base} ${ptDefSg(noun)}`;
+}
+
+export function enPrepWithNoun(prep: CoursePreposition, noun: CourseNoun): string {
+  const base = prep.en.split(/[/(]/)[0].trim();
+  return `${base} ${enDefSg(noun)}`;
 }
 
 export function ptDual(noun: CourseNoun): string {

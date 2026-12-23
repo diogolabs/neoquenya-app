@@ -14,7 +14,8 @@
     "audio:generate": "node scripts/generate-audio.mjs",
     "audio:override": "node scripts/override-audio.mjs",
     "audio:export-manifest": "node scripts/export-audio-manifest.mjs",
-    "audio:reports": "node scripts/process-audio-reports.mjs"
+    "audio:reports": "node scripts/process-audio-reports.mjs",
+    "exercise:reports": "node scripts/process-exercise-reports.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1194.0",

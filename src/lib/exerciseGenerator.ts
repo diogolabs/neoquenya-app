@@ -23,6 +23,7 @@ import {
   enOfSg,
   enPartitive,
   enPossessivePerson,
+  enPrepWithNoun,
   enToSg,
   enWithSg,
   ptAdjPl,
@@ -38,6 +39,7 @@ import {
   ptPartitivo,
   ptPosseSg,
   ptPossessivoPessoa,
+  ptPrepWithNoun,
 } from "@/data/courseVocab";
 import { Exercise, Lesson } from "@/lib/curriculum";
 import type { Locale } from "@/lib/i18n";
@@ -1026,14 +1028,17 @@ function buildPrepositionExercise(
     .slice(0, 2)
     .map((p) => p.quenya);
   const prepGloss = isEn ? prep.en : prep.pt;
+  const prepPhrase = isEn
+    ? enPrepWithNoun(prep, noun)
+    : ptPrepWithNoun(prep, noun);
   const prepNote = isEn ? prep.noteEn : prep.note;
 
   return {
     id: `dyn-prep-wb-${idx}-${prep.id}-${noun.id}`,
     type: "word-bank",
     prompt: isEn
-      ? `Build in Quenya: «${prepGloss} ${enDefSg(noun)}»`
-      : `Monte em Quenya: «${prepGloss} ${ptDefSg(noun)}»`,
+      ? `Build in Quenya: «${prepPhrase}»`
+      : `Monte em Quenya: «${prepPhrase}»`,
     bank: shuffleWithRng([...answerTokens, ...distractors], rng),
     answerTokens,
     explanation: isEn
