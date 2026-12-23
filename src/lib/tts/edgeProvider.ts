@@ -11,6 +11,20 @@ import type {
 
 const execFileAsync = promisify(execFile);
 
+const FINNISH_ACRONYM_FIXES: Record<string, string> = {
+  tul: "tull",
+  stt: "stet",
+  thl: "thel",
+  hsl: "hesel",
+  alv: "alvi",
+  yle: "ylee",
+  oy: "oi",
+  ry: "ryy",
+  ky: "kyy",
+  ey: "eii",
+  ay: "aii",
+};
+
 /**
  * Converts Neo-Quenya text into Finnish-adapted orthography (v2.4 rules)
  * for clean pronunciation in Microsoft Edge neural Finnish voices (e.g. fi-FI-NooraNeural).
@@ -18,7 +32,7 @@ const execFileAsync = promisify(execFile);
 export function quenyaToFinnishForEdge(text: string): string {
   if (!text) return "";
 
-  return text
+  const adapted = text
     .normalize("NFC")
     .toLowerCase()
     .replace(/[¹²³⁴⁵⁶⁷⁸⁹⁰*·/«»()[\]\-'’"]/g, "")
@@ -60,6 +74,16 @@ export function quenyaToFinnishForEdge(text: string): string {
     .replace(/ñ/g, "n")
     .replace(/\s+/g, " ")
     .trim();
+
+  return adapted
+    .split(" ")
+    .map((token) => {
+      const m = token.match(/^([a-zäö]+)([.,!?;:]*)$/i);
+      if (!m) return token;
+      const replacement = FINNISH_ACRONYM_FIXES[m[1].toLowerCase()];
+      return replacement ? `${replacement}${m[2]}` : token;
+    })
+    .join(" ");
 }
 
 function sleep(ms: number): Promise<void> {
