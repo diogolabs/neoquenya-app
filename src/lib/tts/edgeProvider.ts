@@ -12,7 +12,7 @@ import type {
 const execFileAsync = promisify(execFile);
 
 const FINNISH_ACRONYM_FIXES: Record<string, string> = {
-  tul: "tull",
+  tul: "tule",
   stt: "stet",
   thl: "thel",
   hsl: "hesel",
