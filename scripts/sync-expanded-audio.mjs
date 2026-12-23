@@ -7,7 +7,12 @@ import {
   classifyAudioType,
   normalizeAudioSourceText,
 } from "../src/lib/audioHash.ts";
-import { pluralizeNoun } from "../src/lib/morphology.ts";
+import {
+  inflectDual,
+  inflectPartitivePlural,
+  pluralizeAdjective,
+  pluralizeNoun,
+} from "../src/lib/morphology.ts";
 import { quenyaToIpa } from "../src/lib/quenyaIpa.ts";
 import { loadEnvLocal } from "./lib/env.mjs";
 
@@ -28,11 +33,14 @@ const candidates = new Set();
 for (const noun of expanded.nouns) {
   candidates.add(noun.word);
   candidates.add(pluralizeNoun(noun.word));
+  candidates.add(inflectDual(noun.word));
+  candidates.add(inflectPartitivePlural(noun.word));
   candidates.add(`i ${noun.word}`);
 }
 
 for (const adj of expanded.adjectives) {
   candidates.add(adj.word);
+  candidates.add(pluralizeAdjective(adj.word));
 }
 
 for (const adv of expanded.adverbs) {
