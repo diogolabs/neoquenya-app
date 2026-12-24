@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Flag, VolumeX } from "lucide-react";
-import { AUDIO_UNAVAILABLE_EVENT } from "@/lib/audio";
+import { AUDIO_UNAVAILABLE_EVENT, getAudioReportContext } from "@/lib/audio";
 import { useLanguage } from "@/components/LanguageProvider";
 
 export default function AudioStatusToast() {
@@ -37,10 +37,26 @@ export default function AudioStatusToast() {
     if (!text || reported || submitting) return;
     setSubmitting(true);
     try {
+      const ctx = getAudioReportContext();
+      const pagePath =
+        ctx.pagePath ||
+        (typeof window !== "undefined" ? window.location.pathname : undefined);
+      const context =
+        ctx.lessonId && ctx.exerciseId
+          ? `toast:${ctx.mode || "app"}:${ctx.lessonId}:${ctx.exerciseId}`
+          : `toast:${pagePath || "unknown"}`;
+
       await fetch("/api/audio-report", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, context: "toast" }),
+        body: JSON.stringify({
+          text,
+          context,
+          pagePath,
+          mode: ctx.mode,
+          lessonId: ctx.lessonId,
+          exerciseId: ctx.exerciseId,
+        }),
       });
       setReported(true);
     } finally {

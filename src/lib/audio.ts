@@ -3,6 +3,23 @@ import { resolveR2AudioUrl } from "./audioManifest";
 
 export const AUDIO_UNAVAILABLE_EVENT = "quenya-audio-unavailable";
 
+export interface AudioReportContext {
+  pagePath?: string;
+  mode?: string;
+  lessonId?: string;
+  exerciseId?: string;
+}
+
+let activeReportContext: AudioReportContext = {};
+
+export function setAudioReportContext(ctx: AudioReportContext): void {
+  activeReportContext = { ...ctx };
+}
+
+export function getAudioReportContext(): AudioReportContext {
+  return activeReportContext;
+}
+
 let activeAudio: HTMLAudioElement | null = null;
 
 export function isAudioSupported(): boolean {

@@ -12,7 +12,11 @@ import {
   XCircle,
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
-import { AUDIO_UNAVAILABLE_EVENT, speakQuenya } from "@/lib/audio";
+import {
+  AUDIO_UNAVAILABLE_EVENT,
+  setAudioReportContext,
+  speakQuenya,
+} from "@/lib/audio";
 import { prefetchAudioTexts } from "@/lib/audioCache";
 import {
   CourseProgressMap,
@@ -211,6 +215,20 @@ export default function LessonPlayer({
     setReportState("idle");
     setExerciseReportState("idle");
   }, [index, exercise?.id]);
+
+  useEffect(() => {
+    if (!exercise) return;
+    setAudioReportContext({
+      pagePath:
+        typeof window !== "undefined" ? window.location.pathname : undefined,
+      mode,
+      lessonId: lesson.id,
+      exerciseId: exercise.id,
+    });
+    return () => {
+      setAudioReportContext({});
+    };
+  }, [mode, lesson.id, exercise]);
 
   useEffect(() => {
     const handler = (event: Event) => {
@@ -1002,8 +1020,16 @@ export default function LessonPlayer({
                 const fallbackText =
                   ("audioText" in exercise && exercise.audioText) ||
                   extractPromptQuenya(exercise.prompt) ||
+                  ("answerTokens" in exercise &&
+                  Array.isArray(exercise.answerTokens)
+                    ? exercise.answerTokens.join(" ")
+                    : "") ||
                   `ex:${lesson.id}:${exercise.id}`;
                 const targetText = lastMissingAudioText || fallbackText;
+                const pagePath =
+                  typeof window !== "undefined"
+                    ? window.location.pathname
+                    : undefined;
                 setReportState("sending");
                 try {
                   const res = await fetch("/api/audio-report", {
@@ -1012,6 +1038,10 @@ export default function LessonPlayer({
                     body: JSON.stringify({
                       text: targetText,
                       context: `${mode}:${lesson.id}:${exercise.id}`,
+                      pagePath,
+                      mode,
+                      lessonId: lesson.id,
+                      exerciseId: exercise.id,
                     }),
                   });
                   const data = (await res.json().catch(() => ({}))) as {

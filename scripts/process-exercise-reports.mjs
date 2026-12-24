@@ -11,8 +11,15 @@ if (!process.env.DATABASE_URL) {
 const sql = neon(process.env.DATABASE_URL);
 const resolveMode = process.argv.includes("--resolve");
 
+function formatTimestamp(ts) {
+  if (!ts) return "unknown";
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return String(ts);
+  return d.toISOString().replace("T", " ").slice(0, 19) + "Z";
+}
+
 const openReports = await sql.query(
-  `SELECT id, exercise_id, lesson_id, mode, prompt, expected_answer, locale, reported_count, updated_at
+  `SELECT id, exercise_id, lesson_id, mode, prompt, expected_answer, locale, reported_count, created_at, updated_at
    FROM exercise_reports
    WHERE status = 'open'
    ORDER BY reported_count DESC, updated_at DESC`
@@ -26,7 +33,7 @@ if (openReports.length === 0) {
 console.log(`Found ${openReports.length} open exercise report(s):`);
 for (const row of openReports) {
   console.log(
-    `  - [#${row.id}] (${row.reported_count}x) [${row.mode}:${row.lesson_id}:${row.exercise_id}] (${row.locale})\n` +
+    `  - [#${row.id}] (${row.reported_count}x) [${row.mode}:${row.lesson_id}:${row.exercise_id}] (${row.locale}) (first: ${formatTimestamp(row.created_at)}, last: ${formatTimestamp(row.updated_at)})\n` +
       `    prompt: "${row.prompt}"\n` +
       `    expected: ${row.expected_answer ? `"${row.expected_answer}"` : "(none)"}`
   );

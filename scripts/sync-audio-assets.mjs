@@ -122,6 +122,42 @@ function collectFromCourseFile(map, relPath, refPrefix) {
   for (const m of src.matchAll(/acceptedAnswers:\s*\[\s*"([^"]+)"/g)) {
     addCandidate(map, m[1], null, `${refPrefix}:acceptedAnswer`);
   }
+
+  // Collect spoken options (including wrong/distractor options) from fill-blank and Quenya multiple-choice exercises
+  const optionBlockRegex =
+    /type:\s*"(fill-blank|multiple-choice|listening)"[\s\S]*?prompt:\s*"([^"]+)"[\s\S]*?options:\s*\[([^\]]+)\]/g;
+  for (const m of src.matchAll(optionBlockRegex)) {
+    const exType = m[1];
+    const prompt = m[2].toLowerCase();
+    const rawOpts = [...m[3].matchAll(/"([^"]+)"/g)].map((t) => t[1]);
+    const isSpokenChoice =
+      exType === "fill-blank" ||
+      exType === "listening" ||
+      ((!prompt.includes("significado") &&
+        !prompt.includes("o que significa") &&
+        !prompt.includes("qual afirmação") &&
+        !prompt.includes("meaning") &&
+        !prompt.includes("what does") &&
+        !prompt.includes("which statement")) &&
+        (prompt.includes("como se diz") ||
+          prompt.includes("qual palavra significa") ||
+          prompt.includes("plural de") ||
+          prompt.includes("presente contínuo") ||
+          prompt.includes("sufixo curto") ||
+          prompt.includes("how do you say") ||
+          prompt.includes("which word means") ||
+          prompt.includes("plural of") ||
+          prompt.includes("present continuous") ||
+          prompt.includes("short suffix") ||
+          prompt.includes("which form") ||
+          prompt.includes("which phrase")));
+
+    if (!isSpokenChoice) continue;
+    for (const opt of rawOpts) {
+      if (exType === "multiple-choice" && opt.split(/\s+/).length > 4) continue;
+      addCandidate(map, opt, null, `${refPrefix}:option`);
+    }
+  }
 }
 
 function collectFromCourseVocab(map) {
