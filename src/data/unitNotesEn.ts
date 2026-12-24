@@ -88,7 +88,7 @@ export const UNIT_NOTES_EN: Record<number, GrammarNote[]> = {
       body: "Adjectives usually precede the noun and agree in number: those ending in -a change to -ë, and those ending in -ë change to -i.",
       examples: [
         "vanima elen (fair star) → vanimë eleni (fair stars)",
-        "alta alda (great tree) → altë aldar (great trees)",
+        "túra alda (great tree) → túrë aldar (great trees)",
         "carnë lassë (red leaf) → carni lassi (red leaves)",
       ],
     },
@@ -157,7 +157,7 @@ export const UNIT_NOTES_EN: Record<number, GrammarNote[]> = {
       body: "Core cardinals: min (1), atta (2), neldë (3), canta (4), lempë (5), enquë (6), otso (7), tolto (8), nertë (9), quain (10). To compare, use «lá» (more than) and to intensify, the prefix «an- / ana-».",
       examples: [
         "minya (first), attëa (second), neldëa (third)",
-        "alta lá i alda — greater than the tree",
+        "túra lá i alda — greater than the tree",
         "ancalima — most bright",
       ],
     },

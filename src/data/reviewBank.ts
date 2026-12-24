@@ -654,9 +654,9 @@ export const BLOCK_2_REVIEW_EXERCISES: Exercise[] = [
     id: "rb2-ex7",
     type: "multiple-choice",
     prompt: "Como se diz «grandes árvores» em Quenya?",
-    options: ["altë aldar", "alta aldar", "altar aldar", "alti aldar"],
+    options: ["túrë aldar", "túra aldar", "túrar aldar", "túri aldar"],
     correctIndex: 0,
-    explanation: "«Alta» (grande/alto) muda para «altë» no plural.",
+    explanation: "«Túra» (grande/alto) muda para «túrë» no plural.",
   },
   {
     id: "rb2-ex8",
@@ -707,9 +707,9 @@ export const BLOCK_3_REVIEW_EXERCISES: Exercise[] = [
   {
     id: "rb3-ex4",
     type: "word-bank",
-    prompt: "Monte em Quenya: «alta além da árvore» (maior que a árvore)",
-    bank: ["alta", "lá", "i", "alda", "nu"],
-    answerTokens: ["alta", "lá", "i", "alda"],
+    prompt: "Monte em Quenya: «grande além da árvore» (maior que a árvore)",
+    bank: ["túra", "lá", "i", "alda", "nu"],
+    answerTokens: ["túra", "lá", "i", "alda"],
     explanation: "O comparativo em Quenya usa «lá» (além de / mais que).",
   },
   {

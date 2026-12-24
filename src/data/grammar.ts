@@ -212,7 +212,7 @@ export const GRAMMAR_GROUPS: GrammarUnitGroup[] = [
         points: [
           "Verbos Primitivos (Consonantais): terminam em consoante (ex.: kar- 'fazer', mat- 'comer', tir- 'olhar').",
           "Verbos em -A (Derivados): terminam em -a (ex.: lanta- 'cair', kirya- 'navegar', tulta- 'convocar').",
-          "Verbos em -U: terminam em -u (ex.: turu- 'governar', kelu- 'fluir').",
+          "Verbos em -U: terminam em -u (ex.: turu- 'governar', hlapu- 'fluir ao vento').",
           "Concordância de número: quando o sujeito está no plural (sem sufixo pronominal no verbo), o verbo recebe -r.",
         ],
       },
@@ -280,7 +280,7 @@ export const GRAMMAR_GROUPS: GrammarUnitGroup[] = [
         points: [
           "Posição: precedem o substantivo como atributo (vanya elda, 'belo elfo'); seguem o substantivo como predicado (i elda ná vanya).",
           "Plural dos adjetivos: terminados em -a mudam para -e (vanya → vanye); terminados em -e ou consoante mudam para -i (morne → morni).",
-          "Comparativo: adjetivo + lá ('além de, mais que'), ex.: alta lá i alda ('maior que a árvore').",
+          "Comparativo: adjetivo + lá ('além de, mais que'), ex.: túra lá i alda ('maior que a árvore').",
           "Intensivo / Superlativo: prefixo an- / ana- (am- antes de b, p, m), ex.: ancalima ('brilhantíssimo'). Combinado com genitivo ou partitivo forma o superlativo relativo.",
         ],
       },
@@ -436,7 +436,7 @@ export const GRAMMAR_GROUPS: GrammarUnitGroup[] = [
         points: [
           "Cardinais: 1 min, 2 atta, 3 neldë, 4 canta, 5 lempë, 6 enquë, 7 otso, 8 tolto, 9 nertë, 10 quain.",
           "Ordinais: 1º minya, 2º attëa / tatya, 3º neldëa, 4º cantëa.",
-          "Comparativo: lá ('além de, mais que'), ex.: alta lá i alda. Intensivo: prefixo an-/ana-, ex.: ancalima.",
+          "Comparativo: lá ('além de, mais que'), ex.: túra lá i alda. Intensivo: prefixo an-/ana-, ex.: ancalima.",
         ],
       },
     ],
@@ -492,7 +492,7 @@ export const GRAMMAR_GROUPS: GrammarUnitGroup[] = [
     badge: "Unidade 10",
     title: "Perfeito, Verbos em -U e Modos",
     subtitle:
-      "Tempo perfeito (utúlië, acárië), verbos em -u (turu-, kelu-), optativo (nai) e condicionais (qui/laqui).",
+      "Tempo perfeito (utúlië, acárië), verbos em -u (turu-, hlapu-), optativo (nai) e condicionais (qui/laqui).",
     lessons: [
       {
         id: "licao-17-perfeito-verbos-u",
@@ -511,7 +511,7 @@ export const GRAMMAR_GROUPS: GrammarUnitGroup[] = [
           "O perfeito descreve ação concluída com resultado presente; verbos em -u seguem paradigma próprio.",
         points: [
           "Perfeito: prefixo com a 1ª vogal do radical + vogal alongada + -ië (-e antes de sufixo), ex.: tul- → utúlië / utúlien.",
-          "Verbos em -u (turu-, kelu-): aoristo turu, presente turua, passado turunë, futuro turúva, perfeito utúrië.",
+          "Verbos em -u (turu-, hlapu-): aoristo turu, presente turua, passado turunë, futuro turúva, perfeito utúrië.",
         ],
         examples: [
           { quenya: "acárien i parma", pt: "eu fiz / tenho feito o livro" },

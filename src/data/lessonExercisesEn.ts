@@ -281,7 +281,7 @@ export const LESSON_EXERCISES_EN: Record<string, ExerciseTranslation> = {
   "l7-ex6": {
     prompt: "Translate into Quenya: «the great book»",
     placeholder: "e.g. i ...",
-    explanation: "«I alta parma» = «the great book».",
+    explanation: "«I túra parma» = «the great book».",
   },
 
   // Lesson 8
@@ -422,7 +422,7 @@ export const LESSON_EXERCISES_EN: Record<string, ExerciseTranslation> = {
   "l12-ex5": {
     prompt: "Listen to the phrase and choose its meaning:",
     options: ["under the mountain", "above the mountain", "beside the mountain", "without the mountain"],
-    explanation: "«Or» = «above / over»; «orontë» = «mountain».",
+    explanation: "«Or» = «above / over»; «oron» = «mountain».",
   },
   "l12-ex6": {
     prompt: "Translate into Quenya: «out of the house» (et + ablative)",
@@ -561,7 +561,7 @@ export const LESSON_EXERCISES_EN: Record<string, ExerciseTranslation> = {
       "has come / arrived (tul-)",
       "made / has made (car-)",
       "ruled / has ruled (turu-)",
-      "flowed / has flowed (kelu-)",
+      "blew / streamed (hlapu-)",
     ],
     explanation: "The perfect repeats the 1st stem vowel as a prefix and lengthens the main vowel.",
   },
@@ -580,7 +580,7 @@ export const LESSON_EXERCISES_EN: Record<string, ExerciseTranslation> = {
   "l17-ex5": {
     prompt: "Listen to the -u form and choose the tense:",
     options: ["present continuous (is flowing)", "past (flowed)", "future (will flow)", "perfect"],
-    explanation: "Verbs in -u form the present continuous with -a: kelu- → kelua.",
+    explanation: "Verbs in -u form the present continuous with -a: hlapu- → hlapua.",
   },
   "l17-ex6": {
     prompt: "Translate into Quenya: «land / country»",
@@ -696,8 +696,8 @@ export const LESSON_EXERCISES_EN: Record<string, ExerciseTranslation> = {
     explanation: "Verbs in -u use -la for the active participle: turu- → turula.",
   },
   "l21-ex4": {
-    prompt: "Build in Quenya: «the written book» (teca- = to write)",
-    explanation: "«Tecaina» (passive participle) works as an adjective before the noun.",
+    prompt: "Build in Quenya: «the made book» (car- = to make)",
+    explanation: "«Carina» (passive participle) works as an adjective before the noun.",
   },
   "l21-ex5": {
     prompt: "Listen to the gerund and choose its meaning:",

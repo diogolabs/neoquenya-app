@@ -126,7 +126,7 @@ export const UNITS: Unit[] = [
         body: "Adjetivos costumam vir antes do substantivo e concordam em número: os terminados em -a mudam para -ë, e os terminados em -ë mudam para -i.",
         examples: [
           "vanima elen (bela estrela) → vanimë eleni (belas estrelas)",
-          "alta alda (grande árvore) → altë aldar (grandes árvores)",
+          "túra alda (grande árvore) → túrë aldar (grandes árvores)",
           "carnë lassë (folha vermelha) → carni lassi (folhas vermelhas)",
         ],
       },
@@ -210,7 +210,7 @@ export const UNITS: Unit[] = [
         body: "Cardinais essenciais: min (1), atta (2), neldë (3), canta (4), lempë (5), enquë (6), otso (7), tolto (8), nertë (9), quain (10). Para comparar, usa-se «lá» (mais que) e para intensificar, o prefixo «an- / ana-».",
         examples: [
           "minya (primeiro), attëa (segundo), neldëa (terceiro)",
-          "alta lá i alda — maior que a árvore",
+          "túra lá i alda — maior que a árvore",
           "ancalima — brilhantíssimo",
         ],
       },
@@ -244,7 +244,7 @@ export const UNITS: Unit[] = [
   {
     id: 10,
     title: "Unidade 10 — Perfeito, Verbos em -U e Modos",
-    subtitle: "Tempo perfeito, conjugação -u (turu-, kelu-), optativo (nai) e condicionais (qui/laqui)",
+    subtitle: "Tempo perfeito, conjugação -u (turu-, hlapu-), optativo (nai) e condicionais (qui/laqui)",
     grammarNotes: [
       {
         heading: "Tempo Perfeito e Verbos em -U",
@@ -971,7 +971,7 @@ export const LESSONS: Lesson[] = [
         prompt: "Conecte os adjetivos em Quenya ao significado:",
         pairs: [
           { quenya: "vanima", pt: "belo / formoso" },
-          { quenya: "alta", pt: "grande / alto" },
+          { quenya: "túra", pt: "grande / alto" },
           { quenya: "carnë", pt: "vermelho" },
           { quenya: "vanya", pt: "lindo / justo" },
         ],
@@ -981,7 +981,7 @@ export const LESSONS: Lesson[] = [
         id: "l7-ex2",
         type: "multiple-choice",
         prompt: "Como se diz «bela estrela» em Quenya?",
-        options: ["vanima elen", "vanimë elen", "alta elen", "carnë elen"],
+        options: ["vanima elen", "vanimë elen", "túra elen", "carnë elen"],
         correctIndex: 0,
         explanation: "No singular, «vanima» permanece com -a: «vanima elen».",
       },
@@ -999,9 +999,9 @@ export const LESSONS: Lesson[] = [
         id: "l7-ex4",
         type: "word-bank",
         prompt: "Monte a frase: «as grandes árvores»",
-        bank: ["i", "altë", "aldar", "alta", "alda"],
-        answerTokens: ["i", "altë", "aldar"],
-        explanation: "«I altë aldar» — tanto o adjetivo quanto o substantivo ficam no plural.",
+        bank: ["i", "túrë", "aldar", "túra", "alda"],
+        answerTokens: ["i", "túrë", "aldar"],
+        explanation: "«I túrë aldar» — tanto o adjetivo quanto o substantivo ficam no plural.",
       },
       {
         id: "l7-ex5",
@@ -1017,9 +1017,9 @@ export const LESSONS: Lesson[] = [
         id: "l7-ex6",
         type: "typing",
         prompt: "Traduza para o Quenya: «o grande livro»",
-        acceptedAnswers: ["i alta parma"],
+        acceptedAnswers: ["i túra parma"],
         placeholder: "Ex.: i ...",
-        explanation: "«I alta parma» = «o grande livro».",
+        explanation: "«I túra parma» = «o grande livro».",
       },
     ],
   },
@@ -1367,11 +1367,11 @@ export const LESSONS: Lesson[] = [
         id: "l12-ex5",
         type: "listening",
         prompt: "Ouça a expressão e escolha o significado:",
-        audioText: "or i orontë",
+        audioText: "or i oron",
         mode: "choice",
         options: ["sob a montanha", "acima da montanha", "ao lado da montanha", "sem a montanha"],
         correctIndex: 1,
-        explanation: "«Or» = «acima de / sobre»; «orontë» = «montanha».",
+        explanation: "«Or» = «acima de / sobre»; «oron» = «montanha».",
       },
       {
         id: "l12-ex6",
@@ -1460,7 +1460,7 @@ export const LESSONS: Lesson[] = [
     description:
       "Conte de 1 a 10, conheça os ordinais e forme comparativos e superlativos.",
     grammarTip:
-      "Use «lá» após o adjetivo para comparar («alta lá i alda» = maior que a árvore). O prefixo «an-» intensifica.",
+      "Use «lá» após o adjetivo para comparar («túra lá i alda» = maior que a árvore). O prefixo «an-» intensifica.",
     xpReward: 40,
     exercises: [
       {
@@ -1487,8 +1487,8 @@ export const LESSONS: Lesson[] = [
         id: "l14-ex3",
         type: "word-bank",
         prompt: "Monte em Quenya: «maior que a árvore»",
-        bank: ["alta", "lá", "i", "alda", "or"],
-        answerTokens: ["alta", "lá", "i", "alda"],
+        bank: ["túra", "lá", "i", "alda", "or"],
+        answerTokens: ["túra", "lá", "i", "alda"],
         explanation: "«Lá» significa «além de / mais que» em comparações.",
       },
       {
@@ -1688,7 +1688,7 @@ export const LESSONS: Lesson[] = [
     order: 17,
     title: "Perfeito e Verbos em -U",
     description:
-      "Domine o tempo perfeito (utúlië, acárië) e a conjugação dos verbos em -u (turu-, kelu-).",
+      "Domine o tempo perfeito (utúlië, acárië) e a conjugação dos verbos em -u (turu-, hlapu-).",
     grammarTip:
       "Perfeito: vogal inicial + radical alongado + -ië (-e antes de sufixo). Verbos em -u: presente -ua, passado -unë, futuro -úva.",
     xpReward: 50,
@@ -1701,7 +1701,7 @@ export const LESSONS: Lesson[] = [
           { quenya: "utúlië", pt: "tem vindo / chegou (tul-)" },
           { quenya: "acárië", pt: "fez / tem feito (car-)" },
           { quenya: "utúrië", pt: "dominou / tem dominado (turu-)" },
-          { quenya: "ekélië", pt: "fluiu / tem fluído (kelu-)" },
+          { quenya: "ahlápië", pt: "fluiu ao vento (hlapu-)" },
         ],
         explanation: "O perfeito repete a 1ª vogal do radical como prefixo e alonga a vogal principal.",
       },
@@ -1735,11 +1735,11 @@ export const LESSONS: Lesson[] = [
         id: "l17-ex5",
         type: "listening",
         prompt: "Ouça a forma em -u e escolha o tempo verbal:",
-        audioText: "kelua",
+        audioText: "hlapua",
         mode: "choice",
         options: ["presente contínuo (está fluindo)", "passado (fluiu)", "futuro (fluirá)", "perfeito"],
         correctIndex: 0,
-        explanation: "Verbos em -u formam o presente contínuo com -a: kelu- → kelua.",
+        explanation: "Verbos em -u formam o presente contínuo com -a: hlapu- → hlapua.",
       },
       {
         id: "l17-ex6",
@@ -2007,10 +2007,10 @@ export const LESSONS: Lesson[] = [
       {
         id: "l21-ex4",
         type: "word-bank",
-        prompt: "Monte em Quenya: «o livro escrito» (teca- = escrever)",
-        bank: ["i", "tecaina", "parma", "tecaila", "teca"],
-        answerTokens: ["i", "tecaina", "parma"],
-        explanation: "«Tecaina» (particípio passivo) funciona como adjetivo antes do substantivo.",
+        prompt: "Monte em Quenya: «o livro feito» (car- = fazer)",
+        bank: ["i", "carina", "parma", "carila", "carë"],
+        answerTokens: ["i", "carina", "parma"],
+        explanation: "«Carina» (particípio passivo) funciona como adjetivo antes do substantivo.",
       },
       {
         id: "l21-ex5",

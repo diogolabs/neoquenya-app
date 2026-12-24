@@ -184,7 +184,7 @@ export const GRAMMAR_GROUPS_EN: GrammarUnitGroup[] = [
         points: [
           "Primary (Consonantal) Verbs: end in a consonant (e.g. kar- 'to make', mat- 'to eat', tir- 'to watch').",
           "-A Stem (Derived) Verbs: end in -a (e.g. lanta- 'to fall', kirya- 'to sail', tulta- 'to summon').",
-          "-U Stem Verbs: end in -u (e.g. turu- 'to rule', kelu- 'to flow').",
+          "-U Stem Verbs: end in -u (e.g. turu- 'to rule', hlapu- 'to stream in the wind').",
           "Number agreement: when the subject is plural (with no pronominal suffix on the verb), the verb takes -r.",
         ],
       },
@@ -252,7 +252,7 @@ export const GRAMMAR_GROUPS_EN: GrammarUnitGroup[] = [
         points: [
           "Position: precede the noun attributively (vanya elda, 'fair elf'); follow the noun predicatively (i elda ná vanya).",
           "Plural of adjectives: ending in -a changes to -e (vanya → vanye); ending in -e or a consonant changes to -i (morne → morni).",
-          "Comparative: adjective + lá ('beyond, more than'), e.g. alta lá i alda ('greater than the tree').",
+          "Comparative: adjective + lá ('beyond, more than'), e.g. túra lá i alda ('greater than the tree').",
           "Intensive / Superlative: prefix an- / ana- (am- before b, p, m), e.g. ancalima ('most bright'). Combined with genitive or partitive it forms the relative superlative.",
         ],
       },
@@ -408,7 +408,7 @@ export const GRAMMAR_GROUPS_EN: GrammarUnitGroup[] = [
         points: [
           "Cardinals: 1 min, 2 atta, 3 neldë, 4 canta, 5 lempë, 6 enquë, 7 otso, 8 tolto, 9 nertë, 10 quain.",
           "Ordinals: 1st minya, 2nd attëa / tatya, 3rd neldëa, 4th cantëa.",
-          "Comparative: lá ('beyond, more than'), e.g. alta lá i alda. Intensive: prefix an-/ana-, e.g. ancalima.",
+          "Comparative: lá ('beyond, more than'), e.g. túra lá i alda. Intensive: prefix an-/ana-, e.g. ancalima.",
         ],
       },
     ],
@@ -464,7 +464,7 @@ export const GRAMMAR_GROUPS_EN: GrammarUnitGroup[] = [
     badge: "Unit 10",
     title: "Perfect, -U Verbs, and Moods",
     subtitle:
-      "Perfect tense (utúlië, acárië), -u verbs (turu-, kelu-), optative (nai), and conditionals (qui/laqui).",
+      "Perfect tense (utúlië, acárië), -u verbs (turu-, hlapu-), optative (nai), and conditionals (qui/laqui).",
     lessons: [
       {
         id: "licao-17-perfeito-verbos-u",
@@ -483,7 +483,7 @@ export const GRAMMAR_GROUPS_EN: GrammarUnitGroup[] = [
           "The perfect describes a completed action with present result; -u verbs follow their own paradigm.",
         points: [
           "Perfect: prefix with the stem's 1st vowel + lengthened stem vowel + -ië (-e before a suffix), e.g. tul- → utúlië / utúlien.",
-          "-U verbs (turu-, kelu-): aorist turu, present turua, past turunë, future turúva, perfect utúrië.",
+          "-U verbs (turu-, hlapu-): aorist turu, present turua, past turunë, future turúva, perfect utúrië.",
         ],
         examples: [
           { quenya: "acárien i parma", pt: "I have made the book" },

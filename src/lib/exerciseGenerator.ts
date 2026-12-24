@@ -2481,7 +2481,7 @@ export const REVIEW_TOPICS: readonly ReviewTopicConfig[] = [
   {
     id: "perfect-moods",
     title: "Perfeito e Modos",
-    description: "Tempo perfeito, verbos em -u (turu-, kelu-), optativo (nai) e condicionais (qui/laqui).",
+    description: "Tempo perfeito, verbos em -u (turu-, hlapu-), optativo (nai) e condicionais (qui/laqui).",
     minUnit: 10,
     lessonIds: [
       "licao-17-perfeito-verbos-u",
