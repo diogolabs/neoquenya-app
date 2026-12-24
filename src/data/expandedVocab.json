@@ -27,22 +27,9 @@
       ]
     },
     {
-      "id": "lex:exp-aimenal",
-      "word": "aimenal",
-      "unit": 3,
-      "ptSg": "cotovia",
-      "ptPl": "cotovias",
-      "enSg": "lark",
-      "enPl": "larks",
-      "ptGender": "f",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-ainas",
       "word": "ainas",
-      "unit": 4,
+      "unit": 3,
       "ptSg": "santificado",
       "ptPl": "santificados",
       "enSg": "hallow",
@@ -55,7 +42,7 @@
     {
       "id": "lex:exp-alba",
       "word": "alba",
-      "unit": 5,
+      "unit": 4,
       "ptSg": "flor",
       "ptPl": "flores",
       "enSg": "flower",
@@ -66,22 +53,9 @@
       ]
     },
     {
-      "id": "lex:exp-aldauya",
-      "word": "Aldauya",
-      "unit": 6,
-      "ptSg": "*Terça-feira",
-      "ptPl": "*Terça-feiras",
-      "enSg": "*Tuesday",
-      "enPl": "*Tuesdays",
-      "ptGender": "f",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-alqua",
       "word": "alqua",
-      "unit": 7,
+      "unit": 5,
       "ptSg": "cisne",
       "ptPl": "cisnes",
       "enSg": "swan",
@@ -94,7 +68,7 @@
     {
       "id": "lex:exp-ambar",
       "word": "ambar",
-      "unit": 8,
+      "unit": 6,
       "ptSg": "destino",
       "ptPl": "destinos",
       "enSg": "fate",
@@ -107,7 +81,7 @@
     {
       "id": "lex:exp-ambo",
       "word": "ambo",
-      "unit": 9,
+      "unit": 7,
       "ptSg": "colina",
       "ptPl": "colinas",
       "enSg": "hill",
@@ -120,7 +94,7 @@
     {
       "id": "lex:exp-ampa",
       "word": "ampa",
-      "unit": 10,
+      "unit": 8,
       "ptSg": "gancho",
       "ptPl": "ganchos",
       "enSg": "hook",
@@ -133,7 +107,7 @@
     {
       "id": "lex:exp-amya",
       "word": "amya",
-      "unit": 11,
+      "unit": 9,
       "ptSg": "mamãe",
       "ptPl": "mamães",
       "enSg": "mummy",
@@ -146,7 +120,7 @@
     {
       "id": "lex:exp-anarya",
       "word": "Anarya",
-      "unit": 12,
+      "unit": 10,
       "ptSg": "Domingo",
       "ptPl": "Domingos",
       "enSg": "Sunday",
@@ -159,7 +133,7 @@
     {
       "id": "lex:exp-anca",
       "word": "anca",
-      "unit": 1,
+      "unit": 11,
       "ptSg": "mandíbulas",
       "ptPl": "mandíbulases",
       "enSg": "jaws",
@@ -172,7 +146,7 @@
     {
       "id": "lex:exp-ando",
       "word": "ando",
-      "unit": 2,
+      "unit": 12,
       "ptSg": "portão",
       "ptPl": "portões",
       "enSg": "gate",
@@ -183,22 +157,9 @@
       ]
     },
     {
-      "id": "lex:exp-anel",
-      "word": "anel",
-      "unit": 3,
-      "ptSg": "filha",
-      "ptPl": "filhas",
-      "enSg": "daughter",
-      "enPl": "daughters",
-      "ptGender": "f",
-      "tags": [
-        "person"
-      ]
-    },
-    {
       "id": "lex:exp-anga",
       "word": "anga",
-      "unit": 4,
+      "unit": 1,
       "ptSg": "ferro",
       "ptPl": "ferros",
       "enSg": "iron",
@@ -211,7 +172,7 @@
     {
       "id": "lex:exp-angal",
       "word": "angal",
-      "unit": 5,
+      "unit": 2,
       "ptSg": "espelho",
       "ptPl": "espelhos",
       "enSg": "mirror",
@@ -224,7 +185,7 @@
     {
       "id": "lex:exp-anna",
       "word": "anna",
-      "unit": 6,
+      "unit": 3,
       "ptSg": "presente",
       "ptPl": "presentes",
       "enSg": "gift",
@@ -235,22 +196,9 @@
       ]
     },
     {
-      "id": "lex:exp-anon",
-      "word": "anon",
-      "unit": 7,
-      "ptSg": "filho",
-      "ptPl": "filhos",
-      "enSg": "son",
-      "enPl": "sons",
-      "ptGender": "m",
-      "tags": [
-        "person"
-      ]
-    },
-    {
       "id": "lex:exp-anta",
       "word": "anta",
-      "unit": 8,
+      "unit": 4,
       "ptSg": "mandíbula",
       "ptPl": "mandíbulas",
       "enSg": "jaw",
@@ -263,7 +211,7 @@
     {
       "id": "lex:exp-anto",
       "word": "anto",
-      "unit": 9,
+      "unit": 5,
       "ptSg": "boca",
       "ptPl": "bocas",
       "enSg": "mouth",
@@ -276,7 +224,7 @@
     {
       "id": "lex:exp-apacen",
       "word": "apacen",
-      "unit": 10,
+      "unit": 6,
       "ptSg": "previsão",
       "ptPl": "previsões",
       "enSg": "foresight",
@@ -289,7 +237,7 @@
     {
       "id": "lex:exp-arandur",
       "word": "arandur",
-      "unit": 11,
+      "unit": 7,
       "ptSg": "ministro",
       "ptPl": "ministros",
       "enSg": "minister",
@@ -302,7 +250,7 @@
     {
       "id": "lex:exp-aranel",
       "word": "aranel",
-      "unit": 12,
+      "unit": 8,
       "ptSg": "princesa",
       "ptPl": "princesas",
       "enSg": "princess",
@@ -315,7 +263,7 @@
     {
       "id": "lex:exp-arauco",
       "word": "arauco",
-      "unit": 1,
+      "unit": 9,
       "ptSg": "demônio",
       "ptPl": "demônios",
       "enSg": "demon",
@@ -326,22 +274,9 @@
       ]
     },
     {
-      "id": "lex:exp-arcanwa",
-      "word": "arcanwa",
-      "unit": 2,
-      "ptSg": "*trono",
-      "ptPl": "*tronos",
-      "enSg": "*throne",
-      "enPl": "*thrones",
-      "ptGender": "m",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-arcas",
       "word": "arcas",
-      "unit": 3,
+      "unit": 10,
       "ptSg": "coroa",
       "ptPl": "coroas",
       "enSg": "crown",
@@ -352,22 +287,9 @@
       ]
     },
     {
-      "id": "lex:exp-armaro",
-      "word": "armaro",
-      "unit": 4,
-      "ptSg": "*vizinho",
-      "ptPl": "*vizinhos",
-      "enSg": "*neighbor",
-      "enPl": "*neighbors",
-      "ptGender": "m",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-arpo",
       "word": "arpo",
-      "unit": 5,
+      "unit": 11,
       "ptSg": "sequestrador",
       "ptPl": "sequestradores",
       "enSg": "seizer",
@@ -380,7 +302,7 @@
     {
       "id": "lex:exp-arquen",
       "word": "arquen",
-      "unit": 6,
+      "unit": 12,
       "ptSg": "nobre",
       "ptPl": "nobres",
       "enSg": "noble",
@@ -393,7 +315,7 @@
     {
       "id": "lex:exp-artarindo",
       "word": "artarindo",
-      "unit": 7,
+      "unit": 1,
       "ptSg": "espectador",
       "ptPl": "espectadores",
       "enSg": "bystander",
@@ -406,7 +328,7 @@
     {
       "id": "lex:exp-arato",
       "word": "aráto",
-      "unit": 8,
+      "unit": 2,
       "ptSg": "campeão",
       "ptPl": "campeões",
       "enSg": "champion",
@@ -419,7 +341,7 @@
     {
       "id": "lex:exp-asarta",
       "word": "asarta",
-      "unit": 9,
+      "unit": 3,
       "ptSg": "sanguessuga",
       "ptPl": "sanguessugas",
       "enSg": "leech",
@@ -432,7 +354,7 @@
     {
       "id": "lex:exp-asta",
       "word": "asta",
-      "unit": 10,
+      "unit": 4,
       "ptSg": "mês",
       "ptPl": "mêses",
       "enSg": "month",
@@ -445,7 +367,7 @@
     {
       "id": "lex:exp-astar",
       "word": "astar",
-      "unit": 11,
+      "unit": 5,
       "ptSg": "fé",
       "ptPl": "fés",
       "enSg": "faith",
@@ -458,7 +380,7 @@
     {
       "id": "lex:exp-atamir",
       "word": "atamir",
-      "unit": 12,
+      "unit": 6,
       "ptSg": "herança",
       "ptPl": "heranças",
       "enSg": "heirloom",
@@ -471,7 +393,7 @@
     {
       "id": "lex:exp-atan",
       "word": "Atan",
-      "unit": 1,
+      "unit": 7,
       "ptSg": "Homem",
       "ptPl": "Homens",
       "enSg": "Man",
@@ -482,22 +404,9 @@
       ]
     },
     {
-      "id": "lex:exp-atartil",
-      "word": "atartil",
-      "unit": 2,
-      "ptSg": "polegar",
-      "ptPl": "polegares",
-      "enSg": "thumb",
-      "enPl": "thumbs",
-      "ptGender": "m",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-atto",
       "word": "atto",
-      "unit": 3,
+      "unit": 8,
       "ptSg": "papai",
       "ptPl": "papais",
       "enSg": "daddy",
@@ -508,22 +417,9 @@
       ]
     },
     {
-      "id": "lex:exp-atyo",
-      "word": "atyo",
-      "unit": 4,
-      "ptSg": "*papai",
-      "ptPl": "*papais",
-      "enSg": "*daddy",
-      "enPl": "*daddies",
-      "ptGender": "m",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-aura",
       "word": "aura",
-      "unit": 5,
+      "unit": 9,
       "ptSg": "posse",
       "ptPl": "posses",
       "enSg": "possession",
@@ -536,7 +432,7 @@
     {
       "id": "lex:exp-avanir",
       "word": "avanir",
-      "unit": 6,
+      "unit": 10,
       "ptSg": "relutante",
       "ptPl": "relutantes",
       "enSg": "unwill",
@@ -549,7 +445,7 @@
     {
       "id": "lex:exp-axan",
       "word": "axan",
-      "unit": 7,
+      "unit": 11,
       "ptSg": "lei",
       "ptPl": "leis",
       "enSg": "law",
@@ -562,7 +458,7 @@
     {
       "id": "lex:exp-cala",
       "word": "cala",
-      "unit": 8,
+      "unit": 12,
       "ptSg": "luz",
       "ptPl": "luzes",
       "enSg": "light",
@@ -575,7 +471,7 @@
     {
       "id": "lex:exp-calar",
       "word": "calar",
-      "unit": 9,
+      "unit": 1,
       "ptSg": "lâmpada",
       "ptPl": "lâmpadas",
       "enSg": "lamp",
@@ -588,7 +484,7 @@
     {
       "id": "lex:exp-calca",
       "word": "calca",
-      "unit": 10,
+      "unit": 2,
       "ptSg": "vidro",
       "ptPl": "vidros",
       "enSg": "glass",
@@ -601,7 +497,7 @@
     {
       "id": "lex:exp-cantaro",
       "word": "cantaro",
-      "unit": 11,
+      "unit": 3,
       "ptSg": "modelador",
       "ptPl": "modeladores",
       "enSg": "shaper",
@@ -614,7 +510,7 @@
     {
       "id": "lex:exp-carca",
       "word": "carca",
-      "unit": 12,
+      "unit": 4,
       "ptSg": "presa",
       "ptPl": "presas",
       "enSg": "fang",
@@ -627,7 +523,7 @@
     {
       "id": "lex:exp-carda",
       "word": "carda",
-      "unit": 1,
+      "unit": 5,
       "ptSg": "escritura",
       "ptPl": "escrituras",
       "enSg": "deed",
@@ -640,7 +536,7 @@
     {
       "id": "lex:exp-carrea",
       "word": "carrëa",
-      "unit": 2,
+      "unit": 6,
       "ptSg": "estresse",
       "ptPl": "estresses",
       "enSg": "tressure",
@@ -651,22 +547,9 @@
       ]
     },
     {
-      "id": "lex:exp-carva",
-      "word": "carva",
-      "unit": 3,
-      "ptSg": "*útero",
-      "ptPl": "*úteros",
-      "enSg": "*womb",
-      "enPl": "*wombs",
-      "ptGender": "m",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-cas",
       "word": "cas",
-      "unit": 4,
+      "unit": 7,
       "ptSg": "cabeça",
       "ptPl": "cabeças",
       "enSg": "head",
@@ -679,7 +562,7 @@
     {
       "id": "lex:exp-casar",
       "word": "Casar",
-      "unit": 5,
+      "unit": 8,
       "ptSg": "anão",
       "ptPl": "anões",
       "enSg": "Dwarf",
@@ -692,7 +575,7 @@
     {
       "id": "lex:exp-cauma",
       "word": "cauma",
-      "unit": 6,
+      "unit": 9,
       "ptSg": "proteção",
       "ptPl": "proteções",
       "enSg": "protection",
@@ -705,7 +588,7 @@
     {
       "id": "lex:exp-celva",
       "word": "celva",
-      "unit": 7,
+      "unit": 10,
       "ptSg": "animal",
       "ptPl": "animais",
       "enSg": "animal",
@@ -718,7 +601,7 @@
     {
       "id": "lex:exp-centa",
       "word": "centa",
-      "unit": 8,
+      "unit": 11,
       "ptSg": "inquérito",
       "ptPl": "inquéritos",
       "enSg": "enquiry",
@@ -729,22 +612,9 @@
       ]
     },
     {
-      "id": "lex:exp-cenwa",
-      "word": "cenwa",
-      "unit": 9,
-      "ptSg": "?leitura",
-      "ptPl": "?leituras",
-      "enSg": "?reading",
-      "enPl": "?readings",
-      "ptGender": "f",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-certa",
       "word": "certa",
-      "unit": 10,
+      "unit": 12,
       "ptSg": "runa",
       "ptPl": "runas",
       "enSg": "rune",
@@ -757,7 +627,7 @@
     {
       "id": "lex:exp-cimba",
       "word": "cimba",
-      "unit": 11,
+      "unit": 1,
       "ptSg": "borda",
       "ptPl": "bordas",
       "enSg": "edge",
@@ -770,7 +640,7 @@
     {
       "id": "lex:exp-circa",
       "word": "circa",
-      "unit": 12,
+      "unit": 2,
       "ptSg": "foice",
       "ptPl": "foices",
       "enSg": "sickle",
@@ -783,7 +653,7 @@
     {
       "id": "lex:exp-ciryamo",
       "word": "ciryamo",
-      "unit": 1,
+      "unit": 3,
       "ptSg": "marinheiro",
       "ptPl": "marinheiros",
       "enSg": "mariner",
@@ -794,22 +664,9 @@
       ]
     },
     {
-      "id": "lex:exp-ciuca",
-      "word": "ciuca",
-      "unit": 2,
-      "ptSg": "*coxa",
-      "ptPl": "*coxas",
-      "enSg": "*thigh",
-      "enPl": "*thighs",
-      "ptGender": "f",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-colindo",
       "word": "colindo",
-      "unit": 3,
+      "unit": 4,
       "ptSg": "portador",
       "ptPl": "portadores",
       "enSg": "bearer",
@@ -822,7 +679,7 @@
     {
       "id": "lex:exp-collo",
       "word": "collo",
-      "unit": 4,
+      "unit": 5,
       "ptSg": "manto",
       "ptPl": "mantos",
       "enSg": "cloak",
@@ -830,19 +687,6 @@
       "ptGender": "m",
       "tags": [
         "object"
-      ]
-    },
-    {
-      "id": "lex:exp-condo",
-      "word": "condo",
-      "unit": 5,
-      "ptSg": "senhor",
-      "ptPl": "senhores",
-      "enSg": "lord",
-      "enPl": "lords",
-      "ptGender": "m",
-      "tags": [
-        "person"
       ]
     },
     {
@@ -898,35 +742,9 @@
       ]
     },
     {
-      "id": "lex:exp-cotto",
-      "word": "cotto",
-      "unit": 10,
-      "ptSg": "*inimigo",
-      "ptPl": "*inimigos",
-      "enSg": "*enemy",
-      "enPl": "*enemies",
-      "ptGender": "m",
-      "tags": [
-        "object"
-      ]
-    },
-    {
-      "id": "lex:exp-cuima",
-      "word": "cuima",
-      "unit": 11,
-      "ptSg": "criatura",
-      "ptPl": "criaturas",
-      "enSg": "creature",
-      "enPl": "creatures",
-      "ptGender": "f",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-culumalda",
       "word": "culumalda",
-      "unit": 12,
+      "unit": 10,
       "ptSg": "laburnum",
       "ptPl": "laburnuns",
       "enSg": "laburnum",
@@ -937,9 +755,22 @@
       ]
     },
     {
+      "id": "lex:exp-cundo",
+      "word": "cundo",
+      "unit": 11,
+      "ptSg": "senhor",
+      "ptPl": "senhores",
+      "enSg": "lord",
+      "enPl": "lords",
+      "ptGender": "m",
+      "tags": [
+        "person"
+      ]
+    },
+    {
       "id": "lex:exp-curo",
       "word": "curo",
-      "unit": 1,
+      "unit": 12,
       "ptSg": "habilidoso",
       "ptPl": "habilidosos",
       "enSg": "skillful",
@@ -952,7 +783,7 @@
     {
       "id": "lex:exp-curu",
       "word": "curu",
-      "unit": 2,
+      "unit": 1,
       "ptSg": "habilidade",
       "ptPl": "habilidades",
       "enSg": "skill",
@@ -965,7 +796,7 @@
     {
       "id": "lex:exp-cuvo",
       "word": "cuvo",
-      "unit": 3,
+      "unit": 2,
       "ptSg": "esconder",
       "ptPl": "esconderes",
       "enSg": "hider",
@@ -978,7 +809,7 @@
     {
       "id": "lex:exp-cano",
       "word": "cáno",
-      "unit": 4,
+      "unit": 3,
       "ptSg": "comandante",
       "ptPl": "comandantes",
       "enSg": "commander",
@@ -991,7 +822,7 @@
     {
       "id": "lex:exp-colo",
       "word": "cólo",
-      "unit": 5,
+      "unit": 4,
       "ptSg": "fardo",
       "ptPl": "fardos",
       "enSg": "burden",
@@ -1004,7 +835,7 @@
     {
       "id": "lex:exp-coa",
       "word": "cöa",
-      "unit": 6,
+      "unit": 5,
       "ptSg": "casa",
       "ptPl": "casas",
       "enSg": "house",
@@ -1017,7 +848,7 @@
     {
       "id": "lex:exp-elda",
       "word": "Elda",
-      "unit": 7,
+      "unit": 6,
       "ptSg": "Elfo",
       "ptPl": "Elfos",
       "enSg": "Elf",
@@ -1030,7 +861,7 @@
     {
       "id": "lex:exp-elenya",
       "word": "Elenya",
-      "unit": 8,
+      "unit": 7,
       "ptSg": "Sábado",
       "ptPl": "Sábados",
       "enSg": "Saturday",
@@ -1043,7 +874,7 @@
     {
       "id": "lex:exp-emel",
       "word": "emel",
-      "unit": 9,
+      "unit": 8,
       "ptSg": "amor",
       "ptPl": "amores",
       "enSg": "love",
@@ -1056,7 +887,7 @@
     {
       "id": "lex:exp-emerwen",
       "word": "emerwen",
-      "unit": 10,
+      "unit": 9,
       "ptSg": "pastora",
       "ptPl": "pastoras",
       "enSg": "shepherdess",
@@ -1067,35 +898,9 @@
       ]
     },
     {
-      "id": "lex:exp-emil",
-      "word": "emil",
-      "unit": 11,
-      "ptSg": "mãe",
-      "ptPl": "mães",
-      "enSg": "mother",
-      "enPl": "mothers",
-      "ptGender": "m",
-      "tags": [
-        "person"
-      ]
-    },
-    {
-      "id": "lex:exp-emma",
-      "word": "emma",
-      "unit": 12,
-      "ptSg": "*foto",
-      "ptPl": "*fotos",
-      "enSg": "*picture",
-      "enPl": "*pictures",
-      "ptGender": "m",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-enda",
       "word": "enda",
-      "unit": 1,
+      "unit": 10,
       "ptSg": "coração",
       "ptPl": "corações",
       "enSg": "heart",
@@ -1108,7 +913,7 @@
     {
       "id": "lex:exp-enelmo",
       "word": "enelmo",
-      "unit": 2,
+      "unit": 11,
       "ptSg": "intermediário",
       "ptPl": "intermediários",
       "enSg": "go-between",
@@ -1119,22 +924,9 @@
       ]
     },
     {
-      "id": "lex:exp-entar",
-      "word": "entar",
-      "unit": 3,
-      "ptSg": "amanhã",
-      "ptPl": "amanhãs",
-      "enSg": "tomorrow",
-      "enPl": "tomorrows",
-      "ptGender": "f",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-eques",
       "word": "eques",
-      "unit": 4,
+      "unit": 12,
       "ptSg": "dizendo",
       "ptPl": "dizendos",
       "enSg": "saying",
@@ -1147,7 +939,7 @@
     {
       "id": "lex:exp-erma",
       "word": "erma",
-      "unit": 5,
+      "unit": 1,
       "ptSg": "matéria",
       "ptPl": "matérias",
       "enSg": "matter",
@@ -1160,7 +952,7 @@
     {
       "id": "lex:exp-estel",
       "word": "estel",
-      "unit": 6,
+      "unit": 2,
       "ptSg": "esperança",
       "ptPl": "esperanças",
       "enSg": "hope",
@@ -1173,7 +965,7 @@
     {
       "id": "lex:exp-earon",
       "word": "eäron",
-      "unit": 7,
+      "unit": 3,
       "ptSg": "oceano",
       "ptPl": "oceanos",
       "enSg": "ocean",
@@ -1186,7 +978,7 @@
     {
       "id": "lex:exp-fana",
       "word": "fana",
-      "unit": 8,
+      "unit": 4,
       "ptSg": "vestimenta",
       "ptPl": "vestimentas",
       "enSg": "raiment",
@@ -1199,7 +991,7 @@
     {
       "id": "lex:exp-fanga",
       "word": "fanga",
-      "unit": 9,
+      "unit": 5,
       "ptSg": "barba",
       "ptPl": "barbas",
       "enSg": "beard",
@@ -1212,7 +1004,7 @@
     {
       "id": "lex:exp-fanwa",
       "word": "fanwa",
-      "unit": 10,
+      "unit": 6,
       "ptSg": "véu",
       "ptPl": "véus",
       "enSg": "veil",
@@ -1225,7 +1017,7 @@
     {
       "id": "lex:exp-fanya",
       "word": "fanya",
-      "unit": 11,
+      "unit": 7,
       "ptSg": "nuvem",
       "ptPl": "nuvens",
       "enSg": "cloud",
@@ -1236,22 +1028,9 @@
       ]
     },
     {
-      "id": "lex:exp-felco",
-      "word": "felco",
-      "unit": 12,
-      "ptSg": "caverna",
-      "ptPl": "cavernas",
-      "enSg": "cave",
-      "enPl": "caves",
-      "ptGender": "f",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-felya",
       "word": "felya",
-      "unit": 1,
+      "unit": 8,
       "ptSg": "meu",
       "ptPl": "meus",
       "enSg": "mine",
@@ -1262,22 +1041,9 @@
       ]
     },
     {
-      "id": "lex:exp-fenna",
-      "word": "fenna",
-      "unit": 2,
-      "ptSg": "porta",
-      "ptPl": "portas",
-      "enSg": "door",
-      "enPl": "doors",
-      "ptGender": "f",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-formen",
       "word": "formen",
-      "unit": 3,
+      "unit": 9,
       "ptSg": "norte",
       "ptPl": "nortes",
       "enSg": "north",
@@ -1290,7 +1056,7 @@
     {
       "id": "lex:exp-fea",
       "word": "fëa",
-      "unit": 4,
+      "unit": 10,
       "ptSg": "espírito",
       "ptPl": "espíritos",
       "enSg": "spirit",
@@ -1303,7 +1069,7 @@
     {
       "id": "lex:exp-foa",
       "word": "föa",
-      "unit": 5,
+      "unit": 11,
       "ptSg": "respiração",
       "ptPl": "respirações",
       "enSg": "breath",
@@ -1316,7 +1082,7 @@
     {
       "id": "lex:exp-hahta",
       "word": "hahta",
-      "unit": 6,
+      "unit": 12,
       "ptSg": "cerca",
       "ptPl": "cercas",
       "enSg": "fence",
@@ -1329,7 +1095,7 @@
     {
       "id": "lex:exp-hamna",
       "word": "hamna",
-      "unit": 7,
+      "unit": 1,
       "ptSg": "pilha",
       "ptPl": "pilhas",
       "enSg": "pile",
@@ -1342,7 +1108,7 @@
     {
       "id": "lex:exp-hanno",
       "word": "hanno",
-      "unit": 8,
+      "unit": 2,
       "ptSg": "irmão",
       "ptPl": "irmões",
       "enSg": "brother",
@@ -1355,7 +1121,7 @@
     {
       "id": "lex:exp-hanquenta",
       "word": "hanquenta",
-      "unit": 9,
+      "unit": 3,
       "ptSg": "resposta",
       "ptPl": "respostas",
       "enSg": "answer",
@@ -1368,7 +1134,7 @@
     {
       "id": "lex:exp-hanwa",
       "word": "hanwa",
-      "unit": 10,
+      "unit": 4,
       "ptSg": "assento",
       "ptPl": "assentos",
       "enSg": "seat",
@@ -1381,7 +1147,7 @@
     {
       "id": "lex:exp-harma",
       "word": "harma",
-      "unit": 11,
+      "unit": 5,
       "ptSg": "tesouro",
       "ptPl": "tesouros",
       "enSg": "treasure",
@@ -1394,7 +1160,7 @@
     {
       "id": "lex:exp-hatal",
       "word": "hatal",
-      "unit": 12,
+      "unit": 6,
       "ptSg": "lança",
       "ptPl": "lanças",
       "enSg": "spear",
@@ -1407,7 +1173,7 @@
     {
       "id": "lex:exp-heren",
       "word": "heren",
-      "unit": 1,
+      "unit": 7,
       "ptSg": "ordem",
       "ptPl": "ordens",
       "enSg": "order",
@@ -1420,7 +1186,7 @@
     {
       "id": "lex:exp-heri",
       "word": "heri",
-      "unit": 2,
+      "unit": 8,
       "ptSg": "senhora",
       "ptPl": "senhoras",
       "enSg": "lady",
@@ -1433,7 +1199,7 @@
     {
       "id": "lex:exp-hintil",
       "word": "hintil",
-      "unit": 3,
+      "unit": 9,
       "ptSg": "bebê",
       "ptPl": "bebês",
       "enSg": "baby",
@@ -1446,7 +1212,7 @@
     {
       "id": "lex:exp-hlas",
       "word": "hlas",
-      "unit": 4,
+      "unit": 10,
       "ptSg": "orelha",
       "ptPl": "orelhas",
       "enSg": "ear",
@@ -1459,7 +1225,7 @@
     {
       "id": "lex:exp-hloima",
       "word": "hloima",
-      "unit": 5,
+      "unit": 11,
       "ptSg": "veneno",
       "ptPl": "venenos",
       "enSg": "poison",
@@ -1472,7 +1238,7 @@
     {
       "id": "lex:exp-hloa",
       "word": "hlöa",
-      "unit": 6,
+      "unit": 12,
       "ptSg": "inundação",
       "ptPl": "inundações",
       "enSg": "flood",
@@ -1485,7 +1251,7 @@
     {
       "id": "lex:exp-hresta",
       "word": "hresta",
-      "unit": 7,
+      "unit": 1,
       "ptSg": "praia",
       "ptPl": "praias",
       "enSg": "beach",
@@ -1498,7 +1264,7 @@
     {
       "id": "lex:exp-hristil",
       "word": "hristil",
-      "unit": 8,
+      "unit": 2,
       "ptSg": "neve",
       "ptPl": "neves",
       "enSg": "snow",
@@ -1509,9 +1275,9 @@
       ]
     },
     {
-      "id": "lex:exp-hrondo",
-      "word": "hrondo",
-      "unit": 9,
+      "id": "lex:exp-hroa",
+      "word": "hröa",
+      "unit": 3,
       "ptSg": "corpo",
       "ptPl": "corpos",
       "enSg": "body",
@@ -1524,7 +1290,7 @@
     {
       "id": "lex:exp-hwesta",
       "word": "hwesta",
-      "unit": 10,
+      "unit": 4,
       "ptSg": "brisa",
       "ptPl": "brisas",
       "enSg": "breeze",
@@ -1537,7 +1303,7 @@
     {
       "id": "lex:exp-hyando",
       "word": "hyando",
-      "unit": 11,
+      "unit": 5,
       "ptSg": "cutelo",
       "ptPl": "cutelos",
       "enSg": "cleaver",
@@ -1550,7 +1316,7 @@
     {
       "id": "lex:exp-hyarmen",
       "word": "hyarmen",
-      "unit": 12,
+      "unit": 6,
       "ptSg": "sul",
       "ptPl": "suis",
       "enSg": "south",
@@ -1563,7 +1329,7 @@
     {
       "id": "lex:exp-hyero",
       "word": "hyero",
-      "unit": 1,
+      "unit": 7,
       "ptSg": "vinho",
       "ptPl": "vinhos",
       "enSg": "wine",
@@ -1576,7 +1342,7 @@
     {
       "id": "lex:exp-hava",
       "word": "háva",
-      "unit": 2,
+      "unit": 8,
       "ptSg": "pão",
       "ptPl": "pões",
       "enSg": "bread",
@@ -1589,7 +1355,7 @@
     {
       "id": "lex:exp-ilu",
       "word": "ilu",
-      "unit": 3,
+      "unit": 9,
       "ptSg": "tudo",
       "ptPl": "tudos",
       "enSg": "everything",
@@ -1600,22 +1366,9 @@
       ]
     },
     {
-      "id": "lex:exp-imbar",
-      "word": "Imbar",
-      "unit": 4,
-      "ptSg": "Habitação",
-      "ptPl": "Habitações",
-      "enSg": "Habitation",
-      "enPl": "Habitations",
-      "ptGender": "f",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-indil",
       "word": "indil",
-      "unit": 5,
+      "unit": 10,
       "ptSg": "lírio",
       "ptPl": "lírios",
       "enSg": "lily",
@@ -1628,7 +1381,7 @@
     {
       "id": "lex:exp-indis",
       "word": "indis",
-      "unit": 6,
+      "unit": 11,
       "ptSg": "esposa",
       "ptPl": "esposas",
       "enSg": "wife",
@@ -1641,7 +1394,7 @@
     {
       "id": "lex:exp-induinen",
       "word": "induinen",
-      "unit": 7,
+      "unit": 12,
       "ptSg": "propósito",
       "ptPl": "propósitos",
       "enSg": "purpose",
@@ -1654,7 +1407,7 @@
     {
       "id": "lex:exp-inga",
       "word": "inga",
-      "unit": 8,
+      "unit": 1,
       "ptSg": "topo",
       "ptPl": "topos",
       "enSg": "top",
@@ -1665,22 +1418,9 @@
       ]
     },
     {
-      "id": "lex:exp-isilya",
-      "word": "Isilya",
-      "unit": 9,
-      "ptSg": "*Segunda-feira",
-      "ptPl": "*Segunda-feiras",
-      "enSg": "*Monday",
-      "enPl": "*Mondays",
-      "ptGender": "f",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-isima",
       "word": "isima",
-      "unit": 10,
+      "unit": 2,
       "ptSg": "imaginação",
       "ptPl": "imaginações",
       "enSg": "imagination",
@@ -1693,7 +1433,7 @@
     {
       "id": "lex:exp-laima",
       "word": "laima",
-      "unit": 11,
+      "unit": 3,
       "ptSg": "plantar",
       "ptPl": "plantares",
       "enSg": "plant",
@@ -1706,7 +1446,7 @@
     {
       "id": "lex:exp-lairus",
       "word": "lairus",
-      "unit": 12,
+      "unit": 4,
       "ptSg": "verdete",
       "ptPl": "verdetes",
       "enSg": "verdigris",
@@ -1719,7 +1459,7 @@
     {
       "id": "lex:exp-laista",
       "word": "laista",
-      "unit": 1,
+      "unit": 5,
       "ptSg": "ignorância",
       "ptPl": "ignorâncias",
       "enSg": "ignorance",
@@ -1732,7 +1472,7 @@
     {
       "id": "lex:exp-lamate",
       "word": "lamate",
-      "unit": 2,
+      "unit": 6,
       "ptSg": "jejum",
       "ptPl": "jejuns",
       "enSg": "fasting",
@@ -1745,7 +1485,7 @@
     {
       "id": "lex:exp-lamba",
       "word": "lamba",
-      "unit": 3,
+      "unit": 7,
       "ptSg": "língua",
       "ptPl": "línguas",
       "enSg": "tongue",
@@ -1758,7 +1498,7 @@
     {
       "id": "lex:exp-lango",
       "word": "lango",
-      "unit": 4,
+      "unit": 8,
       "ptSg": "pescoço",
       "ptPl": "pescoços",
       "enSg": "neck",
@@ -1771,7 +1511,7 @@
     {
       "id": "lex:exp-lanya",
       "word": "lanya",
-      "unit": 5,
+      "unit": 9,
       "ptSg": "fio",
       "ptPl": "fios",
       "enSg": "thread",
@@ -1784,7 +1524,7 @@
     {
       "id": "lex:exp-larmo",
       "word": "larmo",
-      "unit": 6,
+      "unit": 10,
       "ptSg": "ouvinte",
       "ptPl": "ouvintes",
       "enSg": "listener",
@@ -1797,7 +1537,7 @@
     {
       "id": "lex:exp-lasselanta",
       "word": "lasselanta",
-      "unit": 7,
+      "unit": 11,
       "ptSg": "outono",
       "ptPl": "outonos",
       "enSg": "autumn",
@@ -1810,7 +1550,7 @@
     {
       "id": "lex:exp-latya",
       "word": "latya",
-      "unit": 8,
+      "unit": 12,
       "ptSg": "abertura",
       "ptPl": "aberturas",
       "enSg": "opening",
@@ -1823,7 +1563,7 @@
     {
       "id": "lex:exp-lenda",
       "word": "lenda",
-      "unit": 9,
+      "unit": 1,
       "ptSg": "jornada",
       "ptPl": "jornadas",
       "enSg": "journey",
@@ -1836,7 +1576,7 @@
     {
       "id": "lex:exp-leper",
       "word": "leper",
-      "unit": 10,
+      "unit": 2,
       "ptSg": "dedo",
       "ptPl": "dedos",
       "enSg": "finger",
@@ -1847,22 +1587,9 @@
       ]
     },
     {
-      "id": "lex:exp-lesta",
-      "word": "lesta",
-      "unit": 11,
-      "ptSg": "*cinto",
-      "ptPl": "*cintos",
-      "enSg": "*girdle",
-      "enPl": "*girdles",
-      "ptGender": "m",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-leuca",
       "word": "leuca",
-      "unit": 12,
+      "unit": 3,
       "ptSg": "cobra",
       "ptPl": "cobras",
       "enSg": "snake",
@@ -1875,7 +1602,7 @@
     {
       "id": "lex:exp-lindimaitar",
       "word": "lindimaitar",
-      "unit": 1,
+      "unit": 4,
       "ptSg": "compositor",
       "ptPl": "compositores",
       "enSg": "composer",
@@ -1886,9 +1613,22 @@
       ]
     },
     {
+      "id": "lex:exp-lirulin",
+      "word": "lirulin",
+      "unit": 5,
+      "ptSg": "cotovia",
+      "ptPl": "cotovias",
+      "enSg": "lark",
+      "enPl": "larks",
+      "ptGender": "f",
+      "tags": [
+        "object"
+      ]
+    },
+    {
       "id": "lex:exp-loico",
       "word": "loico",
-      "unit": 2,
+      "unit": 6,
       "ptSg": "cadáver",
       "ptPl": "cadáveres",
       "enSg": "corpse",
@@ -1901,7 +1641,7 @@
     {
       "id": "lex:exp-loicolicuma",
       "word": "loicolícuma",
-      "unit": 3,
+      "unit": 7,
       "ptSg": "vela-cadáver",
       "ptPl": "vela-cadáveres",
       "enSg": "corpse-candle",
@@ -1914,7 +1654,7 @@
     {
       "id": "lex:exp-loima",
       "word": "loima",
-      "unit": 4,
+      "unit": 8,
       "ptSg": "erro",
       "ptPl": "erros",
       "enSg": "mistake",
@@ -1927,7 +1667,7 @@
     {
       "id": "lex:exp-lucando",
       "word": "lucando",
-      "unit": 5,
+      "unit": 9,
       "ptSg": "devedor",
       "ptPl": "devedores",
       "enSg": "debtor",
@@ -1938,35 +1678,9 @@
       ]
     },
     {
-      "id": "lex:exp-lucindo",
-      "word": "lucindo",
-      "unit": 6,
-      "ptSg": "*devedor",
-      "ptPl": "*devedores",
-      "enSg": "*debtor",
-      "enPl": "*debtors",
-      "ptGender": "m",
-      "tags": [
-        "object"
-      ]
-    },
-    {
-      "id": "lex:exp-luhta",
-      "word": "luhta",
-      "unit": 7,
-      "ptSg": "*dívida",
-      "ptPl": "*dívidas",
-      "enSg": "*debt",
-      "enPl": "*debts",
-      "ptGender": "f",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-lama",
       "word": "láma",
-      "unit": 8,
+      "unit": 10,
       "ptSg": "som",
       "ptPl": "sons",
       "enSg": "sound",
@@ -1979,7 +1693,7 @@
     {
       "id": "lex:exp-lar",
       "word": "lár",
-      "unit": 9,
+      "unit": 11,
       "ptSg": "liga",
       "ptPl": "ligas",
       "enSg": "league",
@@ -1992,7 +1706,7 @@
     {
       "id": "lex:exp-lico",
       "word": "líco",
-      "unit": 10,
+      "unit": 12,
       "ptSg": "cera",
       "ptPl": "ceras",
       "enSg": "wax",
@@ -2005,7 +1719,7 @@
     {
       "id": "lex:exp-licuma",
       "word": "lícuma",
-      "unit": 11,
+      "unit": 1,
       "ptSg": "cone",
       "ptPl": "cones",
       "enSg": "taper",
@@ -2018,7 +1732,7 @@
     {
       "id": "lex:exp-lis",
       "word": "lís",
-      "unit": 12,
+      "unit": 2,
       "ptSg": "mel",
       "ptPl": "meis",
       "enSg": "honey",
@@ -2031,7 +1745,7 @@
     {
       "id": "lex:exp-lona",
       "word": "lóna",
-      "unit": 1,
+      "unit": 3,
       "ptSg": "piscina",
       "ptPl": "piscinas",
       "enSg": "pool",
@@ -2044,7 +1758,7 @@
     {
       "id": "lex:exp-los",
       "word": "lós",
-      "unit": 2,
+      "unit": 4,
       "ptSg": "inflorescência",
       "ptPl": "inflorescências",
       "enSg": "inflorescence",
@@ -2057,7 +1771,7 @@
     {
       "id": "lex:exp-luva",
       "word": "lúva",
-      "unit": 3,
+      "unit": 5,
       "ptSg": "arco",
       "ptPl": "arcos",
       "enSg": "bow",
@@ -2070,7 +1784,7 @@
     {
       "id": "lex:exp-macar",
       "word": "macar",
-      "unit": 4,
+      "unit": 6,
       "ptSg": "espadachim",
       "ptPl": "espadachins",
       "enSg": "swordsman",
@@ -2083,7 +1797,7 @@
     {
       "id": "lex:exp-mahalma",
       "word": "mahalma",
-      "unit": 5,
+      "unit": 7,
       "ptSg": "trono",
       "ptPl": "tronos",
       "enSg": "throne",
@@ -2096,7 +1810,7 @@
     {
       "id": "lex:exp-maitar",
       "word": "maitar",
-      "unit": 6,
+      "unit": 8,
       "ptSg": "artista",
       "ptPl": "artistas",
       "enSg": "artist",
@@ -2109,7 +1823,7 @@
     {
       "id": "lex:exp-malta",
       "word": "malta",
-      "unit": 7,
+      "unit": 9,
       "ptSg": "ouro",
       "ptPl": "ouros",
       "enSg": "gold",
@@ -2120,22 +1834,9 @@
       ]
     },
     {
-      "id": "lex:exp-mamil",
-      "word": "mamil",
-      "unit": 8,
-      "ptSg": "*mamãe",
-      "ptPl": "*mamães",
-      "enSg": "*mummy",
-      "enPl": "*mummies",
-      "ptGender": "m",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-mando",
       "word": "mando",
-      "unit": 9,
+      "unit": 10,
       "ptSg": "custódia",
       "ptPl": "custódias",
       "enSg": "custody",
@@ -2148,7 +1849,7 @@
     {
       "id": "lex:exp-maqua",
       "word": "maqua",
-      "unit": 10,
+      "unit": 11,
       "ptSg": "punhado",
       "ptPl": "punhados",
       "enSg": "hand-full",
@@ -2161,7 +1862,7 @@
     {
       "id": "lex:exp-marto",
       "word": "marto",
-      "unit": 11,
+      "unit": 12,
       "ptSg": "torre",
       "ptPl": "torres",
       "enSg": "tower",
@@ -2174,7 +1875,7 @@
     {
       "id": "lex:exp-matta",
       "word": "matta",
-      "unit": 12,
+      "unit": 1,
       "ptSg": "comida",
       "ptPl": "comidas",
       "enSg": "food",
@@ -2187,7 +1888,7 @@
     {
       "id": "lex:exp-maxo",
       "word": "maxo",
-      "unit": 1,
+      "unit": 2,
       "ptSg": "lamaçal",
       "ptPl": "lamaçais",
       "enSg": "mire",
@@ -2195,19 +1896,6 @@
       "ptGender": "m",
       "tags": [
         "object"
-      ]
-    },
-    {
-      "id": "lex:exp-mehtar",
-      "word": "mehtar",
-      "unit": 2,
-      "ptSg": "guerreiro",
-      "ptPl": "guerreiros",
-      "enSg": "warrior",
-      "enPl": "warriors",
-      "ptGender": "m",
-      "tags": [
-        "person"
       ]
     },
     {
@@ -2263,22 +1951,9 @@
       ]
     },
     {
-      "id": "lex:exp-menelya",
-      "word": "Menelya",
-      "unit": 7,
-      "ptSg": "*Quarta-feira",
-      "ptPl": "*Quarta-feiras",
-      "enSg": "*Wednesday",
-      "enPl": "*Wednesdays",
-      "ptGender": "f",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-menta",
       "word": "menta",
-      "unit": 8,
+      "unit": 7,
       "ptSg": "envio",
       "ptPl": "envios",
       "enSg": "sending",
@@ -2291,7 +1966,7 @@
     {
       "id": "lex:exp-metta",
       "word": "metta",
-      "unit": 9,
+      "unit": 8,
       "ptSg": "terminando",
       "ptPl": "terminandos",
       "enSg": "ending",
@@ -2304,7 +1979,7 @@
     {
       "id": "lex:exp-miquelis",
       "word": "miquelis",
-      "unit": 10,
+      "unit": 9,
       "ptSg": "(suave",
       "ptPl": "(suaves",
       "enSg": "(soft",
@@ -2315,22 +1990,9 @@
       ]
     },
     {
-      "id": "lex:exp-mondo",
-      "word": "mondo",
-      "unit": 11,
-      "ptSg": "boi",
-      "ptPl": "bois",
-      "enSg": "ox",
-      "enPl": "oxes",
-      "ptGender": "m",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-motto",
       "word": "motto",
-      "unit": 12,
+      "unit": 10,
       "ptSg": "fen",
       "ptPl": "fens",
       "enSg": "fen",
@@ -2343,7 +2005,7 @@
     {
       "id": "lex:exp-mundo",
       "word": "mundo",
-      "unit": 1,
+      "unit": 11,
       "ptSg": "touro",
       "ptPl": "touros",
       "enSg": "bull",
@@ -2356,7 +2018,7 @@
     {
       "id": "lex:exp-malo",
       "word": "málo",
-      "unit": 2,
+      "unit": 12,
       "ptSg": "amigo",
       "ptPl": "amigos",
       "enSg": "friend",
@@ -2369,7 +2031,7 @@
     {
       "id": "lex:exp-mama",
       "word": "máma",
-      "unit": 3,
+      "unit": 1,
       "ptSg": "ovelha",
       "ptPl": "ovelhas",
       "enSg": "sheep",
@@ -2382,7 +2044,7 @@
     {
       "id": "lex:exp-mana",
       "word": "mána",
-      "unit": 4,
+      "unit": 2,
       "ptSg": "bênção",
       "ptPl": "bênções",
       "enSg": "blessing",
@@ -2395,7 +2057,7 @@
     {
       "id": "lex:exp-mol",
       "word": "mól",
-      "unit": 5,
+      "unit": 3,
       "ptSg": "escravo",
       "ptPl": "escravos",
       "enSg": "slave",
@@ -2408,7 +2070,7 @@
     {
       "id": "lex:exp-nacca",
       "word": "nacca",
-      "unit": 6,
+      "unit": 4,
       "ptSg": "estreita",
       "ptPl": "estreitas",
       "enSg": "narrows",
@@ -2421,7 +2083,7 @@
     {
       "id": "lex:exp-nahte",
       "word": "nahte",
-      "unit": 7,
+      "unit": 5,
       "ptSg": "ferindo",
       "ptPl": "ferindos",
       "enSg": "wounding",
@@ -2432,22 +2094,9 @@
       ]
     },
     {
-      "id": "lex:exp-naicando",
-      "word": "naicando",
-      "unit": 8,
-      "ptSg": "*pecador",
-      "ptPl": "*pecadores",
-      "enSg": "*sinner",
-      "enPl": "*sinners",
-      "ptGender": "m",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-nalta",
       "word": "nalta",
-      "unit": 9,
+      "unit": 6,
       "ptSg": "brilho",
       "ptPl": "brilhos",
       "enSg": "radiance",
@@ -2460,7 +2109,7 @@
     {
       "id": "lex:exp-naltalma",
       "word": "naltalma",
-      "unit": 10,
+      "unit": 7,
       "ptSg": "heliógrafo",
       "ptPl": "heliógrafos",
       "enSg": "heliograph",
@@ -2473,7 +2122,7 @@
     {
       "id": "lex:exp-namma",
       "word": "namma",
-      "unit": 11,
+      "unit": 8,
       "ptSg": "garra",
       "ptPl": "garras",
       "enSg": "claw",
@@ -2486,7 +2135,7 @@
     {
       "id": "lex:exp-namna",
       "word": "namna",
-      "unit": 12,
+      "unit": 9,
       "ptSg": "estatuto",
       "ptPl": "estatutos",
       "enSg": "statute",
@@ -2499,7 +2148,7 @@
     {
       "id": "lex:exp-nan",
       "word": "nan",
-      "unit": 1,
+      "unit": 10,
       "ptSg": "vale",
       "ptPl": "vales",
       "enSg": "valley",
@@ -2512,7 +2161,7 @@
     {
       "id": "lex:exp-nat",
       "word": "nat",
-      "unit": 2,
+      "unit": 11,
       "ptSg": "coisa",
       "ptPl": "coisas",
       "enSg": "thing",
@@ -2525,7 +2174,7 @@
     {
       "id": "lex:exp-nauro",
       "word": "nauro",
-      "unit": 3,
+      "unit": 12,
       "ptSg": "lobisomem",
       "ptPl": "lobisomens",
       "enSg": "werewolf",
@@ -2538,7 +2187,7 @@
     {
       "id": "lex:exp-necel",
       "word": "necel",
-      "unit": 4,
+      "unit": 1,
       "ptSg": "espinho",
       "ptPl": "espinhos",
       "enSg": "thorn",
@@ -2551,7 +2200,7 @@
     {
       "id": "lex:exp-nehtar",
       "word": "nehtar",
-      "unit": 5,
+      "unit": 2,
       "ptSg": "matador",
       "ptPl": "matadores",
       "enSg": "slayer",
@@ -2564,7 +2213,7 @@
     {
       "id": "lex:exp-nemesta",
       "word": "nemesta",
-      "unit": 6,
+      "unit": 3,
       "ptSg": "aparência",
       "ptPl": "aparências",
       "enSg": "appearance",
@@ -2577,7 +2226,7 @@
     {
       "id": "lex:exp-netil",
       "word": "netil",
-      "unit": 7,
+      "unit": 4,
       "ptSg": "bugiganga",
       "ptPl": "bugigangas",
       "enSg": "trinket",
@@ -2588,9 +2237,9 @@
       ]
     },
     {
-      "id": "lex:exp-nordo",
-      "word": "nordo",
-      "unit": 8,
+      "id": "lex:exp-norno",
+      "word": "norno",
+      "unit": 5,
       "ptSg": "carvalho",
       "ptPl": "carvalhos",
       "enSg": "oak",
@@ -2603,7 +2252,7 @@
     {
       "id": "lex:exp-nortil",
       "word": "nortil",
-      "unit": 9,
+      "unit": 6,
       "ptSg": "cabo",
       "ptPl": "cabos",
       "enSg": "cape",
@@ -2616,7 +2265,7 @@
     {
       "id": "lex:exp-nostar",
       "word": "nostar",
-      "unit": 10,
+      "unit": 7,
       "ptSg": "pai",
       "ptPl": "pais",
       "enSg": "parent",
@@ -2627,9 +2276,22 @@
       ]
     },
     {
+      "id": "lex:exp-napo",
+      "word": "nápo",
+      "unit": 8,
+      "ptSg": "polegar",
+      "ptPl": "polegares",
+      "enSg": "thumb",
+      "enPl": "thumbs",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
       "id": "lex:exp-nar",
       "word": "nár",
-      "unit": 11,
+      "unit": 9,
       "ptSg": "fogo",
       "ptPl": "fogos",
       "enSg": "fire",
@@ -2642,7 +2304,7 @@
     {
       "id": "lex:exp-nesa",
       "word": "nésa",
-      "unit": 12,
+      "unit": 10,
       "ptSg": "irmã",
       "ptPl": "irmãs",
       "enSg": "sister",
@@ -2655,7 +2317,7 @@
     {
       "id": "lex:exp-nima",
       "word": "níma",
-      "unit": 1,
+      "unit": 11,
       "ptSg": "fantasma",
       "ptPl": "fantasmas",
       "enSg": "phantom",
@@ -2668,7 +2330,7 @@
     {
       "id": "lex:exp-nira",
       "word": "níra",
-      "unit": 2,
+      "unit": 12,
       "ptSg": "vontade",
       "ptPl": "vontades",
       "enSg": "will",
@@ -2681,7 +2343,7 @@
     {
       "id": "lex:exp-nor",
       "word": "nór",
-      "unit": 3,
+      "unit": 1,
       "ptSg": "terra",
       "ptPl": "terras",
       "enSg": "land",
@@ -2694,7 +2356,7 @@
     {
       "id": "lex:exp-numen",
       "word": "númen",
-      "unit": 4,
+      "unit": 2,
       "ptSg": "oeste",
       "ptPl": "oestes",
       "enSg": "west",
@@ -2707,7 +2369,7 @@
     {
       "id": "lex:exp-ohlon",
       "word": "ohlon",
-      "unit": 5,
+      "unit": 3,
       "ptSg": "ditongo",
       "ptPl": "ditongos",
       "enSg": "diphthong",
@@ -2718,9 +2380,22 @@
       ]
     },
     {
+      "id": "lex:exp-ohtar",
+      "word": "ohtar",
+      "unit": 4,
+      "ptSg": "guerreiro",
+      "ptPl": "guerreiros",
+      "enSg": "warrior",
+      "enPl": "warriors",
+      "ptGender": "m",
+      "tags": [
+        "person"
+      ]
+    },
+    {
       "id": "lex:exp-olba",
       "word": "olba",
-      "unit": 6,
+      "unit": 5,
       "ptSg": "ramo",
       "ptPl": "ramos",
       "enSg": "branch",
@@ -2733,7 +2408,7 @@
     {
       "id": "lex:exp-olor",
       "word": "olor",
-      "unit": 7,
+      "unit": 6,
       "ptSg": "sonho",
       "ptPl": "sonhos",
       "enSg": "dream",
@@ -2746,7 +2421,7 @@
     {
       "id": "lex:exp-olva",
       "word": "olva",
-      "unit": 8,
+      "unit": 7,
       "ptSg": "planta",
       "ptPl": "plantas",
       "enSg": "plant",
@@ -2759,7 +2434,7 @@
     {
       "id": "lex:exp-ombari",
       "word": "ombari",
-      "unit": 9,
+      "unit": 8,
       "ptSg": "empresa",
       "ptPl": "empresas",
       "enSg": "company",
@@ -2772,7 +2447,7 @@
     {
       "id": "lex:exp-ondo",
       "word": "ondo",
-      "unit": 10,
+      "unit": 9,
       "ptSg": "pedra",
       "ptPl": "pedras",
       "enSg": "stone",
@@ -2785,7 +2460,7 @@
     {
       "id": "lex:exp-onna",
       "word": "onna",
-      "unit": 11,
+      "unit": 10,
       "ptSg": "criança",
       "ptPl": "crianças",
       "enSg": "child",
@@ -2798,7 +2473,7 @@
     {
       "id": "lex:exp-ontamo",
       "word": "ontamo",
-      "unit": 12,
+      "unit": 11,
       "ptSg": "pedreiro",
       "ptPl": "pedreiros",
       "enSg": "mason",
@@ -2809,22 +2484,9 @@
       ]
     },
     {
-      "id": "lex:exp-onotimo",
-      "word": "onótimo",
-      "unit": 1,
-      "ptSg": "*avaliador",
-      "ptPl": "*avaliadores",
-      "enSg": "*reckoner",
-      "enPl": "*reckoners",
-      "ptGender": "m",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-orco",
       "word": "orco",
-      "unit": 2,
+      "unit": 12,
       "ptSg": "Orc",
       "ptPl": "Orcs",
       "enSg": "Orc",
@@ -2837,7 +2499,7 @@
     {
       "id": "lex:exp-ormo",
       "word": "ormo",
-      "unit": 3,
+      "unit": 1,
       "ptSg": "riser",
       "ptPl": "riseres",
       "enSg": "riser",
@@ -2850,7 +2512,7 @@
     {
       "id": "lex:exp-ornendur",
       "word": "ornendur",
-      "unit": 4,
+      "unit": 2,
       "ptSg": "arborista",
       "ptPl": "arboristas",
       "enSg": "tree-keep",
@@ -2863,7 +2525,7 @@
     {
       "id": "lex:exp-oron",
       "word": "oron",
-      "unit": 5,
+      "unit": 3,
       "ptSg": "montanha",
       "ptPl": "montanhas",
       "enSg": "mountain",
@@ -2876,7 +2538,7 @@
     {
       "id": "lex:exp-pataca",
       "word": "pataca",
-      "unit": 6,
+      "unit": 4,
       "ptSg": "consoante",
       "ptPl": "consoantes",
       "enSg": "consonant",
@@ -2889,7 +2551,7 @@
     {
       "id": "lex:exp-peccuvo",
       "word": "peccuvo",
-      "unit": 7,
+      "unit": 5,
       "ptSg": "esquilo",
       "ptPl": "esquilos",
       "enSg": "squirrel",
@@ -2902,7 +2564,7 @@
     {
       "id": "lex:exp-pelo",
       "word": "pelo",
-      "unit": 8,
+      "unit": 6,
       "ptSg": "limite",
       "ptPl": "limites",
       "enSg": "boundary",
@@ -2915,7 +2577,7 @@
     {
       "id": "lex:exp-penna",
       "word": "penna",
-      "unit": 9,
+      "unit": 7,
       "ptSg": "vogal",
       "ptPl": "vogais",
       "enSg": "vowel",
@@ -2928,7 +2590,7 @@
     {
       "id": "lex:exp-perian",
       "word": "Perian",
-      "unit": 10,
+      "unit": 8,
       "ptSg": "Halfling",
       "ptPl": "Halflings",
       "enSg": "Halfling",
@@ -2941,7 +2603,7 @@
     {
       "id": "lex:exp-quantemma",
       "word": "quantemma",
-      "unit": 11,
+      "unit": 9,
       "ptSg": "fac-símile",
       "ptPl": "fac-símiles",
       "enSg": "facsimile",
@@ -2954,7 +2616,7 @@
     {
       "id": "lex:exp-quentaro",
       "word": "quentaro",
-      "unit": 12,
+      "unit": 10,
       "ptSg": "orador",
       "ptPl": "oradores",
       "enSg": "speaker",
@@ -2967,7 +2629,7 @@
     {
       "id": "lex:exp-quenya",
       "word": "Quenya",
-      "unit": 1,
+      "unit": 11,
       "ptSg": "Élfico",
       "ptPl": "Élficos",
       "enSg": "Elvish",
@@ -2980,7 +2642,7 @@
     {
       "id": "lex:exp-queren",
       "word": "queren",
-      "unit": 2,
+      "unit": 12,
       "ptSg": "pivô",
       "ptPl": "pivôs",
       "enSg": "pivot",
@@ -2993,7 +2655,7 @@
     {
       "id": "lex:exp-questa",
       "word": "questa",
-      "unit": 3,
+      "unit": 1,
       "ptSg": "fala",
       "ptPl": "falas",
       "enSg": "speech",
@@ -3004,22 +2666,9 @@
       ]
     },
     {
-      "id": "lex:exp-quaco",
-      "word": "quáco",
-      "unit": 4,
-      "ptSg": "corvo",
-      "ptPl": "corvos",
-      "enSg": "crow",
-      "enPl": "crows",
-      "ptGender": "m",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-quea",
       "word": "quëa",
-      "unit": 5,
+      "unit": 2,
       "ptSg": "vegetal",
       "ptPl": "vegetais",
       "enSg": "vegetable",
@@ -3032,7 +2681,7 @@
     {
       "id": "lex:exp-raima",
       "word": "raima",
-      "unit": 6,
+      "unit": 3,
       "ptSg": "rede",
       "ptPl": "redes",
       "enSg": "net",
@@ -3045,7 +2694,7 @@
     {
       "id": "lex:exp-ramba",
       "word": "ramba",
-      "unit": 7,
+      "unit": 4,
       "ptSg": "muro",
       "ptPl": "muros",
       "enSg": "wall",
@@ -3058,7 +2707,7 @@
     {
       "id": "lex:exp-ranga",
       "word": "ranga",
-      "unit": 8,
+      "unit": 5,
       "ptSg": "quintal",
       "ptPl": "quintais",
       "enSg": "yard",
@@ -3071,7 +2720,7 @@
     {
       "id": "lex:exp-rantala",
       "word": "rantala",
-      "unit": 9,
+      "unit": 6,
       "ptSg": "escada",
       "ptPl": "escadas",
       "enSg": "ladder",
@@ -3084,7 +2733,7 @@
     {
       "id": "lex:exp-ratta",
       "word": "ratta",
-      "unit": 10,
+      "unit": 7,
       "ptSg": "rastrear",
       "ptPl": "rastreares",
       "enSg": "track",
@@ -3097,7 +2746,7 @@
     {
       "id": "lex:exp-raumo",
       "word": "raumo",
-      "unit": 11,
+      "unit": 8,
       "ptSg": "tempestade",
       "ptPl": "tempestades",
       "enSg": "storm",
@@ -3110,7 +2759,7 @@
     {
       "id": "lex:exp-rauro",
       "word": "rauro",
-      "unit": 12,
+      "unit": 9,
       "ptSg": "leão",
       "ptPl": "leões",
       "enSg": "lion",
@@ -3123,7 +2772,7 @@
     {
       "id": "lex:exp-raxa",
       "word": "raxa",
-      "unit": 1,
+      "unit": 10,
       "ptSg": "wain",
       "ptPl": "wains",
       "enSg": "wain",
@@ -3136,7 +2785,7 @@
     {
       "id": "lex:exp-remma",
       "word": "remma",
-      "unit": 2,
+      "unit": 11,
       "ptSg": "armadilha",
       "ptPl": "armadilhas",
       "enSg": "snare",
@@ -3149,7 +2798,7 @@
     {
       "id": "lex:exp-romba",
       "word": "romba",
-      "unit": 3,
+      "unit": 12,
       "ptSg": "chifre",
       "ptPl": "chifres",
       "enSg": "horn",
@@ -3162,7 +2811,7 @@
     {
       "id": "lex:exp-roquen",
       "word": "roquen",
-      "unit": 4,
+      "unit": 1,
       "ptSg": "cavaleiro",
       "ptPl": "cavaleiros",
       "enSg": "horseman",
@@ -3176,7 +2825,7 @@
     {
       "id": "lex:exp-ruimen",
       "word": "ruimen",
-      "unit": 5,
+      "unit": 2,
       "ptSg": "lareira",
       "ptPl": "lareiras",
       "enSg": "fireplace",
@@ -3187,22 +2836,9 @@
       ]
     },
     {
-      "id": "lex:exp-runando",
-      "word": "runando",
-      "unit": 6,
-      "ptSg": "*redentor",
-      "ptPl": "*redentores",
-      "enSg": "*redeemer",
-      "enPl": "*redeemers",
-      "ptGender": "m",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-rusco",
       "word": "rusco",
-      "unit": 7,
+      "unit": 3,
       "ptSg": "raposa",
       "ptPl": "raposas",
       "enSg": "fox",
@@ -3215,7 +2851,7 @@
     {
       "id": "lex:exp-rama",
       "word": "ráma",
-      "unit": 8,
+      "unit": 4,
       "ptSg": "asa",
       "ptPl": "asas",
       "enSg": "wing",
@@ -3228,7 +2864,7 @@
     {
       "id": "lex:exp-ramannerte",
       "word": "rámannerte",
-      "unit": 9,
+      "unit": 5,
       "ptSg": "navio-enéada",
       "ptPl": "navio-enéadas",
       "enSg": "ship-ennead",
@@ -3241,7 +2877,7 @@
     {
       "id": "lex:exp-rana",
       "word": "Rána",
-      "unit": 10,
+      "unit": 6,
       "ptSg": "Lua",
       "ptPl": "Luas",
       "enSg": "Moon",
@@ -3254,7 +2890,7 @@
     {
       "id": "lex:exp-ria",
       "word": "ría",
-      "unit": 11,
+      "unit": 7,
       "ptSg": "guirlanda",
       "ptPl": "guirlandas",
       "enSg": "wreath",
@@ -3267,7 +2903,7 @@
     {
       "id": "lex:exp-rima",
       "word": "ríma",
-      "unit": 12,
+      "unit": 8,
       "ptSg": "filé",
       "ptPl": "filés",
       "enSg": "fillet",
@@ -3280,7 +2916,7 @@
     {
       "id": "lex:exp-rome",
       "word": "róme",
-      "unit": 1,
+      "unit": 9,
       "ptSg": "leste",
       "ptPl": "lestes",
       "enSg": "east",
@@ -3293,7 +2929,7 @@
     {
       "id": "lex:exp-roa",
       "word": "röa",
-      "unit": 2,
+      "unit": 10,
       "ptSg": "cão",
       "ptPl": "cões",
       "enSg": "dog",
@@ -3306,7 +2942,7 @@
     {
       "id": "lex:exp-rucare",
       "word": "rúcare",
-      "unit": 3,
+      "unit": 11,
       "ptSg": "maldade",
       "ptPl": "maldades",
       "enSg": "evil-doing",
@@ -3319,7 +2955,7 @@
     {
       "id": "lex:exp-sanar",
       "word": "sanar",
-      "unit": 4,
+      "unit": 12,
       "ptSg": "mente",
       "ptPl": "mentes",
       "enSg": "mind",
@@ -3332,7 +2968,7 @@
     {
       "id": "lex:exp-sanda",
       "word": "sanda",
-      "unit": 5,
+      "unit": 1,
       "ptSg": "escudo",
       "ptPl": "escudos",
       "enSg": "shield",
@@ -3345,7 +2981,7 @@
     {
       "id": "lex:exp-sanga",
       "word": "sanga",
-      "unit": 6,
+      "unit": 2,
       "ptSg": "multidão",
       "ptPl": "multidões",
       "enSg": "throng",
@@ -3358,7 +2994,7 @@
     {
       "id": "lex:exp-sarat",
       "word": "sarat",
-      "unit": 7,
+      "unit": 3,
       "ptSg": "letra",
       "ptPl": "letras",
       "enSg": "letter",
@@ -3371,7 +3007,7 @@
     {
       "id": "lex:exp-sintamo",
       "word": "sintamo",
-      "unit": 8,
+      "unit": 4,
       "ptSg": "ferreiro",
       "ptPl": "ferreiros",
       "enSg": "smith",
@@ -3382,22 +3018,9 @@
       ]
     },
     {
-      "id": "lex:exp-solos",
-      "word": "solos",
-      "unit": 9,
-      "ptSg": "?capacete",
-      "ptPl": "?capacetes",
-      "enSg": "?helmet",
-      "enPl": "?helmets",
-      "ptGender": "m",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-sorno",
       "word": "sorno",
-      "unit": 10,
+      "unit": 5,
       "ptSg": "águia",
       "ptPl": "águias",
       "enSg": "eagle",
@@ -3410,7 +3033,7 @@
     {
       "id": "lex:exp-sundo",
       "word": "sundo",
-      "unit": 11,
+      "unit": 6,
       "ptSg": "base",
       "ptPl": "bases",
       "enSg": "base",
@@ -3423,7 +3046,7 @@
     {
       "id": "lex:exp-soa",
       "word": "söa",
-      "unit": 12,
+      "unit": 7,
       "ptSg": "sujeira",
       "ptPl": "sujeiras",
       "enSg": "filth",
@@ -3436,7 +3059,7 @@
     {
       "id": "lex:exp-taima",
       "word": "taima",
-      "unit": 1,
+      "unit": 8,
       "ptSg": "extensão",
       "ptPl": "extensões",
       "enSg": "extension",
@@ -3449,7 +3072,7 @@
     {
       "id": "lex:exp-talca",
       "word": "talca",
-      "unit": 2,
+      "unit": 9,
       "ptSg": "postar",
       "ptPl": "postares",
       "enSg": "post",
@@ -3462,7 +3085,7 @@
     {
       "id": "lex:exp-tamma",
       "word": "tamma",
-      "unit": 3,
+      "unit": 10,
       "ptSg": "ferramenta",
       "ptPl": "ferramentas",
       "enSg": "tool",
@@ -3473,22 +3096,9 @@
       ]
     },
     {
-      "id": "lex:exp-tanwa",
-      "word": "tanwa",
-      "unit": 4,
-      "ptSg": "sinal",
-      "ptPl": "sinais",
-      "enSg": "sign",
-      "enPl": "signs",
-      "ptGender": "m",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-tar",
       "word": "tar",
-      "unit": 5,
+      "unit": 11,
       "ptSg": "honorífico",
       "ptPl": "honoríficos",
       "enSg": "honorific",
@@ -3501,7 +3111,7 @@
     {
       "id": "lex:exp-tarma",
       "word": "tarma",
-      "unit": 6,
+      "unit": 12,
       "ptSg": "pilar",
       "ptPl": "pilares",
       "enSg": "pillar",
@@ -3514,7 +3124,7 @@
     {
       "id": "lex:exp-tautamo",
       "word": "tautamo",
-      "unit": 7,
+      "unit": 1,
       "ptSg": "carpinteiro",
       "ptPl": "carpinteiros",
       "enSg": "carpenter",
@@ -3527,7 +3137,7 @@
     {
       "id": "lex:exp-tecil",
       "word": "tecil",
-      "unit": 8,
+      "unit": 2,
       "ptSg": "caneta",
       "ptPl": "canetas",
       "enSg": "pen",
@@ -3540,7 +3150,7 @@
     {
       "id": "lex:exp-tehta",
       "word": "tehta",
-      "unit": 9,
+      "unit": 3,
       "ptSg": "marca",
       "ptPl": "marcas",
       "enSg": "mark",
@@ -3553,7 +3163,7 @@
     {
       "id": "lex:exp-telco",
       "word": "telco",
-      "unit": 10,
+      "unit": 4,
       "ptSg": "perna",
       "ptPl": "pernas",
       "enSg": "leg",
@@ -3566,7 +3176,7 @@
     {
       "id": "lex:exp-telluma",
       "word": "telluma",
-      "unit": 11,
+      "unit": 5,
       "ptSg": "cúpula",
       "ptPl": "cúpulas",
       "enSg": "dome",
@@ -3579,7 +3189,7 @@
     {
       "id": "lex:exp-telma",
       "word": "telma",
-      "unit": 12,
+      "unit": 6,
       "ptSg": "conclusão",
       "ptPl": "conclusões",
       "enSg": "conclusion",
@@ -3592,7 +3202,7 @@
     {
       "id": "lex:exp-tengwa",
       "word": "tengwa",
-      "unit": 1,
+      "unit": 7,
       "ptSg": "carta",
       "ptPl": "cartas",
       "enSg": "letter",
@@ -3605,7 +3215,7 @@
     {
       "id": "lex:exp-tengwesta",
       "word": "tengwesta",
-      "unit": 2,
+      "unit": 8,
       "ptSg": "gramática",
       "ptPl": "gramáticas",
       "enSg": "grammar",
@@ -3618,7 +3228,7 @@
     {
       "id": "lex:exp-tercen",
       "word": "tercen",
-      "unit": 3,
+      "unit": 9,
       "ptSg": "insight",
       "ptPl": "insights",
       "enSg": "insight",
@@ -3631,7 +3241,7 @@
     {
       "id": "lex:exp-tercano",
       "word": "tercáno",
-      "unit": 4,
+      "unit": 10,
       "ptSg": "arauto",
       "ptPl": "arautos",
       "enSg": "herald",
@@ -3644,7 +3254,7 @@
     {
       "id": "lex:exp-tilma",
       "word": "tilma",
-      "unit": 5,
+      "unit": 11,
       "ptSg": "ponto",
       "ptPl": "pontos",
       "enSg": "point",
@@ -3657,7 +3267,7 @@
     {
       "id": "lex:exp-tinco",
       "word": "tinco",
-      "unit": 6,
+      "unit": 12,
       "ptSg": "metálico",
       "ptPl": "metálicos",
       "enSg": "metal",
@@ -3670,7 +3280,7 @@
     {
       "id": "lex:exp-tirmo",
       "word": "tirmo",
-      "unit": 7,
+      "unit": 1,
       "ptSg": "observador",
       "ptPl": "observadores",
       "enSg": "watcher",
@@ -3683,7 +3293,7 @@
     {
       "id": "lex:exp-tol",
       "word": "tol",
-      "unit": 8,
+      "unit": 2,
       "ptSg": "ilha",
       "ptPl": "ilhas",
       "enSg": "island",
@@ -3696,7 +3306,7 @@
     {
       "id": "lex:exp-tollo",
       "word": "tollo",
-      "unit": 9,
+      "unit": 3,
       "ptSg": "adesivo",
       "ptPl": "adesivos",
       "enSg": "sticker-up",
@@ -3709,7 +3319,7 @@
     {
       "id": "lex:exp-tulusta",
       "word": "tulusta",
-      "unit": 10,
+      "unit": 4,
       "ptSg": "advento",
       "ptPl": "adventos",
       "enSg": "advent",
@@ -3722,7 +3332,7 @@
     {
       "id": "lex:exp-turmen",
       "word": "turmen",
-      "unit": 11,
+      "unit": 5,
       "ptSg": "reino",
       "ptPl": "reinos",
       "enSg": "realm",
@@ -3735,7 +3345,7 @@
     {
       "id": "lex:exp-tyulma",
       "word": "tyulma",
-      "unit": 12,
+      "unit": 6,
       "ptSg": "mastro",
       "ptPl": "mastros",
       "enSg": "mast",
@@ -3748,7 +3358,7 @@
     {
       "id": "lex:exp-tal",
       "word": "tál",
-      "unit": 1,
+      "unit": 7,
       "ptSg": "pé",
       "ptPl": "pés",
       "enSg": "foot",
@@ -3761,7 +3371,7 @@
     {
       "id": "lex:exp-tema",
       "word": "téma",
-      "unit": 2,
+      "unit": 8,
       "ptSg": "série",
       "ptPl": "séries",
       "enSg": "series",
@@ -3774,7 +3384,7 @@
     {
       "id": "lex:exp-toa",
       "word": "töa",
-      "unit": 3,
+      "unit": 9,
       "ptSg": "madeira",
       "ptPl": "madeiras",
       "enSg": "wood",
@@ -3785,22 +3395,9 @@
       ]
     },
     {
-      "id": "lex:exp-turinasta",
-      "word": "túrinasta",
-      "unit": 4,
-      "ptSg": "*reino",
-      "ptPl": "*reinos",
-      "enSg": "*kingdom",
-      "enPl": "*kingdoms",
-      "ptGender": "m",
-      "tags": [
-        "person"
-      ]
-    },
-    {
       "id": "lex:exp-ulco",
       "word": "ulco",
-      "unit": 5,
+      "unit": 10,
       "ptSg": "mau",
       "ptPl": "maus",
       "enSg": "evil",
@@ -3813,7 +3410,7 @@
     {
       "id": "lex:exp-ulo",
       "word": "ulo",
-      "unit": 6,
+      "unit": 11,
       "ptSg": "chuva",
       "ptPl": "chuvas",
       "enSg": "rain",
@@ -3826,7 +3423,7 @@
     {
       "id": "lex:exp-umba",
       "word": "umba",
-      "unit": 7,
+      "unit": 12,
       "ptSg": "enxame",
       "ptPl": "enxames",
       "enSg": "swarm",
@@ -3839,7 +3436,7 @@
     {
       "id": "lex:exp-urco",
       "word": "urco",
-      "unit": 8,
+      "unit": 1,
       "ptSg": "bicho-papão",
       "ptPl": "bicho-papões",
       "enSg": "bogey",
@@ -3852,7 +3449,7 @@
     {
       "id": "lex:exp-urus",
       "word": "urus",
-      "unit": 9,
+      "unit": 2,
       "ptSg": "cobre",
       "ptPl": "cobres",
       "enSg": "copper",
@@ -3865,7 +3462,7 @@
     {
       "id": "lex:exp-vala",
       "word": "Vala",
-      "unit": 10,
+      "unit": 3,
       "ptSg": "Poder",
       "ptPl": "Poderes",
       "enSg": "Power",
@@ -3876,22 +3473,9 @@
       ]
     },
     {
-      "id": "lex:exp-valanya",
-      "word": "Valanya",
-      "unit": 11,
-      "ptSg": "*Sexta-feira",
-      "ptPl": "*Sexta-feiras",
-      "enSg": "*Friday",
-      "enPl": "*Fridays",
-      "ptGender": "f",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-vanda",
       "word": "vanda",
-      "unit": 12,
+      "unit": 4,
       "ptSg": "juramento",
       "ptPl": "juramentos",
       "enSg": "oath",
@@ -3904,7 +3488,7 @@
     {
       "id": "lex:exp-veru",
       "word": "veru",
-      "unit": 1,
+      "unit": 5,
       "ptSg": "marido",
       "ptPl": "maridos",
       "enSg": "husband",
@@ -3917,7 +3501,7 @@
     {
       "id": "lex:exp-vilvarin",
       "word": "vilvarin",
-      "unit": 2,
+      "unit": 6,
       "ptSg": "borboleta",
       "ptPl": "borboletas",
       "enSg": "butterfly",
@@ -3930,7 +3514,7 @@
     {
       "id": "lex:exp-vilya",
       "word": "vilya",
-      "unit": 3,
+      "unit": 7,
       "ptSg": "ar",
       "ptPl": "ares",
       "enSg": "air",
@@ -3941,22 +3525,9 @@
       ]
     },
     {
-      "id": "lex:exp-vingil",
-      "word": "vingil",
-      "unit": 4,
-      "ptSg": "*ninfa",
-      "ptPl": "*ninfas",
-      "enSg": "*nymph",
-      "enPl": "*nymphs",
-      "ptGender": "f",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-vinyamo",
       "word": "vinyamo",
-      "unit": 5,
+      "unit": 8,
       "ptSg": "jovem",
       "ptPl": "jovens",
       "enSg": "youngster",
@@ -3967,22 +3538,9 @@
       ]
     },
     {
-      "id": "lex:exp-vava",
-      "word": "váva",
-      "unit": 6,
-      "ptSg": "*vento",
-      "ptPl": "*ventos",
-      "enSg": "*wind",
-      "enPl": "*winds",
-      "ptGender": "m",
-      "tags": [
-        "nature"
-      ]
-    },
-    {
       "id": "lex:exp-yanta",
       "word": "yanta",
-      "unit": 7,
+      "unit": 9,
       "ptSg": "ponte",
       "ptPl": "pontes",
       "enSg": "bridge",
@@ -3995,7 +3553,7 @@
     {
       "id": "lex:exp-yesta",
       "word": "yesta",
-      "unit": 8,
+      "unit": 10,
       "ptSg": "começando",
       "ptPl": "começandos",
       "enSg": "beginning",
@@ -4006,9 +3564,9 @@
       ]
     },
     {
-      "id": "lex:exp-yontil",
-      "word": "yontil",
-      "unit": 9,
+      "id": "lex:exp-yonyo",
+      "word": "yonyo",
+      "unit": 11,
       "ptSg": "menino",
       "ptPl": "meninos",
       "enSg": "boy",
@@ -4021,7 +3579,7 @@
     {
       "id": "lex:exp-yulma",
       "word": "yulma",
-      "unit": 10,
+      "unit": 12,
       "ptSg": "copo",
       "ptPl": "copos",
       "enSg": "cup",
@@ -4032,22 +3590,9 @@
       ]
     },
     {
-      "id": "lex:exp-yava",
-      "word": "yáva",
-      "unit": 11,
-      "ptSg": "*fruta",
-      "ptPl": "*frutas",
-      "enSg": "*fruit",
-      "enPl": "*fruits",
-      "ptGender": "f",
-      "tags": [
-        "food"
-      ]
-    },
-    {
       "id": "lex:exp-yon",
       "word": "yón",
-      "unit": 12,
+      "unit": 1,
       "ptSg": "região",
       "ptPl": "regiões",
       "enSg": "region",
@@ -4060,7 +3605,7 @@
     {
       "id": "lex:exp-yuyal",
       "word": "yúyal",
-      "unit": 1,
+      "unit": 2,
       "ptSg": "crepúsculo",
       "ptPl": "crepúsculos",
       "enSg": "twilight",
@@ -4073,7 +3618,7 @@
     {
       "id": "lex:exp-aya",
       "word": "áya",
-      "unit": 2,
+      "unit": 3,
       "ptSg": "admiração",
       "ptPl": "admirações",
       "enSg": "awe",
@@ -4084,35 +3629,9 @@
       ]
     },
     {
-      "id": "lex:exp-unehta",
-      "word": "únehta",
-      "unit": 3,
-      "ptSg": "*átomo",
-      "ptPl": "*átomos",
-      "enSg": "*atom",
-      "enPl": "*atoms",
-      "ptGender": "m",
-      "tags": [
-        "object"
-      ]
-    },
-    {
-      "id": "lex:exp-uro",
-      "word": "úro",
-      "unit": 4,
-      "ptSg": "*maldade",
-      "ptPl": "*maldades",
-      "enSg": "*evil",
-      "enPl": "*evils",
-      "ptGender": "f",
-      "tags": [
-        "object"
-      ]
-    },
-    {
       "id": "lex:exp-uvanimo",
       "word": "úvanimo",
-      "unit": 5,
+      "unit": 4,
       "ptSg": "monstro",
       "ptPl": "monstros",
       "enSg": "monster",
@@ -4125,7 +3644,7 @@
     {
       "id": "lex:exp-aico",
       "word": "aico",
-      "unit": 6,
+      "unit": 5,
       "ptSg": "penhasco",
       "ptPl": "penhascos",
       "enSg": "cliff",
@@ -4138,7 +3657,7 @@
     {
       "id": "lex:exp-ailindo",
       "word": "ailindo",
-      "unit": 7,
+      "unit": 6,
       "ptSg": "mergulhão",
       "ptPl": "mergulhões",
       "enSg": "loon",
@@ -4151,11 +3670,492 @@
     {
       "id": "lex:exp-aimahto",
       "word": "aimahto",
-      "unit": 8,
+      "unit": 7,
       "ptSg": "mártir",
       "ptPl": "mártires",
       "enSg": "martyr",
       "enPl": "martyrs",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-aino",
+      "word": "aino",
+      "unit": 8,
+      "ptSg": "deus",
+      "ptPl": "deuses",
+      "enSg": "god",
+      "enPl": "gods",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-aipio",
+      "word": "aipio",
+      "unit": 9,
+      "ptSg": "cereja",
+      "ptPl": "cerejas",
+      "enSg": "cherry",
+      "enPl": "cherries",
+      "ptGender": "f",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-airasea",
+      "word": "airasëa",
+      "unit": 10,
+      "ptSg": "hissopo",
+      "ptPl": "hissopos",
+      "enSg": "hyssop",
+      "enPl": "hyssops",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-airemma",
+      "word": "airemma",
+      "unit": 11,
+      "ptSg": "ícone",
+      "ptPl": "ícones",
+      "enSg": "icon",
+      "enPl": "icons",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-airimo",
+      "word": "airimo",
+      "unit": 12,
+      "ptSg": "sacerdote",
+      "ptPl": "sacerdotes",
+      "enSg": "priest",
+      "enPl": "priests",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-aitamo",
+      "word": "aitamo",
+      "unit": 1,
+      "ptSg": "adorador",
+      "ptPl": "adoradores",
+      "enSg": "worshiper",
+      "enPl": "worshipers",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-alamo",
+      "word": "alamo",
+      "unit": 2,
+      "ptSg": "cultivador",
+      "ptPl": "cultivadores",
+      "enSg": "cultivator",
+      "enPl": "cultivators",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-alas",
+      "word": "alas",
+      "unit": 3,
+      "ptSg": "mármore",
+      "ptPl": "mármores",
+      "enSg": "marble",
+      "enPl": "marbles",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-aldalin",
+      "word": "aldalin",
+      "unit": 4,
+      "ptSg": "líquen",
+      "ptPl": "líquens",
+      "enSg": "lichen",
+      "enPl": "lichens",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-aldeon",
+      "word": "aldeon",
+      "unit": 5,
+      "ptSg": "avenida",
+      "ptPl": "avenidas",
+      "enSg": "avenue",
+      "enPl": "avenues",
+      "ptGender": "f",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-almo",
+      "word": "almo",
+      "unit": 6,
+      "ptSg": "ombro",
+      "ptPl": "ombros",
+      "enSg": "shoulder",
+      "enPl": "shoulders",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-almopocco",
+      "word": "almopocco",
+      "unit": 7,
+      "ptSg": "mochila",
+      "ptPl": "mochilas",
+      "enSg": "backpack",
+      "enPl": "backpacks",
+      "ptGender": "f",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-alon",
+      "word": "alon",
+      "unit": 8,
+      "ptSg": "calcário",
+      "ptPl": "calcários",
+      "enSg": "limestone",
+      "enPl": "limestones",
+      "ptGender": "m",
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "id": "lex:exp-alpa",
+      "word": "alpa",
+      "unit": 9,
+      "ptSg": "morcego",
+      "ptPl": "morcegos",
+      "enSg": "bat",
+      "enPl": "bats",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-alu",
+      "word": "alu",
+      "unit": 10,
+      "ptSg": "couro",
+      "ptPl": "couros",
+      "enSg": "leather",
+      "enPl": "leathers",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-ambalasar",
+      "word": "ambalasar",
+      "unit": 11,
+      "ptSg": "estalagmite",
+      "ptPl": "estalagmites",
+      "enSg": "stalagmite",
+      "enPl": "stalagmites",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-amboremma",
+      "word": "amboremma",
+      "unit": 12,
+      "ptSg": "busto",
+      "ptPl": "bustos",
+      "enSg": "bust",
+      "enPl": "busts",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-ambos",
+      "word": "ambos",
+      "unit": 1,
+      "ptSg": "peito",
+      "ptPl": "peitos",
+      "enSg": "breast",
+      "enPl": "breasts",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-ambostulco",
+      "word": "ambostulco",
+      "unit": 2,
+      "ptSg": "sutiã",
+      "ptPl": "sutiãs",
+      "enSg": "bra",
+      "enPl": "bras",
+      "ptGender": "f",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-amilosto",
+      "word": "amilosto",
+      "unit": 3,
+      "ptSg": "metrópole",
+      "ptPl": "metrópoles",
+      "enSg": "metropolis",
+      "enPl": "metropolises",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-amnufera",
+      "word": "amnuféra",
+      "unit": 4,
+      "ptSg": "potencial",
+      "ptPl": "potenciais",
+      "enSg": "potential",
+      "enPl": "potentials",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-anahristo",
+      "word": "Anahristo",
+      "unit": 5,
+      "ptSg": "Anticristo",
+      "ptPl": "Anticristos",
+      "enSg": "Antichrist",
+      "enPl": "Antichrists",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-ancentasta",
+      "word": "ancentasta",
+      "unit": 6,
+      "ptSg": "análise",
+      "ptPl": "análises",
+      "enSg": "analysis",
+      "enPl": "analysises",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-ancormo",
+      "word": "ancormo",
+      "unit": 7,
+      "ptSg": "rebelde",
+      "ptPl": "rebeldes",
+      "enSg": "rebel",
+      "enPl": "rebels",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-andalango",
+      "word": "andalango",
+      "unit": 8,
+      "ptSg": "girafa",
+      "ptPl": "girafas",
+      "enSg": "giraffe",
+      "enPl": "giraffes",
+      "ptGender": "f",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-andanyarro",
+      "word": "andanyarro",
+      "unit": 9,
+      "ptSg": "doninha",
+      "ptPl": "doninhas",
+      "enSg": "weasel",
+      "enPl": "weasels",
+      "ptGender": "f",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-andosan",
+      "word": "andosan",
+      "unit": 10,
+      "ptSg": "vestíbulo",
+      "ptPl": "vestíbulos",
+      "enSg": "vestibule",
+      "enPl": "vestibules",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-angaraxa",
+      "word": "angaraxa",
+      "unit": 11,
+      "ptSg": "treinar",
+      "ptPl": "treinares",
+      "enSg": "train",
+      "enPl": "trains",
+      "ptGender": "m",
+      "tags": [
+        "nature"
+      ]
+    },
+    {
+      "id": "lex:exp-apacendo",
+      "word": "apacendo",
+      "unit": 12,
+      "ptSg": "vidente",
+      "ptPl": "videntes",
+      "enSg": "seer",
+      "enPl": "seers",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-apaquista",
+      "word": "apaquista",
+      "unit": 1,
+      "ptSg": "teoria",
+      "ptPl": "teorias",
+      "enSg": "theory",
+      "enPl": "theories",
+      "ptGender": "f",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-arasso",
+      "word": "arasso",
+      "unit": 2,
+      "ptSg": "cervo",
+      "ptPl": "cervos",
+      "enSg": "hart",
+      "enPl": "harts",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-ardahyalma",
+      "word": "ardahyalma",
+      "unit": 3,
+      "ptSg": "crosta",
+      "ptPl": "crostas",
+      "enSg": "crust",
+      "enPl": "crusts",
+      "ptGender": "f",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-aromundo",
+      "word": "aromundo",
+      "unit": 4,
+      "ptSg": "auroque",
+      "ptPl": "auroques",
+      "enSg": "auroch",
+      "enPl": "auroches",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-arosto",
+      "word": "arosto",
+      "unit": 5,
+      "ptSg": "subúrbio",
+      "ptPl": "subúrbios",
+      "enSg": "suburb",
+      "enPl": "suburbs",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-artanwa",
+      "word": "artanwa",
+      "unit": 6,
+      "ptSg": "prêmio",
+      "ptPl": "prêmios",
+      "enSg": "award",
+      "enPl": "awards",
+      "ptGender": "m",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-asiya",
+      "word": "Asiya",
+      "unit": 7,
+      "ptSg": "Ásia",
+      "ptPl": "Ásias",
+      "enSg": "Asia",
+      "enPl": "Asias",
+      "ptGender": "f",
+      "tags": [
+        "object"
+      ]
+    },
+    {
+      "id": "lex:exp-astal",
+      "word": "astal",
+      "unit": 8,
+      "ptSg": "valor",
+      "ptPl": "valores",
+      "enSg": "valour",
+      "enPl": "valours",
       "ptGender": "m",
       "tags": [
         "object"
@@ -4236,45 +4236,9 @@
       ]
     },
     {
-      "id": "lex:exp-adj-aista",
-      "word": "aista",
-      "unit": 9,
-      "ptM": "*santo",
-      "ptF": "*santa",
-      "ptMPl": "*santos",
-      "ptFPl": "*santas",
-      "en": "*holy",
-      "compatibleTags": [
-        "nature",
-        "person",
-        "place",
-        "object",
-        "animal",
-        "food"
-      ]
-    },
-    {
-      "id": "lex:exp-adj-aistana",
-      "word": "aistana",
-      "unit": 10,
-      "ptM": "*abençoado",
-      "ptF": "*abençoada",
-      "ptMPl": "*abençoados",
-      "ptFPl": "*abençoadas",
-      "en": "*blessed",
-      "compatibleTags": [
-        "nature",
-        "person",
-        "place",
-        "object",
-        "animal",
-        "food"
-      ]
-    },
-    {
       "id": "lex:exp-adj-alahasta",
       "word": "alahasta",
-      "unit": 11,
+      "unit": 9,
       "ptM": "intacto",
       "ptF": "intacta",
       "ptMPl": "intactos",
@@ -4292,7 +4256,7 @@
     {
       "id": "lex:exp-adj-alasaila",
       "word": "alasaila",
-      "unit": 5,
+      "unit": 10,
       "ptM": "imprudente",
       "ptF": "imprudente",
       "ptMPl": "imprudentes",
@@ -4310,7 +4274,7 @@
     {
       "id": "lex:exp-adj-aleldarinwa",
       "word": "aleldarinwa",
-      "unit": 6,
+      "unit": 11,
       "ptM": "cruel",
       "ptF": "cruel",
       "ptMPl": "crueis",
@@ -4328,7 +4292,7 @@
     {
       "id": "lex:exp-adj-alima",
       "word": "alima",
-      "unit": 7,
+      "unit": 5,
       "ptM": "justo",
       "ptF": "justa",
       "ptMPl": "justos",
@@ -4346,7 +4310,7 @@
     {
       "id": "lex:exp-adj-amatulya",
       "word": "amatulya",
-      "unit": 8,
+      "unit": 6,
       "ptM": "bem-vindo",
       "ptF": "bem-vinda",
       "ptMPl": "bem-vindos",
@@ -4364,7 +4328,7 @@
     {
       "id": "lex:exp-adj-ambuna",
       "word": "ambuna",
-      "unit": 9,
+      "unit": 7,
       "ptM": "montanhoso",
       "ptF": "montanhosa",
       "ptMPl": "montanhosos",
@@ -4382,7 +4346,7 @@
     {
       "id": "lex:exp-adj-ancarima",
       "word": "ancárima",
-      "unit": 10,
+      "unit": 8,
       "ptM": "fácil",
       "ptF": "fácil",
       "ptMPl": "fáciis",
@@ -4400,7 +4364,7 @@
     {
       "id": "lex:exp-adj-anda",
       "word": "anda",
-      "unit": 11,
+      "unit": 9,
       "ptM": "longo",
       "ptF": "longa",
       "ptMPl": "longos",
@@ -4418,7 +4382,7 @@
     {
       "id": "lex:exp-adj-anduna",
       "word": "andúna",
-      "unit": 5,
+      "unit": 10,
       "ptM": "ocidental",
       "ptF": "ocidental",
       "ptMPl": "ocidentais",
@@ -4434,27 +4398,9 @@
       ]
     },
     {
-      "id": "lex:exp-adj-aranya",
-      "word": "aranya",
-      "unit": 6,
-      "ptM": "*real",
-      "ptF": "*real",
-      "ptMPl": "*reais",
-      "ptFPl": "*reais",
-      "en": "*royal",
-      "compatibleTags": [
-        "nature",
-        "person",
-        "place",
-        "object",
-        "animal",
-        "food"
-      ]
-    },
-    {
       "id": "lex:exp-adj-arata",
       "word": "arata",
-      "unit": 7,
+      "unit": 11,
       "ptM": "alto",
       "ptF": "alta",
       "ptMPl": "altos",
@@ -4472,7 +4418,7 @@
     {
       "id": "lex:exp-adj-arimaite",
       "word": "arimaitë",
-      "unit": 8,
+      "unit": 5,
       "ptM": "hábil",
       "ptF": "hábil",
       "ptMPl": "hábiis",
@@ -4490,7 +4436,7 @@
     {
       "id": "lex:exp-adj-arya",
       "word": "arya",
-      "unit": 9,
+      "unit": 6,
       "ptM": "excelente",
       "ptF": "excelente",
       "ptMPl": "excelentes",
@@ -4508,7 +4454,7 @@
     {
       "id": "lex:exp-adj-ascene",
       "word": "ascenë",
-      "unit": 10,
+      "unit": 7,
       "ptM": "visível",
       "ptF": "visível",
       "ptMPl": "visíveis",
@@ -4526,7 +4472,7 @@
     {
       "id": "lex:exp-adj-astalda",
       "word": "astalda",
-      "unit": 11,
+      "unit": 8,
       "ptM": "forte",
       "ptF": "forte",
       "ptMPl": "fortes",
@@ -4544,7 +4490,7 @@
     {
       "id": "lex:exp-adj-ataformaite",
       "word": "ataformaitë",
-      "unit": 5,
+      "unit": 9,
       "ptM": "ambidestro",
       "ptF": "ambidestra",
       "ptMPl": "ambidestros",
@@ -4562,7 +4508,7 @@
     {
       "id": "lex:exp-adj-atalantea",
       "word": "atalantëa",
-      "unit": 6,
+      "unit": 10,
       "ptM": "ruinoso",
       "ptF": "ruinosa",
       "ptMPl": "ruinosos",
@@ -4580,7 +4526,7 @@
     {
       "id": "lex:exp-adj-atatya",
       "word": "atatya",
-      "unit": 7,
+      "unit": 11,
       "ptM": "duplo",
       "ptF": "dupla",
       "ptMPl": "duplos",
@@ -4598,7 +4544,7 @@
     {
       "id": "lex:exp-adj-avalda",
       "word": "avalda",
-      "unit": 8,
+      "unit": 5,
       "ptM": "mover",
       "ptF": "mover",
       "ptMPl": "moveres",
@@ -4616,7 +4562,7 @@
     {
       "id": "lex:exp-adj-avanwa",
       "word": "avanwa",
-      "unit": 9,
+      "unit": 6,
       "ptM": "recusado",
       "ptF": "recusada",
       "ptMPl": "recusados",
@@ -4634,7 +4580,7 @@
     {
       "id": "lex:exp-adj-avanyarima",
       "word": "avanyárima",
-      "unit": 10,
+      "unit": 7,
       "ptM": "indizível",
       "ptF": "indizível",
       "ptMPl": "indizíveis",
@@ -4652,7 +4598,7 @@
     {
       "id": "lex:exp-adj-calina",
       "word": "calina",
-      "unit": 11,
+      "unit": 8,
       "ptM": "claro",
       "ptF": "clara",
       "ptMPl": "claros",
@@ -4670,7 +4616,7 @@
     {
       "id": "lex:exp-adj-caraite",
       "word": "caraitë",
-      "unit": 5,
+      "unit": 9,
       "ptM": "ativo",
       "ptF": "ativa",
       "ptMPl": "ativos",
@@ -4688,7 +4634,7 @@
     {
       "id": "lex:exp-adj-carina",
       "word": "carina",
-      "unit": 6,
+      "unit": 10,
       "ptM": "feito",
       "ptF": "feita",
       "ptMPl": "feitos",
@@ -4706,7 +4652,7 @@
     {
       "id": "lex:exp-adj-celima",
       "word": "celima",
-      "unit": 7,
+      "unit": 11,
       "ptM": "fluente",
       "ptF": "fluente",
       "ptMPl": "fluentes",
@@ -4724,7 +4670,7 @@
     {
       "id": "lex:exp-adj-cenite",
       "word": "cenítë",
-      "unit": 8,
+      "unit": 5,
       "ptM": "vendo",
       "ptF": "venda",
       "ptMPl": "vendos",
@@ -4740,27 +4686,9 @@
       ]
     },
     {
-      "id": "lex:exp-adj-ceula",
-      "word": "ceula",
-      "unit": 9,
-      "ptM": "?vivo",
-      "ptF": "?viva",
-      "ptMPl": "?vivos",
-      "ptFPl": "?vivas",
-      "en": "?alive",
-      "compatibleTags": [
-        "nature",
-        "person",
-        "place",
-        "object",
-        "animal",
-        "food"
-      ]
-    },
-    {
       "id": "lex:exp-adj-ceura",
       "word": "ceura",
-      "unit": 10,
+      "unit": 6,
       "ptM": "renovado",
       "ptF": "renovada",
       "ptMPl": "renovados",
@@ -4776,27 +4704,9 @@
       ]
     },
     {
-      "id": "lex:exp-adj-cinta",
-      "word": "cinta",
-      "unit": 11,
-      "ptM": "pequeno",
-      "ptF": "pequena",
-      "ptMPl": "pequenos",
-      "ptFPl": "pequenas",
-      "en": "small",
-      "compatibleTags": [
-        "nature",
-        "person",
-        "place",
-        "object",
-        "animal",
-        "food"
-      ]
-    },
-    {
       "id": "lex:exp-adj-coirea",
       "word": "coirëa",
-      "unit": 5,
+      "unit": 7,
       "ptM": "vivendo",
       "ptF": "vivenda",
       "ptMPl": "vivendos",
@@ -4814,7 +4724,7 @@
     {
       "id": "lex:exp-adj-colla",
       "word": "colla",
-      "unit": 6,
+      "unit": 8,
       "ptM": "carregado",
       "ptF": "carregada",
       "ptMPl": "carregados",
@@ -4832,7 +4742,7 @@
     {
       "id": "lex:exp-adj-cuvoite",
       "word": "cuvoitë",
-      "unit": 7,
+      "unit": 9,
       "ptM": "escondido",
       "ptF": "escondida",
       "ptMPl": "escondidos",
@@ -4850,7 +4760,7 @@
     {
       "id": "lex:exp-adj-carima",
       "word": "cárima",
-      "unit": 8,
+      "unit": 10,
       "ptM": "viável",
       "ptF": "viável",
       "ptMPl": "viáveis",
@@ -4868,7 +4778,7 @@
     {
       "id": "lex:exp-adj-ceva",
       "word": "céva",
-      "unit": 9,
+      "unit": 11,
       "ptM": "fresco",
       "ptF": "fresca",
       "ptMPl": "frescos",
@@ -4886,7 +4796,7 @@
     {
       "id": "lex:exp-adj-colima",
       "word": "cólima",
-      "unit": 10,
+      "unit": 5,
       "ptM": "suportável",
       "ptF": "suportável",
       "ptMPl": "suportáveis",
@@ -4904,7 +4814,7 @@
     {
       "id": "lex:exp-adj-cuna",
       "word": "cúna",
-      "unit": 11,
+      "unit": 6,
       "ptM": "dobrado",
       "ptF": "dobrada",
       "ptMPl": "dobrados",
@@ -4922,7 +4832,7 @@
     {
       "id": "lex:exp-adj-cuvima",
       "word": "cúvima",
-      "unit": 5,
+      "unit": 7,
       "ptM": "ocultável",
       "ptF": "ocultável",
       "ptMPl": "ocultáveis",
@@ -4940,7 +4850,7 @@
     {
       "id": "lex:exp-adj-endea",
       "word": "endëa",
-      "unit": 6,
+      "unit": 8,
       "ptM": "meio",
       "ptF": "meia",
       "ptMPl": "meios",
@@ -4958,7 +4868,7 @@
     {
       "id": "lex:exp-adj-engwa",
       "word": "engwa",
-      "unit": 7,
+      "unit": 9,
       "ptM": "doentio",
       "ptF": "doentia",
       "ptMPl": "doentios",
@@ -4974,27 +4884,9 @@
       ]
     },
     {
-      "id": "lex:exp-adj-entya",
-      "word": "entya",
-      "unit": 8,
-      "ptM": "central",
-      "ptF": "central",
-      "ptMPl": "centrais",
-      "ptFPl": "centrais",
-      "en": "central",
-      "compatibleTags": [
-        "nature",
-        "person",
-        "place",
-        "object",
-        "animal",
-        "food"
-      ]
-    },
-    {
       "id": "lex:exp-adj-enwina",
       "word": "enwina",
-      "unit": 9,
+      "unit": 10,
       "ptM": "velho",
       "ptF": "velha",
       "ptMPl": "velhos",
@@ -5012,7 +4904,7 @@
     {
       "id": "lex:exp-adj-eressea",
       "word": "eressëa",
-      "unit": 10,
+      "unit": 11,
       "ptM": "solitário",
       "ptF": "solitária",
       "ptMPl": "solitários",
@@ -5030,7 +4922,7 @@
     {
       "id": "lex:exp-adj-erinqua",
       "word": "erinqua",
-      "unit": 11,
+      "unit": 5,
       "ptM": "solteiro",
       "ptF": "solteira",
       "ptMPl": "solteiros",
@@ -5048,7 +4940,7 @@
     {
       "id": "lex:exp-adj-eruva",
       "word": "Eruva",
-      "unit": 5,
+      "unit": 6,
       "ptM": "divino",
       "ptF": "divina",
       "ptMPl": "divinos",
@@ -5066,7 +4958,7 @@
     {
       "id": "lex:exp-adj-eteminya",
       "word": "eteminya",
-      "unit": 6,
+      "unit": 7,
       "ptM": "proeminente",
       "ptF": "proeminente",
       "ptMPl": "proeminentes",
@@ -5084,30 +4976,12 @@
     {
       "id": "lex:exp-adj-etya",
       "word": "etya",
-      "unit": 7,
+      "unit": 8,
       "ptM": "exilado",
       "ptF": "exilada",
       "ptMPl": "exilados",
       "ptFPl": "exiladas",
       "en": "exiled",
-      "compatibleTags": [
-        "nature",
-        "person",
-        "place",
-        "object",
-        "animal",
-        "food"
-      ]
-    },
-    {
-      "id": "lex:exp-adj-exa",
-      "word": "exa",
-      "unit": 8,
-      "ptM": "outro",
-      "ptF": "outra",
-      "ptMPl": "outros",
-      "ptFPl": "outras",
-      "en": "other",
       "compatibleTags": [
         "nature",
         "person",
@@ -5352,14 +5226,14 @@
       ]
     },
     {
-      "id": "lex:exp-adj-holla",
-      "word": "holla",
+      "id": "lex:exp-adj-hrai",
+      "word": "hrai",
       "unit": 8,
-      "ptM": "?fechar",
-      "ptF": "?fechar",
-      "ptMPl": "?fechares",
-      "ptFPl": "?fechares",
-      "en": "?shut",
+      "ptM": "estranho",
+      "ptF": "estranha",
+      "ptMPl": "estranhos",
+      "ptFPl": "estranhas",
+      "en": "awkward",
       "compatibleTags": [
         "nature",
         "person",
@@ -5370,14 +5244,14 @@
       ]
     },
     {
-      "id": "lex:exp-adj-hrai",
-      "word": "hrai",
+      "id": "lex:exp-adj-hyana",
+      "word": "hyana",
       "unit": 9,
-      "ptM": "estranho",
-      "ptF": "estranha",
-      "ptMPl": "estranhos",
-      "ptFPl": "estranhas",
-      "en": "awkward",
+      "ptM": "outro",
+      "ptF": "outra",
+      "ptMPl": "outros",
+      "ptFPl": "outras",
+      "en": "other",
       "compatibleTags": [
         "nature",
         "person",
@@ -5442,27 +5316,9 @@
       ]
     },
     {
-      "id": "lex:exp-adj-ilaurea",
-      "word": "ilaurëa",
-      "unit": 6,
-      "ptM": "*diariamente",
-      "ptF": "*diariamente",
-      "ptMPl": "*diariamentes",
-      "ptFPl": "*diariamentes",
-      "en": "*daily",
-      "compatibleTags": [
-        "nature",
-        "person",
-        "place",
-        "object",
-        "animal",
-        "food"
-      ]
-    },
-    {
       "id": "lex:exp-adj-ilquarea",
       "word": "ilquárëa",
-      "unit": 7,
+      "unit": 6,
       "ptM": "geral",
       "ptF": "geral",
       "ptMPl": "gerais",
@@ -5480,7 +5336,7 @@
     {
       "id": "lex:exp-adj-ilucara",
       "word": "ilucara",
-      "unit": 8,
+      "unit": 7,
       "ptM": "onificente",
       "ptF": "onificente",
       "ptMPl": "onificentes",
@@ -5498,7 +5354,7 @@
     {
       "id": "lex:exp-adj-iluisa",
       "word": "iluisa",
-      "unit": 9,
+      "unit": 8,
       "ptM": "onisciente",
       "ptF": "onisciente",
       "ptMPl": "oniscientes",
@@ -5516,7 +5372,7 @@
     {
       "id": "lex:exp-adj-ilye",
       "word": "ilyë",
-      "unit": 10,
+      "unit": 9,
       "ptM": "todo",
       "ptF": "toda",
       "ptMPl": "todos",
@@ -5534,7 +5390,7 @@
     {
       "id": "lex:exp-adj-iluvala",
       "word": "ilúvala",
-      "unit": 11,
+      "unit": 10,
       "ptM": "onipotente",
       "ptF": "onipotente",
       "ptMPl": "onipotentes",
@@ -5552,7 +5408,7 @@
     {
       "id": "lex:exp-adj-imya",
       "word": "imya",
-      "unit": 5,
+      "unit": 11,
       "ptM": "igual",
       "ptF": "igual",
       "ptMPl": "iguais",
@@ -5570,7 +5426,7 @@
     {
       "id": "lex:exp-adj-istima",
       "word": "istima",
-      "unit": 6,
+      "unit": 5,
       "ptM": "sábio",
       "ptF": "sábia",
       "ptMPl": "sábios",
@@ -5588,7 +5444,7 @@
     {
       "id": "lex:exp-adj-itara",
       "word": "itara",
-      "unit": 7,
+      "unit": 6,
       "ptM": "brilhante",
       "ptF": "brilhante",
       "ptMPl": "brilhantes",
@@ -5604,27 +5460,9 @@
       ]
     },
     {
-      "id": "lex:exp-adj-itila",
-      "word": "itila",
-      "unit": 8,
-      "ptM": "cintilante",
-      "ptF": "cintilante",
-      "ptMPl": "cintilantes",
-      "ptFPl": "cintilantes",
-      "en": "twinkling",
-      "compatibleTags": [
-        "nature",
-        "person",
-        "place",
-        "object",
-        "animal",
-        "food"
-      ]
-    },
-    {
       "id": "lex:exp-adj-lacaraite",
       "word": "lacaraitë",
-      "unit": 9,
+      "unit": 7,
       "ptM": "impossível",
       "ptF": "impossível",
       "ptMPl": "impossíveis",
@@ -5642,7 +5480,7 @@
     {
       "id": "lex:exp-adj-lacarina",
       "word": "lacarina",
-      "unit": 10,
+      "unit": 8,
       "ptM": "desfeito",
       "ptF": "desfeita",
       "ptMPl": "desfeitos",
@@ -5660,7 +5498,7 @@
     {
       "id": "lex:exp-adj-lacenite",
       "word": "lacenítë",
-      "unit": 11,
+      "unit": 9,
       "ptM": "invisível",
       "ptF": "invisível",
       "ptMPl": "invisíveis",
@@ -5676,27 +5514,9 @@
       ]
     },
     {
-      "id": "lex:exp-adj-laiqua",
-      "word": "laiqua",
-      "unit": 5,
-      "ptM": "verde",
-      "ptF": "verde",
-      "ptMPl": "verdes",
-      "ptFPl": "verdes",
-      "en": "green",
-      "compatibleTags": [
-        "nature",
-        "person",
-        "place",
-        "object",
-        "animal",
-        "food"
-      ]
-    },
-    {
       "id": "lex:exp-adj-laistila",
       "word": "laistila",
-      "unit": 6,
+      "unit": 10,
       "ptM": "ignorante",
       "ptF": "ignorante",
       "ptMPl": "ignorantes",
@@ -5714,7 +5534,7 @@
     {
       "id": "lex:exp-adj-lamelima",
       "word": "lamélima",
-      "unit": 7,
+      "unit": 11,
       "ptM": "desagradável",
       "ptF": "desagradável",
       "ptMPl": "desagradáveis",
@@ -5732,7 +5552,7 @@
     {
       "id": "lex:exp-adj-lanotoite",
       "word": "lanotoitë",
-      "unit": 8,
+      "unit": 5,
       "ptM": "inumeráveis",
       "ptF": "inumeráveis",
       "ptMPl": "inumeráveises",
@@ -5750,7 +5570,7 @@
     {
       "id": "lex:exp-adj-latina",
       "word": "latina",
-      "unit": 9,
+      "unit": 6,
       "ptM": "livre",
       "ptF": "livre",
       "ptMPl": "livres",
@@ -5766,27 +5586,9 @@
       ]
     },
     {
-      "id": "lex:exp-adj-lauca",
-      "word": "lauca",
-      "unit": 10,
-      "ptM": "*quente",
-      "ptF": "*quente",
-      "ptMPl": "*quentes",
-      "ptFPl": "*quentes",
-      "en": "*warm",
-      "compatibleTags": [
-        "nature",
-        "person",
-        "place",
-        "object",
-        "animal",
-        "food"
-      ]
-    },
-    {
       "id": "lex:exp-adj-laurea",
       "word": "laurëa",
-      "unit": 11,
+      "unit": 7,
       "ptM": "dourado",
       "ptF": "dourada",
       "ptMPl": "dourados",
@@ -5802,27 +5604,9 @@
       ]
     },
     {
-      "id": "lex:exp-adj-limbe",
-      "word": "limbë",
-      "unit": 5,
-      "ptM": "rápido",
-      "ptF": "rápida",
-      "ptMPl": "rápidos",
-      "ptFPl": "rápidas",
-      "en": "quick",
-      "compatibleTags": [
-        "nature",
-        "person",
-        "place",
-        "object",
-        "animal",
-        "food"
-      ]
-    },
-    {
       "id": "lex:exp-adj-limpa",
       "word": "limpa",
-      "unit": 6,
+      "unit": 8,
       "ptM": "frágil",
       "ptF": "frágil",
       "ptMPl": "frágiis",
@@ -5840,7 +5624,7 @@
     {
       "id": "lex:exp-adj-linta",
       "word": "linta",
-      "unit": 7,
+      "unit": 9,
       "ptM": "veloz",
       "ptF": "veloz",
       "ptMPl": "velozes",
@@ -5858,7 +5642,7 @@
     {
       "id": "lex:exp-adj-loica",
       "word": "loica",
-      "unit": 8,
+      "unit": 10,
       "ptM": "falhando",
       "ptF": "falhanda",
       "ptMPl": "falhandos",
@@ -5876,7 +5660,7 @@
     {
       "id": "lex:exp-adj-lomba",
       "word": "lomba",
-      "unit": 9,
+      "unit": 11,
       "ptM": "cego",
       "ptF": "cega",
       "ptMPl": "cegos",
@@ -5894,7 +5678,7 @@
     {
       "id": "lex:exp-adj-lossea",
       "word": "lossëa",
-      "unit": 10,
+      "unit": 5,
       "ptM": "nevado",
       "ptF": "nevada",
       "ptMPl": "nevados",
@@ -5912,7 +5696,7 @@
     {
       "id": "lex:exp-adj-luinince",
       "word": "luinincë",
-      "unit": 11,
+      "unit": 6,
       "ptM": "azulado",
       "ptF": "azulada",
       "ptMPl": "azulados",
@@ -5930,7 +5714,7 @@
     {
       "id": "lex:exp-adj-luine",
       "word": "luinë",
-      "unit": 5,
+      "unit": 7,
       "ptM": "azul",
       "ptF": "azul",
       "ptMPl": "azuis",
@@ -5948,7 +5732,7 @@
     {
       "id": "lex:exp-adj-lumba",
       "word": "lumba",
-      "unit": 6,
+      "unit": 8,
       "ptM": "sombrio",
       "ptF": "sombria",
       "ptMPl": "sombrios",
@@ -5966,7 +5750,7 @@
     {
       "id": "lex:exp-adj-lata",
       "word": "láta",
-      "unit": 7,
+      "unit": 9,
       "ptM": "aberto",
       "ptF": "aberta",
       "ptMPl": "abertos",
@@ -5984,7 +5768,7 @@
     {
       "id": "lex:exp-adj-lomea",
       "word": "lómëa",
-      "unit": 8,
+      "unit": 10,
       "ptM": "sombreado",
       "ptF": "sombreada",
       "ptMPl": "sombreados",
@@ -6002,7 +5786,7 @@
     {
       "id": "lex:exp-adj-lumequentalea",
       "word": "lúmequentalëa",
-      "unit": 9,
+      "unit": 11,
       "ptM": "histórico",
       "ptF": "histórica",
       "ptMPl": "históricos",
@@ -6018,27 +5802,9 @@
       ]
     },
     {
-      "id": "lex:exp-adj-luna",
-      "word": "lúna",
-      "unit": 10,
-      "ptM": "*escuro",
-      "ptF": "*escura",
-      "ptMPl": "*escuros",
-      "ptFPl": "*escuras",
-      "en": "*dark",
-      "compatibleTags": [
-        "nature",
-        "person",
-        "place",
-        "object",
-        "animal",
-        "food"
-      ]
-    },
-    {
       "id": "lex:exp-adj-maira",
       "word": "maira",
-      "unit": 11,
+      "unit": 5,
       "ptM": "admirável",
       "ptF": "admirável",
       "ptMPl": "admiráveis",
@@ -6056,7 +5822,7 @@
     {
       "id": "lex:exp-adj-mairia",
       "word": "mairia",
-      "unit": 5,
+      "unit": 6,
       "ptM": "lindo",
       "ptF": "linda",
       "ptMPl": "lindos",
@@ -6074,7 +5840,7 @@
     {
       "id": "lex:exp-adj-mairea",
       "word": "mairëa",
-      "unit": 6,
+      "unit": 7,
       "ptM": "bonito",
       "ptF": "bonita",
       "ptMPl": "bonitos",
@@ -6092,7 +5858,7 @@
     {
       "id": "lex:exp-adj-maite",
       "word": "maitë",
-      "unit": 7,
+      "unit": 8,
       "ptM": "prático",
       "ptF": "prática",
       "ptMPl": "práticos",
@@ -6110,30 +5876,12 @@
     {
       "id": "lex:exp-adj-malina",
       "word": "malina",
-      "unit": 8,
+      "unit": 9,
       "ptM": "amarelo",
       "ptF": "amarela",
       "ptMPl": "amarelos",
       "ptFPl": "amarelas",
       "en": "yellow",
-      "compatibleTags": [
-        "nature",
-        "person",
-        "place",
-        "object",
-        "animal",
-        "food"
-      ]
-    },
-    {
-      "id": "lex:exp-adj-mastima",
-      "word": "mastima",
-      "unit": 9,
-      "ptM": "comestível",
-      "ptF": "comestível",
-      "ptMPl": "comestíveis",
-      "ptFPl": "comestíveis",
-      "en": "edible",
       "compatibleTags": [
         "nature",
         "person",
@@ -6198,27 +5946,9 @@
       ]
     },
     {
-      "id": "lex:exp-adj-miriela",
-      "word": "miriéla",
-      "unit": 6,
-      "ptM": "?espumante",
-      "ptF": "?espumante",
-      "ptMPl": "?espumantes",
-      "ptFPl": "?espumantes",
-      "en": "?sparkling",
-      "compatibleTags": [
-        "nature",
-        "person",
-        "place",
-        "object",
-        "animal",
-        "food"
-      ]
-    },
-    {
       "id": "lex:exp-adj-mirwa",
       "word": "mirwa",
-      "unit": 7,
+      "unit": 6,
       "ptM": "precioso",
       "ptF": "preciosa",
       "ptMPl": "preciosos",
@@ -6236,7 +5966,7 @@
     {
       "id": "lex:exp-adj-mista",
       "word": "mista",
-      "unit": 8,
+      "unit": 7,
       "ptM": "cinza",
       "ptF": "cinza",
       "ptMPl": "cinzas",
@@ -6254,7 +5984,7 @@
     {
       "id": "lex:exp-adj-morna",
       "word": "morna",
-      "unit": 9,
+      "unit": 8,
       "ptM": "preto",
       "ptF": "preta",
       "ptMPl": "pretos",
@@ -6272,12 +6002,30 @@
     {
       "id": "lex:exp-adj-musse",
       "word": "mussë",
-      "unit": 10,
+      "unit": 9,
       "ptM": "macio",
       "ptF": "macia",
       "ptMPl": "macios",
       "ptFPl": "macias",
       "en": "soft",
+      "compatibleTags": [
+        "nature",
+        "person",
+        "place",
+        "object",
+        "animal",
+        "food"
+      ]
+    },
+    {
+      "id": "lex:exp-adj-matima",
+      "word": "mátima",
+      "unit": 10,
+      "ptM": "comestível",
+      "ptF": "comestível",
+      "ptMPl": "comestíveis",
+      "ptFPl": "comestíveis",
+      "en": "edible",
       "compatibleTags": [
         "nature",
         "person",
@@ -6322,6 +6070,258 @@
         "animal",
         "food"
       ]
+    },
+    {
+      "id": "lex:exp-adj-naite",
+      "word": "naitë",
+      "unit": 6,
+      "ptM": "verdadeiro",
+      "ptF": "verdadeira",
+      "ptMPl": "verdadeiros",
+      "ptFPl": "verdadeiras",
+      "en": "true",
+      "compatibleTags": [
+        "nature",
+        "person",
+        "place",
+        "object",
+        "animal",
+        "food"
+      ]
+    },
+    {
+      "id": "lex:exp-adj-nauca",
+      "word": "nauca",
+      "unit": 7,
+      "ptM": "atrofiado",
+      "ptF": "atrofiada",
+      "ptMPl": "atrofiados",
+      "ptFPl": "atrofiadas",
+      "en": "stunted",
+      "compatibleTags": [
+        "nature",
+        "person",
+        "place",
+        "object",
+        "animal",
+        "food"
+      ]
+    },
+    {
+      "id": "lex:exp-adj-nenda",
+      "word": "nenda",
+      "unit": 8,
+      "ptM": "molhado",
+      "ptF": "molhada",
+      "ptMPl": "molhados",
+      "ptFPl": "molhadas",
+      "en": "wet",
+      "compatibleTags": [
+        "nature",
+        "person",
+        "place",
+        "object",
+        "animal",
+        "food"
+      ]
+    },
+    {
+      "id": "lex:exp-adj-nexa",
+      "word": "nexa",
+      "unit": 9,
+      "ptM": "afiado",
+      "ptF": "afiada",
+      "ptMPl": "afiados",
+      "ptFPl": "afiadas",
+      "en": "sharp",
+      "compatibleTags": [
+        "nature",
+        "person",
+        "place",
+        "object",
+        "animal",
+        "food"
+      ]
+    },
+    {
+      "id": "lex:exp-adj-nimpa",
+      "word": "nimpa",
+      "unit": 10,
+      "ptM": "caído",
+      "ptF": "caída",
+      "ptMPl": "caídos",
+      "ptFPl": "caídas",
+      "en": "drooping",
+      "compatibleTags": [
+        "nature",
+        "person",
+        "place",
+        "object",
+        "animal",
+        "food"
+      ]
+    },
+    {
+      "id": "lex:exp-adj-nitya",
+      "word": "nitya",
+      "unit": 11,
+      "ptM": "pequeno",
+      "ptF": "pequena",
+      "ptMPl": "pequenos",
+      "ptFPl": "pequenas",
+      "en": "little",
+      "compatibleTags": [
+        "nature",
+        "person",
+        "place",
+        "object",
+        "animal",
+        "food"
+      ]
+    },
+    {
+      "id": "lex:exp-adj-norna",
+      "word": "norna",
+      "unit": 5,
+      "ptM": "duro",
+      "ptF": "dura",
+      "ptMPl": "duros",
+      "ptFPl": "duras",
+      "en": "tough",
+      "compatibleTags": [
+        "nature",
+        "person",
+        "place",
+        "object",
+        "animal",
+        "food"
+      ]
+    },
+    {
+      "id": "lex:exp-adj-noroite",
+      "word": "noroitë",
+      "unit": 6,
+      "ptM": "correr",
+      "ptF": "correr",
+      "ptMPl": "correres",
+      "ptFPl": "correres",
+      "en": "running",
+      "compatibleTags": [
+        "nature",
+        "person",
+        "place",
+        "object",
+        "animal",
+        "food"
+      ]
+    },
+    {
+      "id": "lex:exp-adj-numba",
+      "word": "numba",
+      "unit": 7,
+      "ptM": "curvado",
+      "ptF": "curvada",
+      "ptMPl": "curvados",
+      "ptFPl": "curvadas",
+      "en": "bent",
+      "compatibleTags": [
+        "nature",
+        "person",
+        "place",
+        "object",
+        "animal",
+        "food"
+      ]
+    },
+    {
+      "id": "lex:exp-adj-nuquerna",
+      "word": "nuquerna",
+      "unit": 8,
+      "ptM": "invertido",
+      "ptF": "invertida",
+      "ptMPl": "invertidos",
+      "ptFPl": "invertidas",
+      "en": "reversed",
+      "compatibleTags": [
+        "nature",
+        "person",
+        "place",
+        "object",
+        "animal",
+        "food"
+      ]
+    },
+    {
+      "id": "lex:exp-adj-naha",
+      "word": "náha",
+      "unit": 9,
+      "ptM": "estreito",
+      "ptF": "estreita",
+      "ptMPl": "estreitos",
+      "ptFPl": "estreitas",
+      "en": "narrow",
+      "compatibleTags": [
+        "nature",
+        "person",
+        "place",
+        "object",
+        "animal",
+        "food"
+      ]
+    },
+    {
+      "id": "lex:exp-adj-neca",
+      "word": "néca",
+      "unit": 10,
+      "ptM": "pálido",
+      "ptF": "pálida",
+      "ptMPl": "pálidos",
+      "ptFPl": "pálidas",
+      "en": "pale",
+      "compatibleTags": [
+        "nature",
+        "person",
+        "place",
+        "object",
+        "animal",
+        "food"
+      ]
+    },
+    {
+      "id": "lex:exp-adj-nirite",
+      "word": "nírítë",
+      "unit": 11,
+      "ptM": "vigoroso",
+      "ptF": "vigorosa",
+      "ptMPl": "vigorosos",
+      "ptFPl": "vigorosas",
+      "en": "forceful",
+      "compatibleTags": [
+        "nature",
+        "person",
+        "place",
+        "object",
+        "animal",
+        "food"
+      ]
+    },
+    {
+      "id": "lex:exp-adj-nisima",
+      "word": "nísima",
+      "unit": 5,
+      "ptM": "perfumado",
+      "ptF": "perfumada",
+      "ptMPl": "perfumados",
+      "ptFPl": "perfumadas",
+      "en": "fragrant",
+      "compatibleTags": [
+        "nature",
+        "person",
+        "place",
+        "object",
+        "animal",
+        "food"
+      ]
     }
   ],
   "adverbs": [
@@ -6350,14 +6350,6 @@
       "noteEn": "Adverb from Eldamo lexicon (aqua = fully)."
     },
     {
-      "id": "adv:exp-auta",
-      "quenya": "auta",
-      "pt": "atrás",
-      "en": "ago",
-      "note": "Advérbio do léxico Eldamo (auta = atrás).",
-      "noteEn": "Adverb from Eldamo lexicon (auta = ago)."
-    },
-    {
       "id": "adv:exp-enwa",
       "quenya": "enwa",
       "pt": "ainda",
@@ -6380,14 +6372,6 @@
       "en": "sincerely",
       "note": "Advérbio do léxico Eldamo (holmo = sinceramente).",
       "noteEn": "Adverb from Eldamo lexicon (holmo = sincerely)."
-    },
-    {
-      "id": "adv:exp-illume",
-      "quenya": "illumë",
-      "pt": "*sempre",
-      "en": "*always",
-      "note": "Advérbio do léxico Eldamo (illumë = *sempre).",
-      "noteEn": "Adverb from Eldamo lexicon (illumë = *always)."
     },
     {
       "id": "adv:exp-lange",
@@ -6454,12 +6438,12 @@
       "noteEn": "Adverb from Eldamo lexicon (silumë = now)."
     },
     {
-      "id": "adv:exp-simen",
-      "quenya": "simen",
+      "id": "adv:exp-sinome",
+      "quenya": "sinomë",
       "pt": "aqui",
-      "en": "hither",
-      "note": "Advérbio do léxico Eldamo (simen = aqui).",
-      "noteEn": "Adverb from Eldamo lexicon (simen = hither)."
+      "en": "here",
+      "note": "Advérbio do léxico Eldamo (sinomë = aqui).",
+      "noteEn": "Adverb from Eldamo lexicon (sinomë = here)."
     },
     {
       "id": "adv:exp-sie",
@@ -6476,14 +6460,6 @@
       "en": "already",
       "note": "Advérbio do léxico Eldamo (tensi = já).",
       "noteEn": "Adverb from Eldamo lexicon (tensi = already)."
-    },
-    {
-      "id": "adv:exp-var",
-      "quenya": "var",
-      "pt": "*de",
-      "en": "*from",
-      "note": "Advérbio do léxico Eldamo (var = *de).",
-      "noteEn": "Adverb from Eldamo lexicon (var = *from)."
     },
     {
       "id": "adv:exp-ulume",
@@ -6508,30 +6484,6 @@
       "en": "almost",
       "note": "Advérbio do léxico Eldamo (amna = quase).",
       "noteEn": "Adverb from Eldamo lexicon (amna = almost)."
-    },
-    {
-      "id": "adv:exp-ampicie",
-      "quenya": "ampícië",
-      "pt": "menos",
-      "en": "less",
-      "note": "Advérbio do léxico Eldamo (ampícië = menos).",
-      "noteEn": "Adverb from Eldamo lexicon (ampícië = less)."
-    },
-    {
-      "id": "adv:exp-ame",
-      "quenya": "amë",
-      "pt": "muito",
-      "en": "much",
-      "note": "Advérbio do léxico Eldamo (amë = muito).",
-      "noteEn": "Adverb from Eldamo lexicon (amë = much)."
-    },
-    {
-      "id": "adv:exp-anwave",
-      "quenya": "anwavë",
-      "pt": "certamente",
-      "en": "surely",
-      "note": "Advérbio do léxico Eldamo (anwavë = certamente).",
-      "noteEn": "Adverb from Eldamo lexicon (anwavë = surely)."
     },
     {
       "id": "adv:exp-asahanye",
@@ -6590,12 +6542,12 @@
       "noteEn": "Adverb from Eldamo lexicon (impanwenen = respectively)."
     },
     {
-      "id": "adv:exp-inyenna",
-      "quenya": "inyenna",
-      "pt": "tem",
-      "en": "have",
-      "note": "Advérbio do léxico Eldamo (inyenna = tem).",
-      "noteEn": "Adverb from Eldamo lexicon (inyenna = have)."
+      "id": "adv:exp-lai",
+      "quenya": "lai",
+      "pt": "muito",
+      "en": "very",
+      "note": "Advérbio do léxico Eldamo (lai = muito).",
+      "noteEn": "Adverb from Eldamo lexicon (lai = very)."
     },
     {
       "id": "adv:exp-laneya",
@@ -6612,14 +6564,6 @@
       "en": "how",
       "note": "Advérbio do léxico Eldamo (manallë = como).",
       "noteEn": "Adverb from Eldamo lexicon (manallë = how)."
-    },
-    {
-      "id": "adv:exp-mava",
-      "quenya": "mava",
-      "pt": "cujo",
-      "en": "whose",
-      "note": "Advérbio do léxico Eldamo (mava = cujo).",
-      "noteEn": "Adverb from Eldamo lexicon (mava = whose)."
     },
     {
       "id": "adv:exp-menda",
@@ -6654,14 +6598,6 @@
       "noteEn": "Adverb from Eldamo lexicon (poldavë = strongly)."
     },
     {
-      "id": "adv:exp-pollie",
-      "quenya": "pollië",
-      "pt": "duro",
-      "en": "hard",
-      "note": "Advérbio do léxico Eldamo (pollië = duro).",
-      "noteEn": "Adverb from Eldamo lexicon (pollië = hard)."
-    },
-    {
       "id": "adv:exp-risimande",
       "quenya": "rísimandë",
       "pt": "passim",
@@ -6676,6 +6612,14 @@
       "en": "usually",
       "note": "Advérbio do léxico Eldamo (senyavë = normalmente).",
       "noteEn": "Adverb from Eldamo lexicon (senyavë = usually)."
+    },
+    {
+      "id": "adv:exp-tancave",
+      "quenya": "tancavë",
+      "pt": "certamente",
+      "en": "certainly",
+      "note": "Advérbio do léxico Eldamo (tancavë = certamente).",
+      "noteEn": "Adverb from Eldamo lexicon (tancavë = certainly)."
     },
     {
       "id": "adv:exp-teldave",
@@ -6694,20 +6638,20 @@
       "noteEn": "Adverb from Eldamo lexicon (tulumaitië = probably)."
     },
     {
+      "id": "adv:exp-unde",
+      "quenya": "undë",
+      "pt": "menos",
+      "en": "less",
+      "note": "Advérbio do léxico Eldamo (undë = menos).",
+      "noteEn": "Adverb from Eldamo lexicon (undë = less)."
+    },
+    {
       "id": "adv:exp-vin",
       "quenya": "vin",
       "pt": "apenas",
       "en": "just",
       "note": "Advérbio do léxico Eldamo (vin = apenas).",
       "noteEn": "Adverb from Eldamo lexicon (vin = just)."
-    },
-    {
-      "id": "adv:exp-yula",
-      "quenya": "yúla",
-      "pt": "nem",
-      "en": "neither",
-      "note": "Advérbio do léxico Eldamo (yúla = nem).",
-      "noteEn": "Adverb from Eldamo lexicon (yúla = neither)."
     },
     {
       "id": "adv:exp-eta",

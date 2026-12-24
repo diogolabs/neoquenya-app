@@ -132,6 +132,7 @@ const sortedLex = [...lexicon].sort((a, b) => {
 
 for (const entry of sortedLex) {
   if (entry.lang !== "q" && entry.lang !== "nq") continue;
+  if (entry.deprecated) continue;
   if (entry.mark && /[\*\?†]/.test(entry.mark)) continue;
   if (!isCleanQuenyaWord(entry.word)) continue;
 
@@ -141,6 +142,7 @@ for (const entry of sortedLex) {
   const en = cleanPrimaryGloss(entry.gloss);
   const pt = cleanPrimaryGloss(entry.glossPt);
   if (!en || !pt) continue;
+  if (/[*?]/.test(en) || /[*?]/.test(pt)) continue;
   if (en.length < 2 || pt.length < 2 || pt.includes(" ") || en.includes(" ")) continue;
   if (seenPt.has(pt.toLowerCase())) continue;
 
