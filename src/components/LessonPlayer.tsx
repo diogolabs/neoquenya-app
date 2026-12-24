@@ -1024,6 +1024,12 @@ export default function LessonPlayer({
                   Array.isArray(exercise.answerTokens)
                     ? exercise.answerTokens.join(" ")
                     : "") ||
+                  ("options" in exercise &&
+                  Array.isArray(exercise.options) &&
+                  "correctIndex" in exercise &&
+                  typeof exercise.correctIndex === "number"
+                    ? exercise.options[exercise.correctIndex]
+                    : "") ||
                   `ex:${lesson.id}:${exercise.id}`;
                 const targetText = lastMissingAudioText || fallbackText;
                 const pagePath =
