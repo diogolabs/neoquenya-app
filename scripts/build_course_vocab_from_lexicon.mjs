@@ -33,8 +33,51 @@ function isCleanQuenyaWord(word) {
 function inferPtGender(ptWord) {
   const w = ptWord.toLowerCase();
   if (
+    [
+      "ordem",
+      "nuvem",
+      "árvore",
+      "noite",
+      "morte",
+      "sorte",
+      "parte",
+      "arte",
+      "mente",
+      "fonte",
+      "ponte",
+      "frente",
+      "gente",
+      "chave",
+      "nave",
+      "neve",
+      "ave",
+      "base",
+      "fase",
+      "frase",
+      "crise",
+      "sede",
+      "rede",
+      "parede",
+      "pele",
+      "torre",
+      "voz",
+      "luz",
+      "cruz",
+      "paz",
+      "raiz",
+      "flor",
+      "cor",
+      "dor",
+      "mão",
+      "razão",
+    ].includes(w)
+  ) {
+    return "f";
+  }
+  if (
     w.endsWith("a") ||
     w.endsWith("ã") ||
+    w.endsWith("ie") ||
     w.endsWith("ção") ||
     w.endsWith("são") ||
     w.endsWith("dade") ||

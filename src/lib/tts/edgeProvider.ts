@@ -23,6 +23,7 @@ const FINNISH_ACRONYM_FIXES: Record<string, string> = {
   ky: "kyy",
   ey: "eii",
   ay: "aii",
+  ma: "maa",
 };
 
 /**

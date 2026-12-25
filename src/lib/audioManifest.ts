@@ -15,7 +15,7 @@ let cachedManifestPromise: Promise<AudioManifest> | null = null;
 
 export async function loadAudioManifest(): Promise<AudioManifest> {
   if (!cachedManifestPromise) {
-    cachedManifestPromise = fetch("/data/audio-manifest.json")
+    cachedManifestPromise = fetch("/data/audio-manifest.json", { cache: "no-cache" })
       .then(async (res) => {
         if (!res.ok) {
           throw new Error(`Failed to load audio manifest (${res.status})`);

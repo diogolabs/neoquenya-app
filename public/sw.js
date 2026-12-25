@@ -73,7 +73,7 @@ self.addEventListener("fetch", (event) => {
   // Network-first para o manifesto de áudio (reflete overrides imediatamente online)
   if (url.pathname === "/data/audio-manifest.json") {
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: "no-cache" })
         .then((res) => {
           if (res.ok) {
             const clone = res.clone();

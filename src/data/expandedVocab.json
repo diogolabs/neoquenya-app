@@ -47,7 +47,7 @@
       "ptPl": "flores",
       "enSg": "flower",
       "enPl": "flowers",
-      "ptGender": "m",
+      "ptGender": "f",
       "tags": [
         "nature"
       ]
@@ -463,7 +463,7 @@
       "ptPl": "luzes",
       "enSg": "light",
       "enPl": "lights",
-      "ptGender": "m",
+      "ptGender": "f",
       "tags": [
         "object"
       ]
@@ -1022,7 +1022,7 @@
       "ptPl": "nuvens",
       "enSg": "cloud",
       "enPl": "clouds",
-      "ptGender": "m",
+      "ptGender": "f",
       "tags": [
         "nature"
       ]
@@ -1178,7 +1178,7 @@
       "ptPl": "ordens",
       "enSg": "order",
       "enPl": "orders",
-      "ptGender": "m",
+      "ptGender": "f",
       "tags": [
         "object"
       ]
@@ -1269,7 +1269,7 @@
       "ptPl": "neves",
       "enSg": "snow",
       "enPl": "snows",
-      "ptGender": "m",
+      "ptGender": "f",
       "tags": [
         "nature"
       ]
@@ -1867,7 +1867,7 @@
       "ptPl": "torres",
       "enSg": "tower",
       "enPl": "towers",
-      "ptGender": "m",
+      "ptGender": "f",
       "tags": [
         "place"
       ]
@@ -2673,7 +2673,7 @@
       "ptPl": "redes",
       "enSg": "net",
       "enPl": "nets",
-      "ptGender": "m",
+      "ptGender": "f",
       "tags": [
         "object"
       ]
@@ -2934,7 +2934,7 @@
       "ptPl": "mentes",
       "enSg": "mind",
       "enPl": "minds",
-      "ptGender": "m",
+      "ptGender": "f",
       "tags": [
         "object"
       ]
@@ -3012,7 +3012,7 @@
       "ptPl": "bases",
       "enSg": "base",
       "enPl": "bases",
-      "ptGender": "m",
+      "ptGender": "f",
       "tags": [
         "object"
       ]
@@ -3350,7 +3350,7 @@
       "ptPl": "séries",
       "enSg": "series",
       "enPl": "serieses",
-      "ptGender": "m",
+      "ptGender": "f",
       "tags": [
         "object"
       ]
@@ -3519,7 +3519,7 @@
       "ptPl": "pontes",
       "enSg": "bridge",
       "enPl": "bridges",
-      "ptGender": "m",
+      "ptGender": "f",
       "tags": [
         "place"
       ]
