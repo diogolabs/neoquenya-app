@@ -537,11 +537,11 @@
       "id": "lex:exp-carrea",
       "word": "carrëa",
       "unit": 6,
-      "ptSg": "estresse",
-      "ptPl": "estresses",
+      "ptSg": "trança",
+      "ptPl": "tranças",
       "enSg": "tressure",
       "enPl": "tressures",
-      "ptGender": "m",
+      "ptGender": "f",
       "tags": [
         "object"
       ]

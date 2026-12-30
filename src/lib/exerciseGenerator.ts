@@ -1133,7 +1133,13 @@ function buildDualPartitiveExercise(
 ): Exercise {
   const isEn = locale === "en-GB";
   const isDual = idx % 2 === 0;
-  const pool = COURSE_NOUNS.filter((n) => n.unit <= maxUnit);
+  const concretePool = COURSE_NOUNS.filter(
+    (n) => n.unit <= maxUnit && !n.tags.includes("abstract")
+  );
+  const pool =
+    concretePool.length > 0
+      ? concretePool
+      : COURSE_NOUNS.filter((n) => n.unit <= maxUnit);
   const noun = pickAdaptiveItem(pool, memoryMap, rng);
   const form = isDual
     ? inflectDual(noun.word, noun.stem, Boolean(noun.naturalPair))
