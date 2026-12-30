@@ -102,3 +102,9 @@ test("quenyaToFinnishForEdge converte gw para gu em vez de gv", () => {
   assert.equal(quenyaToFinnishForEdge("Ingwë"), "ingguee");
   assert.equal(quenyaToFinnishForEdge("lingwë"), "lingguee");
 });
+
+test("quenyaToFinnishForEdge converte or para oor para evitar soletração", () => {
+  assert.equal(quenyaToFinnishForEdge("or"), "oor");
+  assert.equal(quenyaToFinnishForEdge("or-"), "oor");
+  assert.equal(quenyaToFinnishForEdge("or i oron"), "oor i oron");
+});

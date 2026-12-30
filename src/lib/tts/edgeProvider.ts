@@ -25,6 +25,7 @@ const FINNISH_ACRONYM_FIXES: Record<string, string> = {
   ay: "aii",
   ma: "maa",
   man: "maan",
+  or: "oor",
 };
 
 /**
