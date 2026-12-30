@@ -544,7 +544,8 @@
       "ptGender": "f",
       "tags": [
         "object"
-      ]
+      ],
+      "naturalPair": true
     },
     {
       "id": "lex:exp-cas",
