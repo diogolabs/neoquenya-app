@@ -1466,7 +1466,7 @@
       "enPl": "ignorances",
       "ptGender": "f",
       "tags": [
-        "object"
+        "abstract"
       ]
     },
     {
@@ -5577,12 +5577,9 @@
       "ptFPl": "livres",
       "en": "free",
       "compatibleTags": [
-        "nature",
         "person",
-        "place",
-        "object",
         "animal",
-        "food"
+        "place"
       ]
     },
     {
