@@ -64,6 +64,7 @@ export function quenyaToFinnishForEdge(text: string): string {
     // Consoantes e encontros do Quenya
     .replace(/ng/g, "ngg")
     .replace(/qu/g, "ku")
+    .replace(/gw/g, "gu")
     .replace(/q/g, "k")
     .replace(/x/g, "ks")
     .replace(/ch/g, "kh")

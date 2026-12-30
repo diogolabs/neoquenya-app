@@ -8,6 +8,7 @@ import {
   escapeXml,
   extractVoiceLang,
 } from "../src/lib/tts/azureProvider.ts";
+import { quenyaToFinnishForEdge } from "../src/lib/tts/edgeProvider.ts";
 import { buildPublicR2Url } from "../src/lib/r2.ts";
 import {
   computeAudioHashBrowser,
@@ -93,4 +94,11 @@ test("Service Worker sw.js suporta cache de áudio R2 com versionamento e manife
   assert.ok(swContent.includes('url.pathname.endsWith(".mp3")'));
   assert.ok(swContent.includes("keyUrl.search !== url.search"));
   assert.ok(swContent.includes("/data/audio-manifest.json"));
+});
+
+test("quenyaToFinnishForEdge converte gw para gu em vez de gv", () => {
+  assert.equal(quenyaToFinnishForEdge("tengwesta"), "tengguesta");
+  assert.equal(quenyaToFinnishForEdge("tengwa"), "tenggua");
+  assert.equal(quenyaToFinnishForEdge("Ingwë"), "ingguee");
+  assert.equal(quenyaToFinnishForEdge("lingwë"), "lingguee");
 });
