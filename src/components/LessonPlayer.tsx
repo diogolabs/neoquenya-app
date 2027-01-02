@@ -12,6 +12,12 @@ import {
   XCircle,
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
+import AudioReportModal, {
+  AudioReportType,
+} from "@/components/AudioReportModal";
+import ExerciseReportModal, {
+  ExerciseErrorType,
+} from "@/components/ExerciseReportModal";
 import {
   AUDIO_UNAVAILABLE_EVENT,
   setAudioReportContext,
@@ -110,6 +116,46 @@ function getSafePlaceholder(
   return trimmed;
 }
 
+function collectExerciseAudioTexts(
+  exercise: Lesson["exercises"][number],
+  lastMissingAudioText: string | null
+): string[] {
+  const items = new Set<string>();
+  const add = (val: string | null | undefined) => {
+    const trimmed = val?.trim();
+    if (trimmed) items.add(trimmed);
+  };
+
+  add(lastMissingAudioText);
+  if ("audioText" in exercise && typeof exercise.audioText === "string") {
+    add(exercise.audioText);
+  }
+  add(extractPromptQuenya(exercise.prompt));
+
+  if ("answerTokens" in exercise && Array.isArray(exercise.answerTokens)) {
+    add(exercise.answerTokens.join(" "));
+    for (const token of exercise.answerTokens) add(token);
+  }
+  if ("bank" in exercise && Array.isArray(exercise.bank)) {
+    for (const token of exercise.bank) add(token);
+  }
+  if ("pairs" in exercise && Array.isArray(exercise.pairs)) {
+    for (const pair of exercise.pairs) add(pair.quenya);
+  }
+  if ("options" in exercise && Array.isArray(exercise.options)) {
+    for (const opt of exercise.options) {
+      if (
+        exercise.type === "fill-blank" ||
+        shouldSpeakChoiceOption(exercise.prompt, opt)
+      ) {
+        add(opt);
+      }
+    }
+  }
+
+  return [...items];
+}
+
 export default function LessonPlayer({
   lesson,
   mode = "lesson",
@@ -204,16 +250,20 @@ export default function LessonPlayer({
   const [reportState, setReportState] = useState<
     "idle" | "sending" | "done" | "fallback"
   >("idle");
+  const [audioModalOpen, setAudioModalOpen] = useState(false);
   const [exerciseReportState, setExerciseReportState] = useState<
     "idle" | "sending" | "done" | "fallback"
   >("idle");
+  const [exerciseModalOpen, setExerciseModalOpen] = useState(false);
 
   const exercise = activeExercises[index];
 
   useEffect(() => {
     setLastMissingAudioText(null);
     setReportState("idle");
+    setAudioModalOpen(false);
     setExerciseReportState("idle");
+    setExerciseModalOpen(false);
   }, [index, exercise?.id]);
 
   useEffect(() => {
@@ -1016,22 +1066,46 @@ export default function LessonPlayer({
             <button
               type="button"
               disabled={reportState === "sending" || reportState === "done"}
-              onClick={async () => {
-                const fallbackText =
-                  ("audioText" in exercise && exercise.audioText) ||
-                  extractPromptQuenya(exercise.prompt) ||
-                  ("answerTokens" in exercise &&
-                  Array.isArray(exercise.answerTokens)
-                    ? exercise.answerTokens.join(" ")
-                    : "") ||
-                  ("options" in exercise &&
-                  Array.isArray(exercise.options) &&
-                  "correctIndex" in exercise &&
-                  typeof exercise.correctIndex === "number"
-                    ? exercise.options[exercise.correctIndex]
-                    : "") ||
-                  `ex:${lesson.id}:${exercise.id}`;
-                const targetText = lastMissingAudioText || fallbackText;
+              onClick={() => setAudioModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-slate-500 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-70 transition"
+            >
+              <Flag className="h-3.5 w-3.5" />
+              <span>
+                {reportState === "done"
+                  ? locale === "en-GB"
+                    ? "Audio reported ✓"
+                    : "Áudio reportado ✓"
+                  : reportState === "sending"
+                    ? locale === "en-GB"
+                      ? "Sending..."
+                      : "Enviando..."
+                    : locale === "en-GB"
+                      ? "Report audio"
+                      : "Reportar áudio"}
+              </span>
+            </button>
+
+            <AudioReportModal
+              open={audioModalOpen}
+              onClose={() => setAudioModalOpen(false)}
+              audioItems={collectExerciseAudioTexts(
+                exercise,
+                lastMissingAudioText
+              )}
+              defaultSelected={
+                lastMissingAudioText ? [lastMissingAudioText] : undefined
+              }
+              defaultType="missing"
+              locale={locale}
+              onSubmit={async ({
+                reportType,
+                texts,
+                note,
+              }: {
+                reportType: AudioReportType;
+                texts: string[];
+                note: string;
+              }) => {
                 const pagePath =
                   typeof window !== "undefined"
                     ? window.location.pathname
@@ -1042,7 +1116,9 @@ export default function LessonPlayer({
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                      text: targetText,
+                      texts,
+                      reportType,
+                      note: note || undefined,
                       context: `${mode}:${lesson.id}:${exercise.id}`,
                       pagePath,
                       mode,
@@ -1056,25 +1132,11 @@ export default function LessonPlayer({
                   setReportState(data.savedToDb === false ? "fallback" : "done");
                 } catch {
                   setReportState("fallback");
+                } finally {
+                  setAudioModalOpen(false);
                 }
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-slate-500 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-70 transition"
-            >
-              <Flag className="h-3.5 w-3.5" />
-              <span>
-                {reportState === "done"
-                  ? locale === "en-GB"
-                    ? "Missing audio reported ✓"
-                    : "Falta de áudio informada ✓"
-                  : reportState === "sending"
-                    ? locale === "en-GB"
-                      ? "Sending..."
-                      : "Enviando..."
-                    : locale === "en-GB"
-                      ? "Report missing audio"
-                      : "Informar falta de áudio"}
-              </span>
-            </button>
+            />
 
             <button
               type="button"
@@ -1082,7 +1144,31 @@ export default function LessonPlayer({
                 exerciseReportState === "sending" ||
                 exerciseReportState === "done"
               }
-              onClick={async () => {
+              onClick={() => setExerciseModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-slate-500 hover:bg-amber-50 hover:text-amber-800 disabled:opacity-70 transition"
+            >
+              <Flag className="h-3.5 w-3.5" />
+              <span>
+                {exerciseReportState === "done"
+                  ? lp.reportExerciseDone
+                  : exerciseReportState === "sending"
+                    ? lp.reportExerciseSending
+                    : lp.reportExerciseBtn}
+              </span>
+            </button>
+
+            <ExerciseReportModal
+              open={exerciseModalOpen}
+              onClose={() => setExerciseModalOpen(false)}
+              prompt={exercise.prompt}
+              locale={locale}
+              onSubmit={async ({
+                errorType,
+                note,
+              }: {
+                errorType: ExerciseErrorType;
+                note: string;
+              }) => {
                 let expectedAnswer = "";
                 if (
                   exercise.type === "multiple-choice" ||
@@ -1116,6 +1202,8 @@ export default function LessonPlayer({
                       mode,
                       prompt: exercise.prompt,
                       expectedAnswer,
+                      errorType,
+                      note: note || undefined,
                       locale,
                     }),
                   });
@@ -1127,19 +1215,11 @@ export default function LessonPlayer({
                   );
                 } catch {
                   setExerciseReportState("fallback");
+                } finally {
+                  setExerciseModalOpen(false);
                 }
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-slate-500 hover:bg-amber-50 hover:text-amber-800 disabled:opacity-70 transition"
-            >
-              <Flag className="h-3.5 w-3.5" />
-              <span>
-                {exerciseReportState === "done"
-                  ? lp.reportExerciseDone
-                  : exerciseReportState === "sending"
-                    ? lp.reportExerciseSending
-                    : lp.reportExerciseBtn}
-              </span>
-            </button>
+            />
           </div>
 
           {(reportState === "fallback" ||

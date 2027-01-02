@@ -16,14 +16,15 @@ Execute na raiz do projeto (`/root/neoquenya`):
 npm run audio:reports
 ```
 
-- Mostra todos os registros com `status = 'open'` em `audio_reports`, ordenados por quantidade de reportes (`reported_count DESC`) e data, incluindo o termo (`source_text`) e o contexto (`mode:lessonId:exerciseId` ou `toast`).
+- Mostra todos os registros com `status = 'open'` em `audio_reports`, ordenados por quantidade de reportes (`reported_count DESC`) e data, incluindo o tipo (`[MISSING]` ou `[PRONUNCIATION]`), a observação (`note`), o termo (`source_text`) e o contexto (`page`, `mode`, `lesson`, `exercise`).
 - Se não houver reportes abertos, informe ao usuário que a fila está limpa e encerre.
 
-## 2. Resolver e gerar os áudios faltantes (quando aprovado pelo usuário)
-1. Enfileire os itens reportados em `audio_assets` e marque os reportes como `resolved`:
+## 2. Resolver e gerar os áudios faltantes (`[MISSING]`)
+1. Enfileire os itens faltantes em `audio_assets` e marque apenas os reportes `missing` como `resolved`:
    ```bash
    npm run audio:reports -- --resolve
    ```
+   *(Reportes do tipo `pronunciation` NÃO são resolvidos automaticamente pelo `--resolve`; eles exigem verificação manual.)*
 2. Gere os MP3s pendentes (usando `edge-tts` ou o provedor configurado em `.env.local`):
    ```bash
    npm run audio:generate -- --all
@@ -33,8 +34,11 @@ npm run audio:reports
    npm run audio:export-manifest
    ```
 
-## 3. Correção pontual de pronúncia (Override IPA)
-Se o usuário pedir para ajustar a pronúncia de uma palavra ou frase específica:
+## 3. Correção pontual de pronúncia (`[PRONUNCIATION]` / Override IPA)
+Antes de aplicar qualquer correção para um reporte de pronúncia errada:
+1. **Verifique a veracidade da informação dada pelo usuário contra as regras fonológicas do Eldamo** (consultando a referência local em `referencias/eldamo` e o mapeamento em `src/lib/quenyaIpa.ts`).
+2. Se o áudio atual já estiver correto segundo o Eldamo, **não** altere o áudio e informe o usuário da verificação (marcando o reporte como `resolved` no banco se aprovado).
+3. Se o reporte estiver correto segundo o Eldamo, ajuste a pronúncia com:
 ```bash
 npm run audio:override -- --text="TEXTO" --ipa="IPA_CORRIGIDO"
 ```
@@ -51,6 +55,11 @@ npm run audio:override -- --text="TEXTO" --ipa="IPA_CORRIGIDO"
    cd /root/neoquenya
    git add public/data/audio-manifest.json
    git commit -m "chore(audio): atualiza manifesto com áudios reportados" && git push origin main
+   ```
+3. **Limpar cache do jsDelivr (obrigatório ao sobrescrever MP3s existentes):**
+   ```bash
+   curl -s "https://purge.jsdelivr.net/gh/diogolabs/neoquenya-audio@main/<r2_key>"
+   curl -sI "https://cdn.jsdelivr.net/gh/diogolabs/neoquenya-audio@main/<r2_key>" | grep -iE "http/|content-length|age|etag"
    ```
 
 ## Regras

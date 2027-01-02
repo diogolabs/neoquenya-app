@@ -51,6 +51,7 @@ export default function AudioStatusToast() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           text,
+          reportType: "missing",
           context,
           pagePath,
           mode: ctx.mode,

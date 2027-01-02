@@ -92,7 +92,7 @@ async function main() {
 
   const sql = neon(databaseUrl);
   const rows = await sql.query(
-    `SELECT id, source_text, context, page_path, mode, lesson_id, exercise_id, reported_count, created_at, updated_at
+    `SELECT id, source_text, report_type, note, context, page_path, mode, lesson_id, exercise_id, reported_count, created_at, updated_at
      FROM audio_reports
      WHERE status = 'open'
      ORDER BY reported_count DESC, updated_at DESC`
@@ -119,9 +119,14 @@ async function main() {
     const created = formatTimestamp(row.created_at);
     const updated = formatTimestamp(row.updated_at);
 
+    const typeTag =
+      row.report_type === "pronunciation" ? "[PRONUNCIATION]" : "[MISSING]";
     console.log(
-      `  - #${row.id} (${row.reported_count}x) "${row.source_text}" [${location}] (first: ${created}, last: ${updated})`
+      `  - #${row.id} ${typeTag} (${row.reported_count}x) "${row.source_text}" [${location}] (first: ${created}, last: ${updated})`
     );
+    if (row.note) {
+      console.log(`      note: ${row.note}`);
+    }
 
     const normalized = normalizeAudioSourceText(row.source_text);
     if (normalized && !normalized.startsWith("ex:")) {
@@ -168,8 +173,18 @@ async function main() {
   const voiceId = process.env.AZURE_SPEECH_VOICE || "fi-FI-NooraNeural";
   let queued = 0;
   let skippedSynthetic = 0;
+  let skippedPronunciation = 0;
+  const resolvedIds = [];
 
   for (const row of rows) {
+    if (row.report_type === "pronunciation") {
+      console.warn(
+        `  ! Skipping pronunciation report #${row.id} ("${row.source_text}") — verify against Eldamo rules before using \`npm run audio:override\`.`
+      );
+      skippedPronunciation += 1;
+      continue;
+    }
+
     const normalized = normalizeAudioSourceText(row.source_text);
     if (!normalized) continue;
 
@@ -178,6 +193,7 @@ async function main() {
         `  ! Skipping synthetic exercise ID "${normalized}" (#${row.id}) — not queuing for TTS.`
       );
       skippedSynthetic += 1;
+      resolvedIds.push(row.id);
       continue;
     }
 
@@ -204,16 +220,20 @@ async function main() {
       ]
     );
     if (inserted.length > 0) queued += 1;
+    resolvedIds.push(row.id);
   }
 
-  await sql.query(
-    `UPDATE audio_reports
-     SET status = 'resolved', updated_at = NOW()
-     WHERE status = 'open'`
-  );
+  if (resolvedIds.length > 0) {
+    await sql.query(
+      `UPDATE audio_reports
+       SET status = 'resolved', updated_at = NOW()
+       WHERE id = ANY($1::bigint[])`,
+      [resolvedIds]
+    );
+  }
 
   console.log(
-    `\nQueued ${queued} new item(s) into audio_assets (skipped ${skippedSynthetic} synthetic ID) and marked ${rows.length} report(s) as resolved.`
+    `\nQueued ${queued} new item(s) into audio_assets (skipped ${skippedSynthetic} synthetic ID, ${skippedPronunciation} pronunciation report(s) pending Eldamo verification) and marked ${resolvedIds.length} report(s) as resolved.`
   );
   console.log(
     "Next: run `npm run audio:generate -- --all` and `npm run audio:export-manifest`."

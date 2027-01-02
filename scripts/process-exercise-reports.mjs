@@ -19,7 +19,7 @@ function formatTimestamp(ts) {
 }
 
 const openReports = await sql.query(
-  `SELECT id, exercise_id, lesson_id, mode, prompt, expected_answer, locale, reported_count, created_at, updated_at
+  `SELECT id, exercise_id, lesson_id, mode, prompt, expected_answer, error_type, note, locale, reported_count, created_at, updated_at
    FROM exercise_reports
    WHERE status = 'open'
    ORDER BY reported_count DESC, updated_at DESC`
@@ -32,10 +32,12 @@ if (openReports.length === 0) {
 
 console.log(`Found ${openReports.length} open exercise report(s):`);
 for (const row of openReports) {
+  const errorTag = `[${(row.error_type || "other").toUpperCase()}]`;
   console.log(
-    `  - [#${row.id}] (${row.reported_count}x) [${row.mode}:${row.lesson_id}:${row.exercise_id}] (${row.locale}) (first: ${formatTimestamp(row.created_at)}, last: ${formatTimestamp(row.updated_at)})\n` +
+    `  - [#${row.id}] ${errorTag} (${row.reported_count}x) [${row.mode}:${row.lesson_id}:${row.exercise_id}] (${row.locale}) (first: ${formatTimestamp(row.created_at)}, last: ${formatTimestamp(row.updated_at)})\n` +
       `    prompt: "${row.prompt}"\n` +
-      `    expected: ${row.expected_answer ? `"${row.expected_answer}"` : "(none)"}`
+      `    expected: ${row.expected_answer ? `"${row.expected_answer}"` : "(none)"}` +
+      (row.note ? `\n    note: "${row.note}"` : "")
   );
 }
 
